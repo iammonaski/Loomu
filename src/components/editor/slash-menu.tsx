@@ -27,10 +27,6 @@ const GROUP_BY_KEY: Record<string, string> = {
   toggle_heading: "Subheadings",
   toggle_heading_2: "Subheadings",
   toggle_heading_3: "Subheadings",
-  image: "Media",
-  video: "Media",
-  audio: "Media",
-  file: "Media",
   table: "Advanced",
   emoji: "Others",
 };
@@ -53,10 +49,6 @@ const KEY_ORDER = [
   "toggle_heading",
   "toggle_heading_2",
   "toggle_heading_3",
-  "image",
-  "video",
-  "audio",
-  "file",
   "table",
   "emoji",
 ];
@@ -67,6 +59,10 @@ function itemKey(item: DefaultReactSuggestionItem): string | undefined {
   return (item as KeyedSuggestionItem).key;
 }
 
+// Uploads are out of scope for v1, and the default media items only accept a
+// pasted URL, so keep them out of the slash menu.
+const HIDDEN_ITEM_KEYS = new Set(["image", "video", "audio", "file"]);
+
 /**
  * Group and order the default slash items so the menu reads like Notion:
  * text and lists first, then headings, media, advanced and others.
@@ -75,6 +71,10 @@ export function prepareSlashMenuItems(
   items: DefaultReactSuggestionItem[]
 ): DefaultReactSuggestionItem[] {
   return items
+    .filter((item) => {
+      const key = itemKey(item);
+      return !key || !HIDDEN_ITEM_KEYS.has(key);
+    })
     .map((item) => {
       const key = itemKey(item);
       const group = key ? GROUP_BY_KEY[key] : item.group;
