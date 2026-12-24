@@ -171,35 +171,33 @@ export function WorkspacesClient({
       ) : workspacesQuery.data && workspacesQuery.data.length > 0 ? (
         <div className="grid gap-4 sm:grid-cols-2">
           {workspacesQuery.data.map((workspace) => (
-            <Card key={workspace.id} className="rounded-2xl">
-              <CardHeader className="flex flex-row items-start justify-between gap-3">
-                <div className="flex min-w-0 items-center gap-3">
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-foreground text-sm font-medium text-background">
-                    {workspace.name.trim().charAt(0).toUpperCase() || "W"}
-                  </span>
-                  <div className="min-w-0 space-y-0.5">
-                    <CardTitle className="truncate text-base font-medium">
-                      {workspace.name}
-                    </CardTitle>
-                    <CardDescription className="text-xs">
-                      {roleLabels[workspace.role]}
-                    </CardDescription>
+            <Link
+              key={workspace.id}
+              href={`/w/${workspace.id}`}
+              className="group rounded-2xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              <Card className="h-full transition-colors group-hover:bg-muted/50 group-hover:ring-foreground/20">
+                <CardHeader className="flex flex-row items-center justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-foreground text-sm font-medium text-background">
+                      {workspace.name.trim().charAt(0).toUpperCase() || "W"}
+                    </span>
+                    <div className="min-w-0 space-y-0.5">
+                      <CardTitle className="truncate text-base font-medium">
+                        {workspace.name}
+                      </CardTitle>
+                      <CardDescription className="text-xs">
+                        {roleLabels[workspace.role]}
+                      </CardDescription>
+                    </div>
                   </div>
-                </div>
-              </CardHeader>
-              <CardContent className="flex items-center justify-end gap-2">
-                <Button
-                  render={
-                    <Link href={`/w/${workspace.id}`}>
-                      Open workspace
-                      <ArrowRight className="size-4" />
-                    </Link>
-                  }
-                  nativeButton={false}
-                  className="h-9 rounded-full"
-                />
-              </CardContent>
-            </Card>
+                  <ArrowRight
+                    aria-hidden="true"
+                    className="size-4 shrink-0 text-muted-foreground transition-all group-hover:translate-x-0.5 group-hover:text-foreground motion-reduce:transform-none"
+                  />
+                </CardHeader>
+              </Card>
+            </Link>
           ))}
         </div>
       ) : (
