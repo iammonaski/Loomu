@@ -524,6 +524,41 @@ describe("tRPC authorization and transactions (Postgres integration)", () => {
     });
   });
 
+  it("caps workspace membership at 20 and keeps repeat joins idempotent", async () => {
+    const fx = await createFixture();
+    const extraIds: string[] = [];
+    for (let index = 0; index < 17; index += 1) {
+      extraIds.push(await createUser(`Member ${index}`));
+    }
+    await db.insert(workspaceMembers).values(
+      extraIds.map((userId) => ({
+        workspaceId: fx.workspaceId,
+        userId,
+        role: "editor" as const,
+      }))
+    );
+
+    const outsider = await createCaller(fx.outsiderCookie);
+    await expect(
+      outsider.workspaces.join({ inviteCode: fx.inviteCode })
+    ).rejects.toMatchObject({
+      code: "CONFLICT",
+      message: "This workspace is full (20 members max)",
+    });
+
+    const rows = await db
+      .select()
+      .from(workspaceMembers)
+      .where(eq(workspaceMembers.workspaceId, fx.workspaceId));
+    expect(rows).toHaveLength(20);
+
+    // Existing members can still follow the link without hitting the cap.
+    const editor = await createCaller(fx.editorCookie);
+    await expect(
+      editor.workspaces.join({ inviteCode: fx.inviteCode })
+    ).resolves.toMatchObject({ alreadyMember: true });
+  });
+
   it("treats restore as an idempotent no-op for live pages and repeat restores", async () => {
     const fx = await createFixture();
     const editor = await createCaller(fx.editorCookie);

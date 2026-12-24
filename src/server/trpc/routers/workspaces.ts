@@ -27,7 +27,9 @@ import {
   resolveMembersSchema,
 } from "@/shared/schemas";
 import { can } from "@/domain/permissions";
+import { canAddMember, MAX_WORKSPACE_MEMBERS } from "@/domain/membership";
 import {
+  countMembers,
   countOwners,
   removeMember as removeMemberRow,
   updateMemberRole,
@@ -132,6 +134,13 @@ export const workspacesRouter = createTRPCRouter({
 
         const existing = await getMembership(tx, workspace.id, ctx.user.id);
         if (!existing) {
+          const memberCount = await countMembers(tx, workspace.id);
+          if (!canAddMember(memberCount)) {
+            throw new TRPCError({
+              code: "CONFLICT",
+              message: `This workspace is full (${MAX_WORKSPACE_MEMBERS} members max)`,
+            });
+          }
           await addMemberAsEditor(tx, workspace.id, ctx.user.id);
         }
 

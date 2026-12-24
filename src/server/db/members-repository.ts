@@ -1,7 +1,15 @@
-import { and, eq } from "drizzle-orm";
+import { and, count, eq } from "drizzle-orm";
 import type { DbExecutor } from "./index";
 import { workspaceMembers } from "./schema";
 import type { WorkspaceRoleValue } from "@/shared/schemas";
+
+export async function countMembers(db: DbExecutor, workspaceId: string) {
+  const [row] = await db
+    .select({ total: count() })
+    .from(workspaceMembers)
+    .where(eq(workspaceMembers.workspaceId, workspaceId));
+  return row?.total ?? 0;
+}
 
 export async function countOwners(db: DbExecutor, workspaceId: string) {
   const owners = await db

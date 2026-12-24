@@ -21,6 +21,11 @@ function isInvalidInviteError(error: unknown): boolean {
   return code === "NOT_FOUND" || code === "BAD_REQUEST";
 }
 
+function isWorkspaceFullError(error: unknown): boolean {
+  if (!isTRPCClientError(error)) return false;
+  return error.data?.code === "CONFLICT";
+}
+
 function isUnauthorizedError(error: unknown): boolean {
   if (!isTRPCClientError(error)) return false;
   return error.data?.code === "UNAUTHORIZED";
@@ -47,7 +52,9 @@ export function JoinWorkspaceClient({ code }: { code: string }) {
 
   const error = joinMutation.error;
   const hasError = error != null;
-  const invalidInvite = hasError && isInvalidInviteError(error);
+  const workspaceFull = hasError && isWorkspaceFullError(error);
+  const invalidInvite =
+    hasError && !workspaceFull && isInvalidInviteError(error);
   const unauthorized = hasError && isUnauthorizedError(error);
 
   return (
@@ -59,9 +66,11 @@ export function JoinWorkspaceClient({ code }: { code: string }) {
               ? "Joining workspace"
               : unauthorized
                 ? "Sign in again"
-                : invalidInvite
-                  ? "Invalid invite link"
-                  : "Couldn't join workspace"}
+                : workspaceFull
+                  ? "Workspace is full"
+                  : invalidInvite
+                    ? "Invalid invite link"
+                    : "Couldn't join workspace"}
           </CardTitle>
           <CardDescription>
             {!hasError
@@ -87,7 +96,7 @@ export function JoinWorkspaceClient({ code }: { code: string }) {
                 nativeButton={false}
                 className="h-10 rounded-full"
               />
-            ) : invalidInvite ? (
+            ) : invalidInvite || workspaceFull ? (
               <Button
                 render={<Link href="/workspaces">View my workspaces</Link>}
                 nativeButton={false}

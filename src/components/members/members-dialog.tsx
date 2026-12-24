@@ -30,6 +30,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { MAX_WORKSPACE_MEMBERS } from "@/domain/membership";
 import type { WorkspaceRoleValue } from "@/shared/schemas";
 
 const roleItems: Record<WorkspaceRoleValue, string> = {
@@ -136,6 +137,8 @@ export function MembersDialog({
   const inviteCode = workspace?.inviteCode ?? null;
   const isOwner = workspace?.role === "owner";
   const canShareInvite = isOwner && inviteCode !== null;
+  const workspaceFull =
+    (workspace?.members.length ?? 0) >= MAX_WORKSPACE_MEMBERS;
   const soleOwner =
     (workspace?.members ?? []).filter((member) => member.role === "owner")
       .length <= 1;
@@ -169,7 +172,9 @@ export function MembersDialog({
           <DialogTitle>Members</DialogTitle>
           <DialogDescription>
             {canShareInvite
-              ? "Manage access and share the invite link"
+              ? workspaceFull
+                ? `Workspace is full (${MAX_WORKSPACE_MEMBERS} members max)`
+                : "Manage access and share the invite link"
               : "People with access to this workspace"}
           </DialogDescription>
         </DialogHeader>
@@ -299,7 +304,9 @@ export function MembersDialog({
                       Invite link
                     </label>
                     <p className="text-xs text-muted-foreground">
-                      Anyone with the link joins as an editor
+                      {workspaceFull
+                        ? "Remove a member to make room for someone new"
+                        : "Anyone with the link joins as an editor"}
                     </p>
                   </div>
                 </div>
@@ -314,6 +321,7 @@ export function MembersDialog({
                   />
                   <Button
                     onClick={handleCopyInvite}
+                    disabled={workspaceFull}
                     className="h-9 shrink-0 rounded-full px-3"
                   >
                     <Copy className="size-4" />
