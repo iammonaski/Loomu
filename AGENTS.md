@@ -67,6 +67,8 @@ src/env.ts              validated environment variables
 7. **Never edit generated files by hand:** `src/server/db/auth-schema.ts` and applied migrations in `drizzle/` (regenerate instead).
 8. **Secrets** live in `.env` (never committed); keep `.env.example` in sync with `src/env.ts`.
 9. Prefer small, typed functions. No `any`; if unavoidable, add a comment explaining why.
+10. Never use a "loading" text to show loading state. Rather use a skeleton loader that matches the elements and it's sub-element shape(if it has). For action buttons, show a spinner in the button while the mutation is taking place.
+11. **For destructive/non-reversible actions** always ask for confirmation via a popover modal before thet mutation action takes place.
 
 ## Workflow
 
