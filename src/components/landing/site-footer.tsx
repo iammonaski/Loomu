@@ -1,7 +1,10 @@
 import Link from "next/link";
+import { ArrowUpRight, GithubLogo } from "@phosphor-icons/react/dist/ssr";
+
+const GITHUB_URL = "https://github.com/iammonaski/syncora";
 
 const footerLinkClass =
-  "inline-flex h-8 items-center rounded-full px-3 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
+  "inline-flex w-fit items-center gap-1 rounded-lg py-1 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
 
 interface SiteFooterProps {
   signedIn: boolean;
@@ -9,31 +12,97 @@ interface SiteFooterProps {
 
 export function SiteFooter({ signedIn }: SiteFooterProps) {
   return (
-    <footer className="border-t border-border/70">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <div className="flex items-center gap-2.5">
-          <span className="flex size-6 items-center justify-center rounded-full bg-primary text-[10px] font-medium text-primary-foreground">
-            S
-          </span>
-          <span className="text-sm font-medium text-foreground">Syncora</span>
+    <footer className="relative overflow-x-clip border-t border-border/60">
+      <div className="mx-auto w-full max-w-6xl px-4 pb-10 pt-16 sm:px-6 sm:pb-12 sm:pt-20">
+        <div className="grid grid-cols-1 gap-12 md:grid-cols-[1.5fr_1fr_1fr] md:gap-8">
+          {/* Brand + OSS star CTA */}
+          <div className="max-w-sm">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-2.5 rounded-full focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              <span className="flex size-7 items-center justify-center rounded-full bg-primary text-xs font-medium text-primary-foreground">
+                S
+              </span>
+              <span className="text-[15px] font-medium tracking-tight text-foreground">
+                Syncora
+              </span>
+            </Link>
+
+            <p className="mt-4 text-pretty text-sm leading-relaxed text-muted-foreground">
+              A calm workspace for your team&apos;s docs. Real-time editing,
+              offline support and inline comments — open source on GitHub.
+            </p>
+
+            <a
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group mt-6 inline-flex h-10 items-center gap-2.5 rounded-full border border-border bg-background py-1 pl-4 pr-1 text-sm font-medium text-foreground transition-colors hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              <GithubLogo className="size-4 text-foreground" weight="fill" />
+              <span>Star on GitHub</span>
+              <span className="flex size-8 items-center justify-center rounded-full bg-foreground text-background transition-transform duration-200 group-hover:translate-x-px group-hover:-translate-y-px motion-reduce:transition-none">
+                <ArrowUpRight className="size-4" />
+              </span>
+            </a>
+          </div>
+
+          {/* Product links */}
+          <div>
+            <h3 className="text-xs font-medium text-foreground">Product</h3>
+            <nav aria-label="Product" className="mt-4 flex flex-col gap-1.5">
+              <a href="#features" className={footerLinkClass}>
+                Features
+              </a>
+              <a href="#how-it-works" className={footerLinkClass}>
+                How it works
+              </a>
+              <Link
+                href={signedIn ? "/workspaces" : "/login"}
+                className={footerLinkClass}
+              >
+                {signedIn ? "Dashboard" : "Sign in"}
+              </Link>
+            </nav>
+          </div>
+
+          {/* Open source links */}
+          <div>
+            <h3 className="text-xs font-medium text-foreground">Open source</h3>
+            <nav
+              aria-label="Open source"
+              className="mt-4 flex flex-col gap-1.5"
+            >
+              <a
+                href={GITHUB_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={footerLinkClass}
+              >
+                Repository
+                <ArrowUpRight className="size-3.5 opacity-60" />
+              </a>
+              <a
+                href={`${GITHUB_URL}/issues`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={footerLinkClass}
+              >
+                Report an issue
+                <ArrowUpRight className="size-3.5 opacity-60" />
+              </a>
+            </nav>
+          </div>
         </div>
 
-        <nav aria-label="Footer" className="flex flex-wrap items-center gap-1">
-          <a href="#features" className={footerLinkClass}>
-            Features
-          </a>
-          <a href="#how-it-works" className={footerLinkClass}>
-            How it works
-          </a>
-          <Link
-            href={signedIn ? "/workspaces" : "/login"}
-            className={footerLinkClass}
-          >
-            {signedIn ? "Open workspace" : "Sign in"}
-          </Link>
-        </nav>
-
-        <p className="text-xs text-muted-foreground">© 2026 Syncora</p>
+        {/* Bottom bar */}
+        <div className="mt-14 flex flex-col gap-3 border-t border-border/60 pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-xs text-muted-foreground">© 2026 Syncora</p>
+          <p className="font-mono text-xs text-muted-foreground">
+            Built with Yjs, Hocuspocus &amp; BlockNote
+          </p>
+        </div>
       </div>
     </footer>
   );
