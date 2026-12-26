@@ -93,6 +93,7 @@ function createWorkspacePresenceStore(
   let teardownTimer: ReturnType<typeof setTimeout> | null = null;
   let status: ConnectionStatus = "connecting";
   let synced = false;
+  let terminated = false;
 
   const emit = (next: WorkspacePresenceSnapshot) => {
     snapshot = next;
@@ -101,7 +102,7 @@ function createWorkspacePresenceStore(
 
   const start = () => {
     const doc = new Y.Doc();
-    let terminated = false;
+    terminated = false;
     status = "connecting";
     synced = false;
     const nextProvider = createCollabProvider(
@@ -129,7 +130,7 @@ function createWorkspacePresenceStore(
         users: readPresence(nextProvider),
         status,
         synced,
-        accessLost: false,
+        accessLost: terminated,
       });
     };
     const onStatus = ({ status: nextStatus }: { status: ConnectionStatus }) => {
@@ -140,7 +141,7 @@ function createWorkspacePresenceStore(
         users: readPresence(nextProvider),
         status,
         synced,
-        accessLost: false,
+        accessLost: terminated,
       });
     };
     const onSynced = ({ state }: { state: boolean }) => {
@@ -150,7 +151,7 @@ function createWorkspacePresenceStore(
         users: readPresence(nextProvider),
         status,
         synced,
-        accessLost: false,
+        accessLost: terminated,
       });
     };
     const onOnline = () => {
@@ -169,7 +170,7 @@ function createWorkspacePresenceStore(
       users: readPresence(nextProvider),
       status,
       synced,
-      accessLost: false,
+      accessLost: terminated,
     });
     if (localPresence) {
       nextProvider.awareness?.setLocalState(localPresence);
@@ -178,7 +179,7 @@ function createWorkspacePresenceStore(
         users: readPresence(nextProvider),
         status,
         synced,
-        accessLost: false,
+        accessLost: terminated,
       });
     }
 
@@ -240,7 +241,7 @@ function createWorkspacePresenceStore(
       users: readPresence(currentProvider),
       status,
       synced,
-      accessLost: false,
+      accessLost: terminated,
     });
   };
 

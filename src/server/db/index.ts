@@ -9,9 +9,15 @@ const globalForDb = globalThis as unknown as {
 
 function getPool(): Pool {
   if (!globalForDb.pool) {
-    globalForDb.pool = new Pool({
+    const pool = new Pool({
       connectionString: getEnv().DATABASE_URL,
     });
+    // Without an error listener, an idle client error (for example a Neon
+    // scale-to-zero disconnect) is re-emitted on the pool and crashes Node.
+    pool.on("error", (error) => {
+      console.error("[db] idle Postgres client error", error);
+    });
+    globalForDb.pool = pool;
   }
   return globalForDb.pool;
 }

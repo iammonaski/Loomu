@@ -300,6 +300,9 @@ export const workspacesRouter = createTRPCRouter({
         }
 
         await removeMemberRow(tx, input.workspaceId, input.userId);
+        // Removing a member must revoke invite-link access too; otherwise they
+        // can immediately rejoin with the link they still hold.
+        await regenerateInviteCode(tx, input.workspaceId, generateInviteCode());
       });
 
       closeUserConnections(input.workspaceId, input.userId, getHocuspocus());

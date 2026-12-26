@@ -4,29 +4,12 @@ import type { Hocuspocus } from "@hocuspocus/server";
 import type { CollabContext } from "./auth";
 import { registerClientSocket, unregisterClientSocket } from "./connections";
 import { destroyHocuspocus, getHocuspocus } from "./hocuspocus";
+import { COLLAB_PATH, getPathname, toRequest } from "./request";
 
-export const COLLAB_PATH = "/collab";
+export { COLLAB_PATH };
 
 /** How long to wait for WebSocket close handshakes before terminating. */
 const SOCKET_CLOSE_GRACE_MS = 1_000;
-
-function toRequest(req: IncomingMessage): Request {
-  const headers = new Headers();
-  for (const [key, value] of Object.entries(req.headers)) {
-    if (Array.isArray(value)) {
-      for (const item of value) headers.append(key, item);
-    } else if (value !== undefined) {
-      headers.set(key, value);
-    }
-  }
-
-  const host = req.headers.host ?? "localhost";
-  const url = `http://${host}${req.url ?? COLLAB_PATH}`;
-  return new Request(url, {
-    method: req.method ?? "GET",
-    headers,
-  });
-}
 
 function toUint8Array(data: RawData): Uint8Array {
   if (Array.isArray(data)) {
@@ -36,14 +19,6 @@ function toUint8Array(data: RawData): Uint8Array {
     return new Uint8Array(data);
   }
   return new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
-}
-
-function getPathname(req: IncomingMessage): string | null {
-  try {
-    return new URL(req.url ?? "/", "http://localhost").pathname;
-  } catch {
-    return null;
-  }
 }
 
 async function closeWebSocketServer(wss: WebSocketServer): Promise<void> {
@@ -131,34 +106,55 @@ export function attachCollaboration(
       return;
     }
 
-    wss.handleUpgrade(req, socket, head, (ws: WebSocket) => {
-      wss.emit("connection", ws, req);
-    });
+    try {
+      wss.handleUpgrade(req, socket, head, (ws: WebSocket) => {
+        wss.emit("connection", ws, req);
+      });
+    } catch (error) {
+      console.error("[collab] failed to handle WebSocket upgrade", { error });
+      socket.destroy();
+    }
   };
 
   httpServer.on("upgrade", onUpgrade);
 
   wss.on("connection", (ws: WebSocket, req: IncomingMessage) => {
-    const request = toRequest(req);
-    registerClientSocket(hocuspocus, request, ws);
-    const connection = hocuspocus.handleConnection(ws, request);
+    let request: Request;
+    try {
+      request = toRequest(req);
+    } catch (error) {
+      console.error("[collab] rejected malformed WebSocket request", { error });
+      ws.close(1008, "invalid-request");
+      return;
+    }
 
-    ws.on("message", (data: RawData) => {
-      connection.handleMessage(toUint8Array(data));
-    });
+    try {
+      registerClientSocket(hocuspocus, request, ws);
+      const connection = hocuspocus.handleConnection(ws, request);
 
-    ws.on("pong", () => {
-      connection.touch();
-    });
+      ws.on("message", (data: RawData) => {
+        connection.handleMessage(toUint8Array(data));
+      });
 
-    ws.on("close", (code: number, reason: Buffer) => {
+      ws.on("pong", () => {
+        connection.touch();
+      });
+
+      ws.on("close", (code: number, reason: Buffer) => {
+        unregisterClientSocket(hocuspocus, ws);
+        connection.handleClose({ code, reason: reason.toString() });
+      });
+
+      ws.on("error", (error: Error) => {
+        console.error("[collab] WebSocket error:", error);
+      });
+    } catch (error) {
+      console.error("[collab] failed to initialise WebSocket connection", {
+        error,
+      });
       unregisterClientSocket(hocuspocus, ws);
-      connection.handleClose({ code, reason: reason.toString() });
-    });
-
-    ws.on("error", (error: Error) => {
-      console.error("[collab] WebSocket error:", error);
-    });
+      ws.close(1011, "connection-failed");
+    }
   });
 
   let closePromise: Promise<void> | undefined;

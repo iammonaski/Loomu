@@ -60,9 +60,30 @@ interface RevocationRegistry {
   pageRevocations: Map<string, RevocationMarker>;
 }
 
-const registries = new WeakMap<Hocuspocus<CollabContext>, RevocationRegistry>();
+const globalForConnections = globalThis as unknown as {
+  syncoraRevocationRegistries?: WeakMap<
+    Hocuspocus<CollabContext>,
+    RevocationRegistry
+  >;
+};
+
+/**
+ * Revocation state must be shared between the bundled custom server and the
+ * Next.js route-handler module graph. Both load their own copy of this module
+ * but share `globalThis` and the same Hocuspocus instance.
+ */
+function getRegistries(): WeakMap<
+  Hocuspocus<CollabContext>,
+  RevocationRegistry
+> {
+  if (!globalForConnections.syncoraRevocationRegistries) {
+    globalForConnections.syncoraRevocationRegistries = new WeakMap();
+  }
+  return globalForConnections.syncoraRevocationRegistries;
+}
 
 function getRegistry(instance: Hocuspocus<CollabContext>): RevocationRegistry {
+  const registries = getRegistries();
   let registry = registries.get(instance);
   if (!registry) {
     registry = {

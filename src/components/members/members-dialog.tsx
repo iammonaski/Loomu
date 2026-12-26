@@ -5,6 +5,7 @@ import { isTRPCClientError } from "@trpc/client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowsClockwise,
+  CircleNotch,
   Copy,
   LinkSimple,
   UserMinus,
@@ -14,6 +15,7 @@ import { useTRPC } from "@/client/trpc";
 import { useWorkspacePresence } from "@/components/presence/workspace-presence";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { ConfirmPopover } from "@/components/ui/confirm-popover";
 import {
   Dialog,
   DialogContent,
@@ -81,6 +83,12 @@ export function MembersDialog({
     () => ""
   );
   const [confirmingRegenerate, setConfirmingRegenerate] = useState(false);
+  const [removeTarget, setRemoveTarget] = useState<{
+    userId: string;
+    name: string;
+    isCurrentUser: boolean;
+  } | null>(null);
+  const [removeAnchor, setRemoveAnchor] = useState<HTMLElement | null>(null);
 
   const workspaceQuery = useQuery({
     ...trpc.workspaces.get.queryOptions({ workspaceId }),
@@ -137,6 +145,11 @@ export function MembersDialog({
   const inviteCode = workspace?.inviteCode ?? null;
   const isOwner = workspace?.role === "owner";
   const canShareInvite = isOwner && inviteCode !== null;
+  const activeRemoveTarget =
+    removeTarget &&
+    workspace?.members.some((member) => member.userId === removeTarget.userId)
+      ? removeTarget
+      : null;
   const workspaceFull =
     (workspace?.members.length ?? 0) >= MAX_WORKSPACE_MEMBERS;
   const soleOwner =
@@ -162,8 +175,18 @@ export function MembersDialog({
   return (
     <Dialog
       open={open}
-      onOpenChange={(nextOpen) => {
-        if (!nextOpen) setConfirmingRegenerate(false);
+      onOpenChange={(nextOpen, eventDetails) => {
+        // Escape while the confirmation popover is open closes only the
+        // popover; the dialog stays open for a retry or cancel.
+        if (!nextOpen && activeRemoveTarget) {
+          eventDetails.cancel();
+          return;
+        }
+        if (!nextOpen) {
+          setConfirmingRegenerate(false);
+          setRemoveTarget(null);
+          setRemoveAnchor(null);
+        }
         onOpenChange(nextOpen);
       }}
     >
@@ -258,12 +281,14 @@ export function MembersDialog({
                         <Button
                           variant="ghost"
                           size="icon"
-                          onClick={() =>
-                            removeMember.mutate({
-                              workspaceId,
+                          onClick={(event) => {
+                            setRemoveAnchor(event.currentTarget);
+                            setRemoveTarget({
                               userId: member.userId,
-                            })
-                          }
+                              name: member.name,
+                              isCurrentUser,
+                            });
+                          }}
                           disabled={
                             memberIsSoleOwner ||
                             changeRole.isPending ||
@@ -277,7 +302,15 @@ export function MembersDialog({
                           }
                           className="size-8 rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                         >
-                          <UserMinus className="size-4" />
+                          {removeMember.isPending &&
+                          removeMember.variables?.userId === member.userId ? (
+                            <CircleNotch
+                              className="size-4 animate-spin"
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <UserMinus className="size-4" />
+                          )}
                         </Button>
                       </div>
                     ) : (
@@ -370,6 +403,38 @@ export function MembersDialog({
             )}
           </div>
         )}
+
+        <ConfirmPopover
+          open={activeRemoveTarget !== null}
+          onOpenChange={(open) => {
+            if (!open) {
+              setRemoveTarget(null);
+              setRemoveAnchor(null);
+            }
+          }}
+          anchor={removeAnchor}
+          side="bottom"
+          align="end"
+          title="Remove member?"
+          description={
+            activeRemoveTarget
+              ? activeRemoveTarget.isCurrentUser
+                ? "You'll lose access to this workspace and its pages."
+                : `“${activeRemoveTarget.name}” will lose access to this workspace and its pages.`
+              : undefined
+          }
+          confirmLabel="Remove member"
+          cancelLabel="Keep member"
+          onConfirm={async () => {
+            if (!activeRemoveTarget) return;
+            await removeMember.mutateAsync({
+              workspaceId,
+              userId: activeRemoveTarget.userId,
+            });
+            setRemoveTarget(null);
+            setRemoveAnchor(null);
+          }}
+        />
       </DialogContent>
     </Dialog>
   );

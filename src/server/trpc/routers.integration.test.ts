@@ -526,6 +526,38 @@ describe("tRPC authorization and transactions (Postgres integration)", () => {
     });
   });
 
+  it("rotates the invite code when a member is removed so they cannot rejoin", async () => {
+    const fx = await createFixture();
+    const owner = await createCaller(fx.ownerCookie);
+    const editor = await createCaller(fx.editorCookie);
+
+    await owner.workspaces.removeMember({
+      workspaceId: fx.workspaceId,
+      userId: fx.editorId,
+    });
+
+    const view = await owner.workspaces.get({
+      workspaceId: fx.workspaceId,
+    });
+    expect(view.inviteCode).not.toBeNull();
+    expect(view.inviteCode).not.toBe(fx.inviteCode);
+
+    await expect(
+      editor.workspaces.join({ inviteCode: fx.inviteCode })
+    ).rejects.toMatchObject({
+      code: "NOT_FOUND",
+      message: "Invite link is invalid or expired",
+    });
+
+    const rejoined = await editor.workspaces.join({
+      inviteCode: view.inviteCode!,
+    });
+    expect(rejoined).toMatchObject({
+      workspaceId: fx.workspaceId,
+      alreadyMember: false,
+    });
+  });
+
   it("caps workspace membership at 20 and keeps repeat joins idempotent", async () => {
     const fx = await createFixture();
     const extraIds: string[] = [];
