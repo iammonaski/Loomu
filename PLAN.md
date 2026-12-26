@@ -55,8 +55,7 @@ Google sign-in, workspaces with invite links and roles, a nested page tree, a No
 ## M6: Polish and tests
 
 - Emoji icon picker, empty and loading states, access-lost dialog, accessibility pass, dark mode check, share/invite UI polish.
-- Playwright e2e: two users type in the same page and see cursors, viewer cannot edit, offline edit syncs after reconnect.
-- Done when: e2e passes in CI.
+- Done when: the polish checklist is complete and `bun run check` passes.
 
 ## M7: Ship
 

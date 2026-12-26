@@ -104,8 +104,6 @@ Enforced in two places: tRPC procedures (using `src/domain/permissions`) and Hoc
 - `workspace:` documents are never written to `page_documents`
 - a client that edits while disconnected merges correctly after reconnect
 
-**E2E (Playwright, two browser contexts):** two users type in the same page and see each other's cursors; viewer cannot edit; offline edit syncs after going back online.
-
 ## Deployment
 
 - Render free web service (Node >=22, region close to Nigeria), Neon free Postgres in the matching region.

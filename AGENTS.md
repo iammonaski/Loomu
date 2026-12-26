@@ -18,7 +18,7 @@ This is a portfolio project. Correct, convergent real-time editing matters more 
 - Zod for all validation; schemas shared in `src/shared`
 - Better Auth, Google sign-in only
 - Postgres (Neon) with Drizzle ORM and the `pg` driver (never the Neon HTTP driver: we need interactive transactions)
-- Vitest (unit and integration), Playwright (e2e)
+- Vitest (unit and integration)
 - Package manager: **bun**. Runtime: **Node (>=22)**. Never use npm, pnpm or yarn, and never use Bun's runtime APIs.
 
 Do not add a new dependency without asking. No Socket.IO, Redis, Fastify, monorepo tooling or realtime SaaS in v1.
@@ -33,7 +33,6 @@ bun run start               # node dist/server.js
 bun run check               # typecheck + lint + unit tests (run before every commit)
 bun run test                # vitest (unit)
 bun run test:integration    # vitest against a real Postgres (needs DATABASE_URL)
-bun run test:e2e            # playwright
 bun run db:generate         # drizzle-kit generate
 bun run db:migrate          # drizzle-kit migrate
 bun run auth:generate       # regenerate src/server/db/auth-schema.ts from Better Auth
