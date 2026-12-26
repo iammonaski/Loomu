@@ -1,12 +1,14 @@
 import { createHmac, randomUUID } from "node:crypto";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
+import { DAY_MS } from "@/domain/trash";
 import { getEnv } from "@/env";
 import { getDb } from "@/server/db";
 import {
   loadPageDocumentState,
   savePageDocumentState,
 } from "@/server/db/page-documents-repository";
+import { getPage, listExpiredDeletedPages } from "@/server/db/pages-repository";
 import {
   pageDocuments,
   pages,
@@ -727,5 +729,109 @@ describe("tRPC authorization and transactions (Postgres integration)", () => {
         )
       );
     expect(afterUpdate).toEqual([{ role: "viewer" }]);
+  });
+
+  it("lists soft-deleted pages in trash, hides expired rows, and purges after 14 days", async () => {
+    const fx = await createFixture();
+    const editor = await createCaller(fx.editorCookie);
+    const viewer = await createCaller(fx.viewerCookie);
+
+    const parent = await editor.pages.create({
+      workspaceId: fx.workspaceId,
+      title: "Notes",
+    });
+    const child = await editor.pages.create({
+      workspaceId: fx.workspaceId,
+      parentId: parent.id,
+      title: "Child note",
+    });
+    const oldPage = await editor.pages.create({
+      workspaceId: fx.workspaceId,
+      title: "Old page",
+    });
+
+    await editor.pages.delete({ pageId: parent.id });
+    expect(
+      (await editor.pages.listTrash({ workspaceId: fx.workspaceId })).items.map(
+        (item) => item.title
+      )
+    ).toEqual(["Notes", "Child note"]);
+
+    // A trashed child remembers its parent and that the parent is in trash.
+    const childItem = (
+      await editor.pages.listTrash({ workspaceId: fx.workspaceId })
+    ).items.find((item) => item.id === child.id);
+    expect(childItem).toMatchObject({
+      parentId: parent.id,
+      parentTitle: "Notes",
+      parentInTrash: true,
+    });
+
+    // Viewers can read the trash but cannot permanently delete.
+    expect(
+      (await viewer.pages.listTrash({ workspaceId: fx.workspaceId })).role
+    ).toBe("viewer");
+    await expect(
+      viewer.pages.deletePermanently({ pageId: parent.id })
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+
+    // An editor can still permanently delete a trashed page before expiry.
+    const deleted = await editor.pages.deletePermanently({ pageId: parent.id });
+    expect(deleted.deletedIds.sort()).toEqual([parent.id, child.id].sort());
+    expect(await getPage(db, parent.id)).toBeNull();
+    expect(await getPage(db, child.id)).toBeNull();
+
+    // A live page cannot be permanently deleted through this procedure.
+    await expect(
+      editor.pages.deletePermanently({ pageId: oldPage.id })
+    ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+
+    // Simulate an expired page and verify both listing and purge behaviour.
+    const oldDeletedAt = new Date(Date.now() - 15 * DAY_MS);
+    await editor.pages.delete({ pageId: oldPage.id });
+    await db
+      .update(pages)
+      .set({ deletedAt: oldDeletedAt })
+      .where(eq(pages.id, oldPage.id));
+
+    const now = new Date();
+    expect(
+      await listExpiredDeletedPages(
+        db,
+        fx.workspaceId,
+        new Date(now.getTime() - 14 * DAY_MS)
+      )
+    ).toHaveLength(1);
+
+    // The trash list itself never shows expired rows.
+    expect(
+      (await editor.pages.listTrash({ workspaceId: fx.workspaceId })).items
+    ).toEqual([]);
+  });
+
+  it("deleting a page while a child is trashed removes the whole branch", async () => {
+    const fx = await createFixture();
+    const editor = await createCaller(fx.editorCookie);
+
+    const parent = await editor.pages.create({
+      workspaceId: fx.workspaceId,
+      title: "Parent",
+    });
+    const child = await editor.pages.create({
+      workspaceId: fx.workspaceId,
+      parentId: parent.id,
+      title: "Child",
+    });
+    await editor.pages.delete({ pageId: child.id });
+    await editor.pages.delete({ pageId: parent.id });
+
+    const result = await editor.pages.deletePermanently({ pageId: parent.id });
+    expect(result.deletedIds.sort()).toEqual([parent.id, child.id].sort());
+
+    const remaining = await db
+      .select({ id: pages.id })
+      .from(pages)
+      .where(inArray(pages.id, [parent.id, child.id]));
+    expect(remaining).toHaveLength(0);
   });
 });

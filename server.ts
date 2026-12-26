@@ -40,6 +40,8 @@ async function main(): Promise<void> {
   // see .env values in dev and in the bundled production server.
   const { getEnv } = await import("./src/env");
   const { attachCollaboration } = await import("./src/server/collab");
+  const { getDb } = await import("./src/server/db");
+  const { startTrashPurge } = await import("./src/server/trash");
 
   const env = getEnv();
   const dev = env.NODE_ENV !== "production";
@@ -55,6 +57,7 @@ async function main(): Promise<void> {
   });
 
   const collaboration = attachCollaboration(httpServer);
+  const stopTrashPurge = startTrashPurge(getDb());
 
   let shuttingDown = false;
   const shutdown = (signal: string) => {
@@ -75,6 +78,7 @@ async function main(): Promise<void> {
 
       // Stop accepting new HTTP connections and upgrades right away, but
       // flush collaboration documents before waiting on HTTP to finish.
+      stopTrashPurge();
       const httpClosed = closeHttpServer(httpServer);
 
       try {

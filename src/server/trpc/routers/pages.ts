@@ -2,9 +2,11 @@ import { TRPCError } from "@trpc/server";
 import type { DbExecutor } from "@/server/db";
 import { withWorkspaceLock } from "@/server/db/transaction";
 import {
+  deletePagesByIds,
   getPage,
   insertPage,
   listAllPagesForWorkspace,
+  listDeletedPagesForWorkspace,
   listPagesForWorkspace,
   listSiblingPositions,
   restorePage,
@@ -17,6 +19,7 @@ import {
 import { getMembership } from "@/server/db/workspaces-repository";
 import { can, type Permission } from "@/domain/permissions";
 import { generateKeyBetween } from "@/domain/ordering";
+import { isTrashExpired } from "@/domain/trash";
 import {
   getBreadcrumbs,
   getDescendantIds,
@@ -33,7 +36,9 @@ import {
 import {
   createPageSchema,
   deletePageSchema,
+  deletePermanentlySchema,
   listPagesSchema,
+  listTrashSchema,
   movePageSchema,
   renamePageSchema,
   restorePageSchema,
@@ -520,5 +525,80 @@ export const pagesRouter = createTRPCRouter({
         notifyTreeChanged(workspaceId, getHocuspocus());
       }
       return { id: result.page.id, deletedAt: null };
+    }),
+
+  listTrash: protectedProcedure
+    .input(listTrashSchema)
+    .query(async ({ ctx, input }) => {
+      const role = await requirePermission(
+        ctx.db,
+        input.workspaceId,
+        ctx.user.id,
+        "pages:read"
+      );
+      const [all, deleted] = await Promise.all([
+        listAllPagesForWorkspace(ctx.db, input.workspaceId),
+        listDeletedPagesForWorkspace(ctx.db, input.workspaceId),
+      ]);
+      const byId = new Map(all.map((row) => [row.id, row]));
+      const now = new Date();
+      const items = deleted
+        .filter(
+          (row) => row.deletedAt !== null && !isTrashExpired(row.deletedAt, now)
+        )
+        .map((row) => {
+          const parent = row.parentId ? byId.get(row.parentId) : null;
+          return {
+            id: row.id,
+            title: row.title,
+            icon: row.icon,
+            parentId: row.parentId,
+            parentTitle: parent?.title ?? null,
+            parentInTrash: parent ? parent.deletedAt !== null : false,
+            deletedAt: row.deletedAt!.toISOString(),
+          };
+        });
+      return { role, items };
+    }),
+
+  deletePermanently: protectedProcedure
+    .input(deletePermanentlySchema)
+    .mutation(async ({ ctx, input }) => {
+      const initial = await getPage(ctx.db, input.pageId);
+      if (!initial) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "Page not found" });
+      }
+      const workspaceId = initial.workspaceId;
+
+      const deletedIds = await withWorkspaceLock(
+        ctx.db,
+        workspaceId,
+        async (tx) => {
+          const page = await getPage(tx, input.pageId);
+          if (!page || page.workspaceId !== workspaceId) {
+            throw new TRPCError({
+              code: "NOT_FOUND",
+              message: "Page not found",
+            });
+          }
+          await requirePermission(tx, workspaceId, ctx.user.id, "pages:write");
+          if (page.deletedAt === null) {
+            throw new TRPCError({
+              code: "BAD_REQUEST",
+              message: "Move the page to trash before deleting it permanently",
+            });
+          }
+
+          const all = await listAllPagesForWorkspace(tx, workspaceId);
+          const ids = [page.id, ...getDescendantIds(toTreePages(all), page.id)];
+          await deletePagesByIds(tx, ids);
+          return ids;
+        }
+      );
+
+      const hocuspocus = getHocuspocus();
+      closePageConnections(deletedIds, hocuspocus);
+      notifyTreeChanged(workspaceId, hocuspocus);
+      return { deletedIds };
     }),
 });

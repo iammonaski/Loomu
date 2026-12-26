@@ -94,6 +94,14 @@ export const restorePageSchema = z.object({
   pageId: uuidSchema,
 });
 
+export const listTrashSchema = z.object({
+  workspaceId: uuidSchema,
+});
+
+export const deletePermanentlySchema = z.object({
+  pageId: uuidSchema,
+});
+
 // --- Stateless collaboration messages ---
 
 export const treeChangedMessageSchema = z.object({

@@ -1,4 +1,13 @@
-import { and, asc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  lte,
+} from "drizzle-orm";
 import type { DbExecutor } from "./index";
 import { pages } from "./schema";
 
@@ -142,4 +151,59 @@ export async function restorePage(
     .where(and(eq(pages.id, pageId), isNotNull(pages.deletedAt)))
     .returning();
   return updated ?? null;
+}
+
+/** Soft-deleted pages in a workspace, most recently deleted first. */
+export async function listDeletedPagesForWorkspace(
+  db: DbExecutor,
+  workspaceId: string
+): Promise<PageRow[]> {
+  return db
+    .select()
+    .from(pages)
+    .where(and(eq(pages.workspaceId, workspaceId), isNotNull(pages.deletedAt)))
+    .orderBy(desc(pages.deletedAt));
+}
+
+/** Soft-deleted pages in a workspace deleted at or before `cutoff`. */
+export async function listExpiredDeletedPages(
+  db: DbExecutor,
+  workspaceId: string,
+  cutoff: Date
+): Promise<PageRow[]> {
+  return db
+    .select()
+    .from(pages)
+    .where(
+      and(
+        eq(pages.workspaceId, workspaceId),
+        isNotNull(pages.deletedAt),
+        lte(pages.deletedAt, cutoff)
+      )
+    )
+    .orderBy(asc(pages.deletedAt));
+}
+
+/** Workspaces that currently have at least one expired trashed page. */
+export async function listWorkspacesWithExpiredPages(
+  db: DbExecutor,
+  cutoff: Date
+): Promise<string[]> {
+  const rows = await db
+    .selectDistinct({ workspaceId: pages.workspaceId })
+    .from(pages)
+    .where(and(isNotNull(pages.deletedAt), lte(pages.deletedAt, cutoff)));
+  return rows.map((row) => row.workspaceId);
+}
+
+/**
+ * Hard-delete pages. Descendant rows and page_documents follow through the
+ * existing ON DELETE CASCADE foreign keys.
+ */
+export async function deletePagesByIds(
+  db: DbExecutor,
+  pageIds: string[]
+): Promise<void> {
+  if (pageIds.length === 0) return;
+  await db.delete(pages).where(inArray(pages.id, pageIds));
 }
