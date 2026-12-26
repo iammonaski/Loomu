@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
-import { Button } from "@/components/ui/button";
+import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import { Reveal } from "./reveal";
 
 interface ClosingCtaProps {
@@ -37,16 +36,15 @@ export function ClosingCta({ signedIn }: ClosingCtaProps) {
               Sign in with Google, create a workspace and share the invite link.
             </p>
 
-            <Button
-              render={
-                <Link href={href}>
-                  {label}
-                  <ArrowRight className="size-4" />
-                </Link>
-              }
-              nativeButton={false}
-              className="mt-8 h-10 rounded-full bg-background px-5 font-medium text-foreground hover:bg-background/90"
-            />
+            <Link
+              href={href}
+              className="group mt-8 inline-flex h-10 items-center gap-2.5 rounded-full bg-background py-1 pl-5 pr-1 text-sm font-medium text-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              <span>{label}</span>
+              <span className="flex size-8 items-center justify-center rounded-full bg-foreground text-background transition-transform duration-200 group-hover:translate-x-px group-hover:-translate-y-px motion-reduce:transition-none">
+                <ArrowUpRight className="size-4" />
+              </span>
+            </Link>
           </div>
         </div>
       </Reveal>

@@ -1,14 +1,11 @@
 import Link from "next/link";
-import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
-import { Button } from "@/components/ui/button";
-import { presencePalette, presenceTextColor } from "@/domain/colors";
+import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
+import { LiveSyncWord } from "./live-sync-word";
 import { ProductMockup } from "./product-mockup";
 
 interface HeroProps {
   signedIn: boolean;
 }
-
-const highlightColor = presencePalette[0];
 
 export function Hero({ signedIn }: HeroProps) {
   const primaryHref = signedIn ? "/workspaces" : "/login";
@@ -16,17 +13,20 @@ export function Hero({ signedIn }: HeroProps) {
 
   return (
     <section className="relative overflow-x-clip">
+      {/* Subtle dot-grid paper backdrop masked gently around the headline */}
       <div
         aria-hidden="true"
-        className="landing-grid-bg pointer-events-none absolute inset-x-0 top-0 -z-20 h-[38rem] [mask-image:radial-gradient(ellipse_75%_65%_at_50%_0%,#000_35%,transparent_100%)]"
+        className="landing-dot-bg pointer-events-none absolute inset-x-0 top-0 -z-20 h-[40rem] [mask-image:radial-gradient(ellipse_72%_64%_at_50%_18%,#000_25%,transparent_100%)]"
       />
+      {/* Quiet vertical document margin guides on larger screens */}
       <div
         aria-hidden="true"
-        className="landing-hero-aura pointer-events-none absolute left-1/2 top-[19rem] -z-10 h-[28rem] w-[min(78rem,140vw)] -translate-x-1/2 rounded-full blur-3xl sm:top-[22rem] lg:top-[24rem]"
+        className="pointer-events-none absolute inset-y-0 left-1/2 -z-20 hidden w-full max-w-6xl -translate-x-1/2 border-x border-border/50 [mask-image:linear-gradient(to_bottom,transparent_0%,#000_12%,#000_65%,transparent_100%)] lg:block"
       />
+      {/* Soft indigo ambient wash framing the headline and mockup top edge */}
       <div
         aria-hidden="true"
-        className="landing-hero-arc pointer-events-none absolute left-1/2 top-[27rem] -z-10 h-[72rem] w-[72rem] -translate-x-1/2 rounded-full [mask-image:linear-gradient(to_bottom,#000_0%,#000_26%,transparent_54%)] sm:top-[30rem] sm:h-[96rem] sm:w-[96rem] lg:top-[31rem] lg:h-[112rem] lg:w-[112rem]"
+        className="landing-hero-wash pointer-events-none absolute left-1/2 top-[16rem] -z-10 h-[34rem] w-[min(74rem,130vw)] -translate-x-1/2 rounded-full blur-3xl sm:top-[18rem] lg:top-[20rem]"
       />
 
       <div className="mx-auto flex w-full max-w-6xl flex-col items-center px-4 pb-20 pt-16 text-center sm:px-6 sm:pb-28 sm:pt-24 lg:pt-28">
@@ -39,55 +39,30 @@ export function Hero({ signedIn }: HeroProps) {
           Write together,
           <br />
           <span className="text-muted-foreground">always in</span>{" "}
-          <span className="relative inline-block">
-            <span
-              className="rounded-xl px-2 py-0.5 text-foreground sm:px-3"
-              style={{
-                backgroundColor: `${highlightColor}1c`,
-              }}
-            >
-              sync
-            </span>
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute -left-0.5 -top-5 inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium leading-none tracking-normal sm:-top-6"
-              style={{
-                backgroundColor: highlightColor,
-                color: presenceTextColor(highlightColor),
-              }}
-            >
-              Amara
-            </span>
-            <span
-              aria-hidden="true"
-              className="landing-cursor-caret pointer-events-none absolute bottom-1 left-0 top-1 w-0.5 rounded-full"
-              style={{ backgroundColor: highlightColor }}
-            />
-          </span>
+          <LiveSyncWord />
         </h1>
 
-        <p className="landing-enter landing-enter-delay-2 mt-6 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-[17px]">
+        <p className="landing-enter landing-enter-delay-2 mt-10 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground sm:mt-11 sm:text-[17px]">
           A calm workspace for your team&apos;s docs. Edit pages live with named
           cursors, leave comments inline, and keep writing when offline.
         </p>
 
         <div className="landing-enter landing-enter-delay-3 mt-9 flex w-full flex-col items-center justify-center gap-2.5 sm:w-auto sm:flex-row">
-          <Button
-            render={
-              <Link href={primaryHref}>
-                {primaryLabel}
-                <ArrowRight className="size-4" />
-              </Link>
-            }
-            nativeButton={false}
-            className="h-10 w-full rounded-full px-5 font-medium sm:w-auto"
-          />
-          <Button
-            variant="outline"
-            render={<a href="#features">Explore features</a>}
-            nativeButton={false}
-            className="h-10 w-full rounded-full bg-background/80 px-5 font-medium sm:w-auto"
-          />
+          <Link
+            href={primaryHref}
+            className="group inline-flex h-10 w-full items-center justify-between gap-2.5 rounded-full bg-foreground py-1 pl-5 pr-1 text-sm font-medium text-background transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:w-auto sm:justify-center"
+          >
+            <span>{primaryLabel}</span>
+            <span className="flex size-8 items-center justify-center rounded-full bg-background text-foreground transition-transform duration-200 group-hover:translate-x-px group-hover:-translate-y-px motion-reduce:transition-none">
+              <ArrowUpRight className="size-4" />
+            </span>
+          </Link>
+          <a
+            href="#features"
+            className="inline-flex h-10 w-full items-center justify-center rounded-full border border-border bg-background/80 px-5 text-sm font-medium text-foreground transition-colors hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:w-auto"
+          >
+            Explore features
+          </a>
         </div>
 
         <div className="landing-enter landing-enter-delay-4 mt-14 w-full sm:mt-20">

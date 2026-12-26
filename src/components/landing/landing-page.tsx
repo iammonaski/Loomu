@@ -4,10 +4,12 @@ import { Hero } from "./hero";
 import { HowItWorks } from "./how-it-works";
 import { LandingHeader } from "./landing-header";
 import { SiteFooter } from "./site-footer";
+import { SmoothScroll } from "./smooth-scroll";
 
 export function LandingPage({ signedIn }: { signedIn: boolean }) {
   return (
     <div className="flex min-h-full flex-1 flex-col">
+      <SmoothScroll />
       <LandingHeader signedIn={signedIn} />
       <main className="flex-1">
         <Hero signedIn={signedIn} />

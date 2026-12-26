@@ -700,11 +700,67 @@
   animation: landing-cursor-breathe 1.8s ease-in-out infinite;
 }
 
+/* Crisp pop-in when a new collaborator takes over the hero word. */
+@keyframes landing-author-pop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -4px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+.landing-author-pop {
+  animation: landing-author-pop 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .landing-cursor-caret {
     animation: none;
     opacity: 1;
   }
+  .landing-author-pop {
+    animation: none;
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+/* Calm dot-grid notebook backdrop for the hero (token-driven). */
+.landing-dot-bg {
+  background-image: radial-gradient(
+    color-mix(in oklch, var(--foreground) 13%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 26px 26px;
+}
+
+.dark .landing-dot-bg {
+  background-image: radial-gradient(
+    color-mix(in oklch, var(--foreground) 11%, transparent) 1px,
+    transparent 1px
+  );
+}
+
+/* Soft ambient wash framing the hero headline and top edge of the mockup. */
+.landing-hero-wash {
+  background: radial-gradient(
+    ellipse 55% 50% at 50% 45%,
+    color-mix(in oklch, var(--primary) 9%, transparent) 0%,
+    color-mix(in oklch, var(--primary) 3%, transparent) 50%,
+    transparent 78%
+  );
+}
+
+.dark .landing-hero-wash {
+  background: radial-gradient(
+    ellipse 55% 50% at 50% 45%,
+    color-mix(in oklch, var(--primary) 16%, transparent) 0%,
+    color-mix(in oklch, var(--primary) 5%, transparent) 50%,
+    transparent 78%
+  );
 }
 
 /* Figma-style semi-circle horizon glow in the hero (token-driven). */
