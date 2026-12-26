@@ -541,23 +541,33 @@ export const pagesRouter = createTRPCRouter({
         listDeletedPagesForWorkspace(ctx.db, input.workspaceId),
       ]);
       const byId = new Map(all.map((row) => [row.id, row]));
+      const treePages = toTreePages(all);
       const now = new Date();
       const items = deleted
-        .filter(
-          (row) => row.deletedAt !== null && !isTrashExpired(row.deletedAt, now)
-        )
+        .filter((row) => {
+          if (row.deletedAt === null || isTrashExpired(row.deletedAt, now)) {
+            return false;
+          }
+          // Only list the top-most deleted page of each trashed branch; its
+          // subpages are restored or deleted permanently with it.
+          const parent = row.parentId ? byId.get(row.parentId) : null;
+          return parent ? parent.deletedAt === null : true;
+        })
         .map((row) => {
           const parent = row.parentId ? byId.get(row.parentId) : null;
+          const descendantIds = getDescendantIds(treePages, row.id);
           return {
             id: row.id,
             title: row.title,
             icon: row.icon,
             parentId: row.parentId,
             parentTitle: parent?.title ?? null,
-            parentInTrash: parent ? parent.deletedAt !== null : false,
             deletedAt: row.deletedAt!.toISOString(),
+            descendantCount: descendantIds.length,
+            restoreIds: [row.id, ...descendantIds],
           };
         });
+      items.sort((a, b) => b.deletedAt.localeCompare(a.deletedAt));
       return { role, items };
     }),
 

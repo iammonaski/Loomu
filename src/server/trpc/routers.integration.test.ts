@@ -751,21 +751,30 @@ describe("tRPC authorization and transactions (Postgres integration)", () => {
     });
 
     await editor.pages.delete({ pageId: parent.id });
-    expect(
-      (await editor.pages.listTrash({ workspaceId: fx.workspaceId })).items.map(
-        (item) => item.title
-      )
-    ).toEqual(["Notes", "Child note"]);
-
-    // A trashed child remembers its parent and that the parent is in trash.
-    const childItem = (
-      await editor.pages.listTrash({ workspaceId: fx.workspaceId })
-    ).items.find((item) => item.id === child.id);
-    expect(childItem).toMatchObject({
-      parentId: parent.id,
-      parentTitle: "Notes",
-      parentInTrash: true,
+    const trashed = await editor.pages.listTrash({
+      workspaceId: fx.workspaceId,
     });
+    // Only the top-most deleted page of a branch is listed; its subpages are
+    // restored or permanently deleted with it.
+    expect(trashed.items).toHaveLength(1);
+    expect(trashed.items[0]).toMatchObject({
+      id: parent.id,
+      title: "Notes",
+      descendantCount: 1,
+      restoreIds: [parent.id, child.id],
+    });
+
+    // Restoring a trashed branch brings back the page and its subpages.
+    for (const id of trashed.items[0]!.restoreIds) {
+      await editor.pages.restore({ pageId: id });
+    }
+    expect(
+      (await editor.pages.list({ workspaceId: fx.workspaceId })).map(
+        (page) => page.id
+      )
+    ).toEqual(expect.arrayContaining([parent.id, child.id]));
+
+    await editor.pages.delete({ pageId: parent.id });
 
     // Viewers can read the trash but cannot permanently delete.
     expect(
