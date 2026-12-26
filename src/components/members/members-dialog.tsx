@@ -64,6 +64,12 @@ function getInitials(name: string): string {
     .join("");
 }
 
+interface RemoveTarget {
+  userId: string;
+  name: string;
+  isCurrentUser: boolean;
+}
+
 /** Members, roles and the invite link. Owners can manage; others read only. */
 export function MembersDialog({
   workspaceId,
@@ -83,11 +89,7 @@ export function MembersDialog({
     () => ""
   );
   const [confirmingRegenerate, setConfirmingRegenerate] = useState(false);
-  const [removeTarget, setRemoveTarget] = useState<{
-    userId: string;
-    name: string;
-    isCurrentUser: boolean;
-  } | null>(null);
+  const [removeTarget, setRemoveTarget] = useState<RemoveTarget | null>(null);
   const [removeAnchor, setRemoveAnchor] = useState<HTMLElement | null>(null);
 
   const workspaceQuery = useQuery({
@@ -118,6 +120,7 @@ export function MembersDialog({
   const removeMember = useMutation(
     trpc.workspaces.removeMember.mutationOptions({
       onSuccess: async () => {
+        closeRemoveConfirm();
         await invalidateWorkspace();
         toast.success("Member removed");
       },
@@ -145,11 +148,6 @@ export function MembersDialog({
   const inviteCode = workspace?.inviteCode ?? null;
   const isOwner = workspace?.role === "owner";
   const canShareInvite = isOwner && inviteCode !== null;
-  const activeRemoveTarget =
-    removeTarget &&
-    workspace?.members.some((member) => member.userId === removeTarget.userId)
-      ? removeTarget
-      : null;
   const workspaceFull =
     (workspace?.members.length ?? 0) >= MAX_WORKSPACE_MEMBERS;
   const soleOwner =
@@ -161,6 +159,26 @@ export function MembersDialog({
       : origin
         ? `${origin}/join/${inviteCode}`
         : `/join/${inviteCode}`;
+
+  // Close the confirmation if the member leaves the list, the owner role is
+  // lost, or the dialog closes, without an effect-driven state update.
+  const activeRemoveTarget =
+    open &&
+    removeTarget &&
+    isOwner &&
+    workspace?.members.some((member) => member.userId === removeTarget.userId)
+      ? removeTarget
+      : null;
+
+  function openRemoveConfirm(member: RemoveTarget, anchor: HTMLElement | null) {
+    setRemoveAnchor(anchor);
+    setRemoveTarget(member);
+  }
+
+  function closeRemoveConfirm() {
+    setRemoveTarget(null);
+    setRemoveAnchor(null);
+  }
 
   async function handleCopyInvite() {
     if (!inviteUrl) return;
@@ -176,16 +194,15 @@ export function MembersDialog({
     <Dialog
       open={open}
       onOpenChange={(nextOpen, eventDetails) => {
-        // Escape while the confirmation popover is open closes only the
-        // popover; the dialog stays open for a retry or cancel.
+        // While the remove confirmation is open, Escape and outside presses
+        // dismiss the confirmation, not the members dialog underneath.
         if (!nextOpen && activeRemoveTarget) {
           eventDetails.cancel();
           return;
         }
         if (!nextOpen) {
           setConfirmingRegenerate(false);
-          setRemoveTarget(null);
-          setRemoveAnchor(null);
+          closeRemoveConfirm();
         }
         onOpenChange(nextOpen);
       }}
@@ -281,14 +298,16 @@ export function MembersDialog({
                         <Button
                           variant="ghost"
                           size="icon"
-                          onClick={(event) => {
-                            setRemoveAnchor(event.currentTarget);
-                            setRemoveTarget({
-                              userId: member.userId,
-                              name: member.name,
-                              isCurrentUser,
-                            });
-                          }}
+                          onClick={(event) =>
+                            openRemoveConfirm(
+                              {
+                                userId: member.userId,
+                                name: member.name,
+                                isCurrentUser,
+                              },
+                              event.currentTarget
+                            )
+                          }
                           disabled={
                             memberIsSoleOwner ||
                             changeRole.isPending ||
@@ -406,15 +425,13 @@ export function MembersDialog({
 
         <ConfirmPopover
           open={activeRemoveTarget !== null}
-          onOpenChange={(open) => {
-            if (!open) {
-              setRemoveTarget(null);
-              setRemoveAnchor(null);
-            }
+          onOpenChange={(nextOpen) => {
+            if (!nextOpen) closeRemoveConfirm();
           }}
           anchor={removeAnchor}
           side="bottom"
           align="end"
+          collisionPadding={16}
           title="Remove member?"
           description={
             activeRemoveTarget
@@ -431,8 +448,7 @@ export function MembersDialog({
               workspaceId,
               userId: activeRemoveTarget.userId,
             });
-            setRemoveTarget(null);
-            setRemoveAnchor(null);
+            closeRemoveConfirm();
           }}
         />
       </DialogContent>
