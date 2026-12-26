@@ -3,6 +3,7 @@
 import { useEffect, useMemo } from "react";
 import type { BlockNoteEditor } from "@blocknote/core";
 import { filterSuggestionItems } from "@blocknote/core";
+import { en } from "@blocknote/core/locales";
 import type { HocuspocusProvider } from "@hocuspocus/provider";
 import { useTheme } from "next-themes";
 import { withCollaboration } from "@blocknote/core/yjs";
@@ -88,6 +89,17 @@ function EditorContent({
         numberedListItem: "List",
         checkListItem: "To-do",
         emptyDocument: "Write something, or type '/' for commands…",
+      },
+      dictionary: {
+        ...en,
+        comments: {
+          ...en.comments,
+          actions: {
+            ...en.comments.actions,
+            edit_comment: "Edit",
+            delete_comment: "Delete",
+          },
+        },
       },
       collaboration: {
         fragment: doc.getXmlFragment("document-store"),

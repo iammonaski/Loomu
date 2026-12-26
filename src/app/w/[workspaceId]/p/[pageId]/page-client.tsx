@@ -16,6 +16,7 @@ import { toast } from "sonner";
 import { useTRPC } from "@/client/trpc";
 import { useIsDesktop } from "@/client/use-is-desktop";
 import { usePageCollab } from "@/client/use-page-collab";
+import { CommentInlineHints } from "@/components/editor/comment-inline-hints";
 import { PageIconPicker } from "@/components/editor/emoji-picker";
 import { FloatingToc } from "@/components/editor/floating-toc";
 import { AccessLostDialog } from "@/components/layout/access-lost-dialog";
@@ -89,6 +90,7 @@ function PageBody({
   });
   const titleRef = useRef<HTMLTextAreaElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const editorContentWrapperRef = useRef<HTMLDivElement>(null);
   const title = titleDraft.base === page.title ? titleDraft.value : page.title;
   const canEdit = page.role !== "viewer";
   const handleEditorReady = useCallback(
@@ -232,68 +234,75 @@ function PageBody({
       <div className="flex min-h-0 flex-1 overflow-hidden">
         <div className="relative min-w-0 flex-1 overflow-hidden">
           <div ref={scrollContainerRef} className="h-full overflow-y-auto">
-            <article
-              className="mx-auto flex min-h-full w-full max-w-[800px] cursor-text flex-col px-5 pt-8 pb-16 sm:px-10 sm:pt-10 lg:px-12"
-              onClick={handleArticleClick}
-            >
-              <div className="flex flex-col">
-                <div className="mb-1 flex min-h-8 items-center">
-                  <PageIconPicker
-                    icon={page.icon}
-                    canEdit={canEdit}
-                    pending={setPageIcon.isPending}
-                    onSelect={(icon) => setPageIcon.mutate({ pageId, icon })}
+            <div ref={editorContentWrapperRef} className="relative min-h-full">
+              <article
+                className="mx-auto flex min-h-full w-full max-w-[800px] cursor-text flex-col px-5 pt-8 pb-16 sm:px-10 sm:pt-10 lg:px-12"
+                onClick={handleArticleClick}
+              >
+                <div className="flex flex-col">
+                  <div className="mb-1 flex min-h-8 items-center">
+                    <PageIconPicker
+                      icon={page.icon}
+                      canEdit={canEdit}
+                      pending={setPageIcon.isPending}
+                      onSelect={(icon) => setPageIcon.mutate({ pageId, icon })}
+                    />
+                  </div>
+                  <textarea
+                    ref={titleRef}
+                    rows={1}
+                    aria-label="Page title"
+                    placeholder="Untitled"
+                    readOnly={!canEdit}
+                    maxLength={200}
+                    className="w-full resize-none overflow-hidden rounded-lg bg-transparent p-0 text-[32px] font-medium leading-[1.15] tracking-[-0.02em] outline-none placeholder:text-muted-foreground/40 focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:text-[40px]"
+                    value={title}
+                    onChange={(event) =>
+                      setTitle(event.target.value.replace(/\n/g, " "))
+                    }
+                    onBlur={commitTitle}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") {
+                        event.preventDefault();
+                        event.currentTarget.blur();
+                        focusEditorAt("start");
+                      }
+                      if (event.key === "Escape") {
+                        event.preventDefault();
+                        setTitle(page.title);
+                      }
+                    }}
                   />
                 </div>
-                <textarea
-                  ref={titleRef}
-                  rows={1}
-                  aria-label="Page title"
-                  placeholder="Untitled"
-                  readOnly={!canEdit}
-                  maxLength={200}
-                  className="w-full resize-none overflow-hidden rounded-lg bg-transparent p-0 text-[32px] font-medium leading-[1.15] tracking-[-0.02em] outline-none placeholder:text-muted-foreground/40 focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:text-[40px]"
-                  value={title}
-                  onChange={(event) =>
-                    setTitle(event.target.value.replace(/\n/g, " "))
-                  }
-                  onBlur={commitTitle}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter") {
-                      event.preventDefault();
-                      event.currentTarget.blur();
-                      focusEditorAt("start");
-                    }
-                    if (event.key === "Escape") {
-                      event.preventDefault();
-                      setTitle(page.title);
-                    }
-                  }}
-                />
-              </div>
 
-              <div className="mt-4">
-                {connection ? (
-                  <CollabEditor
-                    key={connection.id}
-                    doc={connection.doc}
-                    provider={connection.provider}
-                    userId={userId}
-                    userName={userName}
-                    workspaceId={workspaceId}
-                    role={page.role}
-                    editable={canEdit}
-                    onEditorReady={handleEditorReady}
-                  />
-                ) : (
-                  <div className="space-y-3 pt-1" aria-hidden="true">
-                    <Skeleton className="h-4 w-full rounded-lg" />
-                    <Skeleton className="h-4 w-11/12 rounded-lg" />
-                    <Skeleton className="h-4 w-4/5 rounded-lg" />
-                  </div>
-                )}
-              </div>
-            </article>
+                <div className="mt-4">
+                  {connection ? (
+                    <CollabEditor
+                      key={connection.id}
+                      doc={connection.doc}
+                      provider={connection.provider}
+                      userId={userId}
+                      userName={userName}
+                      workspaceId={workspaceId}
+                      role={page.role}
+                      editable={canEdit}
+                      onEditorReady={handleEditorReady}
+                    />
+                  ) : (
+                    <div className="space-y-3 pt-1" aria-hidden="true">
+                      <Skeleton className="h-4 w-full rounded-lg" />
+                      <Skeleton className="h-4 w-11/12 rounded-lg" />
+                      <Skeleton className="h-4 w-4/5 rounded-lg" />
+                    </div>
+                  )}
+                </div>
+              </article>
+              <CommentInlineHints
+                editor={editor}
+                workspaceId={workspaceId}
+                containerRef={editorContentWrapperRef}
+              />
+            </div>
           </div>
           <FloatingToc
             editor={editor}
@@ -366,7 +375,7 @@ function PageBody({
   );
 }
 
-function PageLoadingSkeleton() {
+export function PageLoadingSkeleton() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex h-12 shrink-0 items-center border-b border-border px-4">

@@ -7,6 +7,7 @@ import {
   ThreadStoreAuth,
 } from "@blocknote/core/comments";
 import { YjsThreadStore } from "@blocknote/core/yjs";
+import { toast } from "sonner";
 import type * as Y from "yjs";
 import { pickUserColor } from "@/domain/colors";
 import type { WorkspaceRoleValue } from "@/shared/schemas";
@@ -89,7 +90,23 @@ export function createCommentThreadStore(
   const auth = canCommentAs(role)
     ? new EditorThreadStoreAuth(userId)
     : new ReadOnlyThreadStoreAuth();
-  return new YjsThreadStore(userId, doc.getMap("threads"), auth);
+  const store = new YjsThreadStore(userId, doc.getMap("threads"), auth);
+
+  const originalCreateThread = store.createThread.bind(store);
+  store.createThread = async (options) => {
+    const thread = await originalCreateThread(options);
+    toast.success("Comment saved");
+    return thread;
+  };
+
+  const originalAddComment = store.addComment.bind(store);
+  store.addComment = async (options) => {
+    const comment = await originalAddComment(options);
+    toast.success("Comment saved");
+    return comment;
+  };
+
+  return store;
 }
 
 export interface ResolvedMember {
