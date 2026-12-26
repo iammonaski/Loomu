@@ -49,6 +49,9 @@ export interface ConfirmPopoverProps {
   onOpenChange?: (open: boolean) => void;
   side?: "top" | "bottom" | "left" | "right";
   align?: "start" | "center" | "end";
+  sideOffset?: number;
+  /** Keep the popover this many pixels away from the viewport edges. */
+  collisionPadding?: number;
   className?: string;
 }
 
@@ -71,6 +74,8 @@ export function ConfirmPopover({
   onOpenChange: controlledOnOpenChange,
   side = "bottom",
   align = "end",
+  sideOffset = 8,
+  collisionPadding = 12,
   className,
 }: ConfirmPopoverProps) {
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
@@ -118,7 +123,8 @@ export function ConfirmPopover({
       <PopoverContent
         side={side}
         align={align}
-        sideOffset={8}
+        sideOffset={sideOffset}
+        collisionPadding={collisionPadding}
         anchor={anchor}
         className={cn("w-80 gap-3 rounded-2xl p-4 shadow-xl", className)}
       >

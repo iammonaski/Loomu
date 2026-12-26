@@ -34,6 +34,7 @@ import { formatDistanceToNow } from "date-fns";
 import { toast } from "sonner";
 import { useTRPC } from "@/client/trpc";
 import { getPageIdFromPathname } from "@/client/paths";
+import { useIsDesktop } from "@/client/use-is-desktop";
 import { cn } from "@/lib/utils";
 import { treeChangedMessageSchema } from "@/shared/schemas";
 import { useWorkspacePresence } from "@/components/presence/workspace-presence";
@@ -244,6 +245,7 @@ export function Sidebar({
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
   const [deleteAnchor, setDeleteAnchor] = useState<HTMLElement | null>(null);
   const rowRefs = useRef(new Map<string, HTMLDivElement>());
+  const isDesktop = useIsDesktop();
 
   const workspaceQuery = useQuery(
     trpc.workspaces.get.queryOptions({ workspaceId })
@@ -1159,8 +1161,10 @@ export function Sidebar({
           if (!open) closeDeleteConfirm();
         }}
         anchor={deleteAnchor}
-        side="right"
-        align="start"
+        side={isDesktop ? "right" : "bottom"}
+        align="center"
+        sideOffset={isDesktop ? 12 : 8}
+        collisionPadding={16}
         title="Delete page?"
         description={
           activeDeleteTarget
