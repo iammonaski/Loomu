@@ -6,6 +6,8 @@ export interface PresenceUser {
   name: string;
   color: PresenceColor;
   pageId: string | null;
+  /** Cosmetic hint that this user is in the workspace voice call. */
+  inCall: boolean;
 }
 
 export interface PresenceFilterOptions {
@@ -62,6 +64,20 @@ export function presenceForPage(
   options: PresenceFilterOptions = {}
 ): PresenceUser[] {
   return collectUsers(entries, options).get(pageId) ?? [];
+}
+
+/** Deduped users currently in the workspace voice call, sorted by name. */
+export function callParticipants(
+  entries: readonly PresenceUser[],
+  options: PresenceFilterOptions = {}
+): PresenceUser[] {
+  const byUser = new Map<string, PresenceUser>();
+  for (const entry of entries) {
+    if (!entry.inCall) continue;
+    if (options.excludeUserId === entry.userId) continue;
+    if (!byUser.has(entry.userId)) byUser.set(entry.userId, entry);
+  }
+  return [...byUser.values()].sort(compareUsers);
 }
 
 /** Up to two initials for an avatar fallback. */

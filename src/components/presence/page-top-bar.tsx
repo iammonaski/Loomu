@@ -10,8 +10,10 @@ import {
   ShareNetwork,
 } from "@phosphor-icons/react/dist/ssr";
 import { useTRPC } from "@/client/trpc";
+import { CallButton } from "@/components/call/call-button";
 import { MembersDialog } from "@/components/members/members-dialog";
 import type { ConnectionPillState } from "@/domain/connection";
+import { can } from "@/domain/permissions";
 import { presenceTextColor } from "@/domain/colors";
 import { initialsForName, presenceForPage } from "@/domain/presence";
 import { useWorkspacePresence } from "@/components/presence/workspace-presence";
@@ -63,6 +65,9 @@ export function PageTopBar({
   );
   const isOwner = workspaceQuery.data?.role === "owner";
   const canShare = isOwner && workspaceQuery.data?.inviteCode != null;
+  const canJoinCall = workspaceQuery.data
+    ? can(workspaceQuery.data.role, "calls:join")
+    : false;
   const workspaceName = workspaceQuery.data?.name ?? "Workspace";
   const { users, currentUserId } = useWorkspacePresence();
   const viewers = presenceForPage(users, pageId);
@@ -195,6 +200,8 @@ export function PageTopBar({
             )}
           </AvatarGroup>
         )}
+
+        <CallButton workspaceId={workspaceId} canJoin={canJoinCall} />
 
         {canShare && (
           <Button

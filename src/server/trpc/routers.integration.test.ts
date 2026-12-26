@@ -876,3 +876,70 @@ describe("tRPC authorization and transactions (Postgres integration)", () => {
     expect(remaining).toHaveLength(0);
   });
 });
+
+function decodeTokenPayload(token: string): Record<string, unknown> {
+  const segment = token.split(".")[1];
+  if (!segment) throw new Error("token has no payload");
+  return JSON.parse(
+    Buffer.from(segment, "base64url").toString("utf8")
+  ) as Record<string, unknown>;
+}
+
+describe("voice call authorization (Postgres integration)", () => {
+  it("mints a workspace-scoped token for editors and owners only", async () => {
+    const fx = await createFixture();
+    const owner = await createCaller(fx.ownerCookie);
+    const editor = await createCaller(fx.editorCookie);
+    const viewer = await createCaller(fx.viewerCookie);
+    const outsider = await createCaller(fx.outsiderCookie);
+
+    const editorToken = await editor.calls.token({
+      workspaceId: fx.workspaceId,
+    });
+    expect(editorToken.room).toBe(`call:${fx.workspaceId}`);
+    expect(editorToken.url.length).toBeGreaterThan(0);
+    const editorPayload = decodeTokenPayload(editorToken.token);
+    expect(editorPayload.sub).toBe(fx.editorId);
+    expect(editorPayload.name).toBe("Editor");
+    expect(editorPayload.video).toMatchObject({
+      roomJoin: true,
+      room: `call:${fx.workspaceId}`,
+      canPublish: true,
+      canSubscribe: true,
+      canPublishData: false,
+    });
+
+    const ownerToken = await owner.calls.token({
+      workspaceId: fx.workspaceId,
+    });
+    expect(decodeTokenPayload(ownerToken.token).sub).toBe(fx.ownerId);
+
+    await expect(
+      viewer.calls.token({ workspaceId: fx.workspaceId })
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(
+      outsider.calls.token({ workspaceId: fx.workspaceId })
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+
+  it("lets only owners end the call for everyone", async () => {
+    const fx = await createFixture();
+    const owner = await createCaller(fx.ownerCookie);
+    const editor = await createCaller(fx.editorCookie);
+    const viewer = await createCaller(fx.viewerCookie);
+    const outsider = await createCaller(fx.outsiderCookie);
+
+    await expect(
+      owner.calls.end({ workspaceId: fx.workspaceId })
+    ).resolves.toEqual({ ended: true });
+    await expect(
+      editor.calls.end({ workspaceId: fx.workspaceId })
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(
+      viewer.calls.end({ workspaceId: fx.workspaceId })
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(
+      outsider.calls.end({ workspaceId: fx.workspaceId })
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+});

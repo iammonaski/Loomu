@@ -1,6 +1,4 @@
 import { TRPCError } from "@trpc/server";
-import type { WorkspaceRoleValue } from "@/shared/schemas";
-import type { DbExecutor } from "@/server/db";
 import { withWorkspaceLock } from "@/server/db/transaction";
 import {
   addMemberAsEditor,
@@ -39,21 +37,8 @@ import {
   closeWorkspaceConnections,
   getHocuspocus,
 } from "@/server/collab";
-
-async function requireMembership(
-  db: DbExecutor,
-  workspaceId: string,
-  userId: string
-): Promise<WorkspaceRoleValue> {
-  const membership = await getMembership(db, workspaceId, userId);
-  if (!membership) {
-    throw new TRPCError({
-      code: "FORBIDDEN",
-      message: "You are not a member of this workspace",
-    });
-  }
-  return membership.role;
-}
+import { endWorkspaceCall, revokeCallAccess } from "@/server/calls";
+import { requireMembership } from "../membership";
 
 function invalidInviteError(): TRPCError {
   return new TRPCError({
@@ -263,6 +248,9 @@ export const workspacesRouter = createTRPCRouter({
       );
 
       closeUserConnections(input.workspaceId, input.userId, getHocuspocus());
+      if (!can(input.role, "calls:join")) {
+        await revokeCallAccess(input.workspaceId, input.userId);
+      }
       return updated;
     }),
 
@@ -306,6 +294,7 @@ export const workspacesRouter = createTRPCRouter({
       });
 
       closeUserConnections(input.workspaceId, input.userId, getHocuspocus());
+      await revokeCallAccess(input.workspaceId, input.userId);
       return { removed: true };
     }),
 
@@ -328,6 +317,17 @@ export const workspacesRouter = createTRPCRouter({
       });
 
       closeWorkspaceConnections(input.workspaceId, getHocuspocus());
+      try {
+        await endWorkspaceCall(input.workspaceId);
+      } catch (error) {
+        console.error(
+          "[calls] failed to delete call room on workspace delete",
+          {
+            workspaceId: input.workspaceId,
+            error,
+          }
+        );
+      }
       return { deleted: true };
     }),
 });
