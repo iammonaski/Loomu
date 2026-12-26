@@ -811,12 +811,16 @@ export function Sidebar({
                   {pageById.get(node.id)?.updatedAt && (
                     <>
                       <DropdownMenuSeparator />
-                      <div className="px-3 py-1.5 text-xs leading-relaxed text-muted-foreground">
-                        Last edited{" "}
-                        {formatDistanceToNow(
-                          new Date(pageById.get(node.id)!.updatedAt),
-                          { addSuffix: true }
-                        )}
+                      <div className="space-y-0.5 px-2.5 py-1.5">
+                        <p className="text-[11px] text-muted-foreground">
+                          Last edited
+                        </p>
+                        <p className="text-xs tabular-nums text-foreground/85">
+                          {formatDistanceToNow(
+                            new Date(pageById.get(node.id)!.updatedAt),
+                            { addSuffix: true }
+                          )}
+                        </p>
                       </div>
                     </>
                   )}
@@ -1032,27 +1036,24 @@ export function Sidebar({
             {tree.map((node) => renderNode(node, 0))}
           </ul>
         )}
-
-        <nav
-          aria-label="Workspace tools"
-          className="mt-4 border-t border-sidebar-border/70 pt-3"
-        >
-          <Link
-            href={`/w/${workspaceId}/trash`}
-            onClick={onNavigate}
-            aria-current={isTrash ? "page" : undefined}
-            className={cn(
-              "flex h-9 items-center gap-2.5 rounded-xl px-2 text-[13px] transition-colors focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none md:h-8",
-              isTrash
-                ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground"
-                : "text-sidebar-foreground/85 hover:bg-sidebar-accent/70 hover:text-sidebar-foreground"
-            )}
-          >
-            <Trash className="size-4 shrink-0 text-muted-foreground" />
-            <span className="truncate">Trash</span>
-          </Link>
-        </nav>
       </div>
+
+      <nav aria-label="Workspace tools" className="shrink-0 px-2 pb-1.5">
+        <Link
+          href={`/w/${workspaceId}/trash`}
+          onClick={onNavigate}
+          aria-current={isTrash ? "page" : undefined}
+          className={cn(
+            "flex h-9 items-center gap-2.5 rounded-xl px-2 text-[13px] transition-colors focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none md:h-8",
+            isTrash
+              ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground"
+              : "text-sidebar-foreground/85 hover:bg-sidebar-accent/70 hover:text-sidebar-foreground"
+          )}
+        >
+          <Trash className="size-4 shrink-0 text-muted-foreground" />
+          <span className="truncate">Trash</span>
+        </Link>
+      </nav>
 
       <div className="flex shrink-0 items-center gap-1 border-t border-sidebar-border p-2">
         <AccountMenu user={user} onNavigate={onNavigate} />
