@@ -30,15 +30,18 @@ export type TrashCountdown =
   | { kind: "due" };
 
 /**
- * Human-scale time remaining before permanent deletion. Days are shown until
- * the last day, then hours, then minutes, then "within a minute".
+ * Human-scale time remaining before permanent deletion. Whole days round up
+ * so a page deleted moments ago reads "14 days", dropping to 13 only once a
+ * full day has passed. In the last day it switches to hours, then minutes,
+ * then "within a minute".
  */
 export function trashCountdown(deletedAt: Date, now: Date): TrashCountdown {
   const remaining = getPurgeAt(deletedAt).getTime() - now.getTime();
   if (remaining <= 0) return { kind: "due" };
 
-  const days = Math.floor(remaining / DAY_MS);
-  if (days >= 1) return { kind: "days", days };
+  if (remaining >= DAY_MS) {
+    return { kind: "days", days: Math.ceil(remaining / DAY_MS) };
+  }
 
   const hours = Math.floor(remaining / HOUR_MS);
   if (hours >= 1) return { kind: "hours", hours };

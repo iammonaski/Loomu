@@ -53,11 +53,21 @@ describe("trash countdown", () => {
     });
     expect(trashCountdown(deletedAgo(60 * 60 * 1000), NOW)).toEqual({
       kind: "days",
+      days: 14,
+    });
+    expect(trashCountdown(deletedAgo(DAY_MS), NOW)).toEqual({
+      kind: "days",
       days: 13,
     });
     expect(trashCountdown(deletedAgo(13 * DAY_MS), NOW)).toEqual({
       kind: "days",
       days: 1,
+    });
+    expect(
+      trashCountdown(deletedAgo(13 * DAY_MS + 60 * 60 * 1000), NOW)
+    ).toEqual({
+      kind: "hours",
+      hours: 23,
     });
   });
 
