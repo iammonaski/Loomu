@@ -1,10 +1,23 @@
-import { PageClient } from "./page-client";
+import { Suspense } from "react";
+import { PageClient, PageLoadingSkeleton } from "./page-client";
 
-export default async function PageRoute({
+async function PageRouteContent({
   params,
 }: {
   params: Promise<{ workspaceId: string; pageId: string }>;
 }) {
   const { workspaceId, pageId } = await params;
   return <PageClient workspaceId={workspaceId} pageId={pageId} />;
+}
+
+export default function PageRoute({
+  params,
+}: {
+  params: Promise<{ workspaceId: string; pageId: string }>;
+}) {
+  return (
+    <Suspense fallback={<PageLoadingSkeleton />}>
+      <PageRouteContent params={params} />
+    </Suspense>
+  );
 }

@@ -32,12 +32,22 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 
+function EditorLinesSkeleton() {
+  return (
+    <div className="space-y-3 pt-1" aria-hidden="true">
+      <Skeleton className="h-4 w-full rounded-lg" />
+      <Skeleton className="h-4 w-11/12 rounded-lg" />
+      <Skeleton className="h-4 w-4/5 rounded-lg" />
+    </div>
+  );
+}
+
 const CollabEditor = dynamic(
   () =>
     import("@/components/editor/collab-editor").then((mod) => mod.CollabEditor),
   {
     ssr: false,
-    loading: () => <Skeleton className="min-h-64 rounded-2xl" />,
+    loading: () => <EditorLinesSkeleton />,
   }
 );
 
@@ -289,11 +299,7 @@ function PageBody({
                       onEditorReady={handleEditorReady}
                     />
                   ) : (
-                    <div className="space-y-3 pt-1" aria-hidden="true">
-                      <Skeleton className="h-4 w-full rounded-lg" />
-                      <Skeleton className="h-4 w-11/12 rounded-lg" />
-                      <Skeleton className="h-4 w-4/5 rounded-lg" />
-                    </div>
+                    <EditorLinesSkeleton />
                   )}
                 </div>
               </article>
@@ -384,10 +390,8 @@ export function PageLoadingSkeleton() {
       <div className="mx-auto flex w-full max-w-[800px] flex-1 flex-col px-5 pt-8 sm:px-10 sm:pt-10 lg:px-12">
         <Skeleton className="mb-4 size-8 rounded-xl" />
         <Skeleton className="h-10 w-2/3 rounded-lg" />
-        <div className="mt-8 space-y-3">
-          <Skeleton className="h-4 w-full rounded-lg" />
-          <Skeleton className="h-4 w-11/12 rounded-lg" />
-          <Skeleton className="h-4 w-4/5 rounded-lg" />
+        <div className="mt-8">
+          <EditorLinesSkeleton />
         </div>
       </div>
     </div>
