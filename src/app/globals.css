@@ -654,3 +654,101 @@
     transform: none;
   }
 }
+
+/* Faint architectural grid backdrop for the landing page (token-driven). */
+.landing-grid-bg {
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in oklch, var(--foreground) 6%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklch, var(--foreground) 6%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 56px 56px;
+}
+
+.landing-grid-bg-inverted {
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in oklch, var(--background) 8%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklch, var(--background) 8%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 48px 48px;
+}
+
+@keyframes landing-cursor-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.landing-cursor-caret {
+  animation: landing-cursor-breathe 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-cursor-caret {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+/* Figma-style semi-circle horizon glow in the hero (token-driven). */
+.landing-hero-arc {
+  background: radial-gradient(
+    ellipse 62% 52% at 50% 0%,
+    color-mix(in oklch, var(--primary) 18%, transparent) 0%,
+    color-mix(in oklch, var(--primary) 6%, transparent) 46%,
+    transparent 76%
+  );
+  border-top: 1px solid color-mix(in oklch, var(--primary) 32%, transparent);
+  box-shadow:
+    inset 0 28px 90px -24px color-mix(in oklch, var(--primary) 26%, transparent),
+    0 -24px 90px -20px color-mix(in oklch, var(--primary) 22%, transparent);
+}
+
+.dark .landing-hero-arc {
+  background: radial-gradient(
+    ellipse 62% 52% at 50% 0%,
+    color-mix(in oklch, var(--primary) 26%, transparent) 0%,
+    color-mix(in oklch, var(--primary) 9%, transparent) 46%,
+    transparent 76%
+  );
+  border-top: 1px solid color-mix(in oklch, var(--primary) 42%, transparent);
+  box-shadow:
+    inset 0 36px 110px -24px
+      color-mix(in oklch, var(--primary) 38%, transparent),
+    0 -30px 110px -20px color-mix(in oklch, var(--primary) 30%, transparent);
+}
+
+.landing-hero-aura {
+  background: radial-gradient(
+    ellipse 50% 50% at 50% 50%,
+    color-mix(in oklch, var(--primary) 22%, transparent) 0%,
+    color-mix(in oklch, var(--primary) 8%, transparent) 42%,
+    transparent 72%
+  );
+}
+
+.dark .landing-hero-aura {
+  background: radial-gradient(
+    ellipse 50% 50% at 50% 50%,
+    color-mix(in oklch, var(--primary) 32%, transparent) 0%,
+    color-mix(in oklch, var(--primary) 12%, transparent) 42%,
+    transparent 72%
+  );
+}
