@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import type { BlockNoteEditor } from "@blocknote/core";
 import { useQuery } from "@tanstack/react-query";
 import {
   CaretRight,
@@ -16,6 +17,7 @@ import { presenceTextColor } from "@/domain/colors";
 import { initialsForName, presenceForPage } from "@/domain/presence";
 import { useWorkspacePresence } from "@/components/presence/workspace-presence";
 import { ConnectionPill } from "@/components/presence/connection-pill";
+import { ExportMenu } from "@/components/presence/export-menu";
 import { WorkspaceSidebarTrigger } from "@/components/layout/workspace-frame";
 import {
   Avatar,
@@ -48,6 +50,8 @@ export function PageTopBar({
   pill,
   commentsOpen,
   onToggleComments,
+  editor,
+  pageTitle,
 }: {
   workspaceId: string;
   pageId: string;
@@ -55,6 +59,8 @@ export function PageTopBar({
   pill: ConnectionPillState;
   commentsOpen: boolean;
   onToggleComments: () => void;
+  editor: BlockNoteEditor | null;
+  pageTitle: string;
 }) {
   const trpc = useTRPC();
   const [membersOpen, setMembersOpen] = useState(false);
@@ -208,6 +214,8 @@ export function PageTopBar({
             <span className="hidden sm:inline">Share</span>
           </Button>
         )}
+
+        <ExportMenu editor={editor} title={pageTitle} />
 
         <Button
           variant="ghost"
