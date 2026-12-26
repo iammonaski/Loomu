@@ -254,6 +254,7 @@ export function Sidebar({
 
   const currentPageId = getPageIdFromPathname(pathname, workspaceId);
   const isHome = pathname === `/w/${workspaceId}`;
+  const isTrash = pathname === `/w/${workspaceId}/trash`;
   const workspaceName = workspaceQuery.data?.name ?? "Workspace";
   const workspaceInitial = workspaceName.trim().charAt(0).toUpperCase() || "W";
   const canWrite =
@@ -1029,6 +1030,26 @@ export function Sidebar({
             {tree.map((node) => renderNode(node, 0))}
           </ul>
         )}
+
+        <nav
+          aria-label="Workspace tools"
+          className="mt-4 border-t border-sidebar-border/70 pt-3"
+        >
+          <Link
+            href={`/w/${workspaceId}/trash`}
+            onClick={onNavigate}
+            aria-current={isTrash ? "page" : undefined}
+            className={cn(
+              "flex h-9 items-center gap-2.5 rounded-xl px-2 text-[13px] transition-colors focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none md:h-8",
+              isTrash
+                ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground"
+                : "text-sidebar-foreground/85 hover:bg-sidebar-accent/70 hover:text-sidebar-foreground"
+            )}
+          >
+            <Trash className="size-4 shrink-0 text-muted-foreground" />
+            <span className="truncate">Trash</span>
+          </Link>
+        </nav>
       </div>
 
       <div className="flex shrink-0 items-center gap-1 border-t border-sidebar-border p-2">

@@ -4,7 +4,7 @@ Work one milestone at a time. Each milestone ends with `bun run check` passing a
 
 ## v1 scope
 
-Google sign-in, workspaces with invite links and roles, a nested page tree, a Notion-style block editor with live multi-user editing, named cursors and presence, comments, offline editing that syncs on reconnect, quick find by title, soft delete.
+Google sign-in, workspaces with invite links and roles, a nested page tree, a Notion-style block editor with live multi-user editing, named cursors and presence, comments, offline editing that syncs on reconnect, quick find by title, soft delete with a 14-day trash.
 
 **Out of v1 (do not build):** voice and video, file or image uploads, per-page sharing, version history, full-text search, templates, databases/tables-as-views, public pages, email notifications, mobile apps.
 
@@ -32,7 +32,8 @@ Google sign-in, workspaces with invite links and roles, a nested page tree, a No
 - `src/domain/tree` and `ordering` with tests first.
 - tRPC: create, rename, set icon, move, soft-delete page (cascading to descendants), restore (requires a live parent; appends at the end; no-op for an already-live page), list tree. Tree mutations run in transactions with a workspace-scoped row lock; `tree:changed` is sent after commit.
 - Sidebar with nested tree, create, rename, move, delete with undo toast (restores deleted IDs root-first), quick find (Cmd/Ctrl+K). It refreshes via `tree:changed`.
-- Done when: the tree behaves correctly for two users and the sidebar refreshes via `tree:changed`.
+- Trash page (`/w/[workspaceId]/trash`): restore or permanently delete trashed pages, show each page's countdown to automatic permanent deletion 14 days after it was deleted. `pages.listTrash` (collapsed top-most branches), `pages.deletePermanently`, hourly purge job in `src/server/trash.ts`.
+- Done when: the tree behaves correctly for two users, the sidebar refreshes via `tree:changed`, and trashed pages persist for 14 days before purging.
 
 ## M3: Collaborative editing
 

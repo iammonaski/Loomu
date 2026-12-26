@@ -53,6 +53,7 @@ Nested rule: inner radius = outer radius minus the padding between them. Never f
 - **Top bar:** breadcrumbs, presence avatars for the current page (max 5, then "+N"), connection pill, Share/invite button (owner only), comments toggle.
 - **Page:** centred column, max width about 760px, generous padding. Emoji icon, large auto-resizing title, then the editor blending into the page surface. Slash menu for blocks, drag handles on hover, formatting toolbar on selection (from BlockNote).
 - **Comments:** a side panel (a sheet on mobile) listing threads with the quoted text, replies and resolve.
+- **Trash:** a workspace route at `/w/[workspaceId]/trash` reachable from the sidebar footer. Lists top-most trashed pages (subpages are restored or deleted with their parent) with their deletion time and a countdown to permanent deletion (14 days after deletion), which escalates from neutral to warning (3 days left) to destructive (1 day left). Each row has Restore and Delete actions; Delete opens the confirmation popover first.
 - **Members dialog:** list members with avatars and names. Owners can change roles (select), remove members, copy the invite link and regenerate it; non-owners see their role as a read-only label in sentence case.
 - Mobile first. Touch targets at least 36–40px on mobile; desktop chrome is compact.
 
