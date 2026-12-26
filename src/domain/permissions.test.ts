@@ -13,6 +13,7 @@ const permissions: Permission[] = [
   "content:write",
   "comments:write",
   "members:manage",
+  "workspace:rename",
   "workspace:delete",
 ];
 
@@ -23,6 +24,7 @@ const expected: Record<WorkspaceRole, Record<Permission, boolean>> = {
     "content:write": false,
     "comments:write": false,
     "members:manage": false,
+    "workspace:rename": false,
     "workspace:delete": false,
   },
   editor: {
@@ -31,6 +33,7 @@ const expected: Record<WorkspaceRole, Record<Permission, boolean>> = {
     "content:write": true,
     "comments:write": true,
     "members:manage": false,
+    "workspace:rename": false,
     "workspace:delete": false,
   },
   owner: {
@@ -39,6 +42,7 @@ const expected: Record<WorkspaceRole, Record<Permission, boolean>> = {
     "content:write": true,
     "comments:write": true,
     "members:manage": true,
+    "workspace:rename": true,
     "workspace:delete": true,
   },
 };
