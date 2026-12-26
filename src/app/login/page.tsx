@@ -1,69 +1,56 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import Link from "next/link";
+import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import { authClient } from "@/client/auth";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { ArrowLeft } from "@phosphor-icons/react/dist/ssr";
+import { SignInPanel } from "@/components/auth/auth-dialog";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 function LoginCard() {
   const searchParams = useSearchParams();
   const nextPath = searchParams.get("next") || "/workspaces";
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function handleGoogleSignIn() {
-    setLoading(true);
-    setError(null);
-    const { error: signInError } = await authClient.signIn.social({
-      provider: "google",
-      callbackURL: nextPath,
-    });
-
-    if (signInError) {
-      setError("Couldn't sign in right now. Try again");
-      setLoading(false);
-    }
-  }
 
   return (
-    <Card className="w-full max-w-sm rounded-3xl">
-      <CardHeader className="space-y-1">
-        <CardTitle className="text-xl font-medium">Syncora</CardTitle>
-        <CardDescription className="text-sm">
-          Collaborative docs for your team
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        <Button
-          onClick={handleGoogleSignIn}
-          disabled={loading}
-          className="h-10 w-full rounded-full"
-        >
-          {loading ? "Signing in" : "Sign in with Google"}
-        </Button>
-        {error && (
-          <p className="text-sm text-destructive" role="alert">
-            {error}
-          </p>
-        )}
-      </CardContent>
-    </Card>
+    <div className="landing-enter w-full max-w-[400px] rounded-3xl border border-border bg-popover text-popover-foreground shadow-lg shadow-foreground/[0.04]">
+      <SignInPanel callbackURL={nextPath} />
+    </div>
   );
 }
 
 export default function LoginPage() {
   return (
-    <main className="flex flex-1 items-center justify-center p-4">
-      <Suspense fallback={null}>
-        <LoginCard />
-      </Suspense>
-    </main>
+    <div className="relative flex min-h-full flex-1 flex-col overflow-x-clip">
+      {/* Subtle landing-page backdrop */}
+      <div
+        aria-hidden="true"
+        className="landing-dot-bg pointer-events-none fixed inset-0 -z-20 [mask-image:radial-gradient(ellipse_75%_65%_at_50%_40%,#000_20%,transparent_100%)]"
+      />
+      <div
+        aria-hidden="true"
+        className="landing-hero-wash pointer-events-none fixed left-1/2 top-1/2 -z-10 h-[36rem] w-[min(64rem,130vw)] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
+      />
+
+      <header className="flex h-16 w-full items-center justify-between px-4 sm:px-6">
+        <Link
+          href="/"
+          className="inline-flex h-9 items-center gap-2 rounded-full px-3 text-sm text-muted-foreground transition-colors hover:bg-muted/80 hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          <ArrowLeft className="size-4" />
+          <span>Back to home</span>
+        </Link>
+        <ThemeToggle className="size-9 sm:size-8" />
+      </header>
+
+      <main className="flex flex-1 items-center justify-center px-4 pb-16 pt-4">
+        <Suspense
+          fallback={
+            <div className="h-[252px] w-full max-w-[400px] rounded-3xl border border-border bg-popover/60" />
+          }
+        >
+          <LoginCard />
+        </Suspense>
+      </main>
+    </div>
   );
 }

@@ -7,6 +7,7 @@ export type Permission =
   | "content:write"
   | "comments:write"
   | "members:manage"
+  | "workspace:rename"
   | "workspace:delete";
 
 const viewerPermissions: ReadonlySet<Permission> = new Set<Permission>([
@@ -23,6 +24,7 @@ const editorPermissions: ReadonlySet<Permission> = new Set<Permission>([
 const ownerPermissions: ReadonlySet<Permission> = new Set<Permission>([
   ...editorPermissions,
   "members:manage",
+  "workspace:rename",
   "workspace:delete",
 ]);
 

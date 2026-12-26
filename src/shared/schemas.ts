@@ -8,12 +8,14 @@ export const uuidSchema = z.string().uuid();
 
 // --- Workspaces ---
 
+export const workspaceNameSchema = z
+  .string()
+  .trim()
+  .min(1, "Workspace name is required")
+  .max(80, "Workspace name must be 80 characters or fewer");
+
 export const createWorkspaceSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(1, "Workspace name is required")
-    .max(80, "Workspace name must be 80 characters or fewer"),
+  name: workspaceNameSchema,
 });
 
 export type CreateWorkspaceInput = z.infer<typeof createWorkspaceSchema>;
@@ -21,6 +23,13 @@ export type CreateWorkspaceInput = z.infer<typeof createWorkspaceSchema>;
 export const getWorkspaceSchema = z.object({
   workspaceId: uuidSchema,
 });
+
+export const renameWorkspaceSchema = z.object({
+  workspaceId: uuidSchema,
+  name: workspaceNameSchema,
+});
+
+export type RenameWorkspaceInput = z.infer<typeof renameWorkspaceSchema>;
 
 export const joinWorkspaceSchema = z.object({
   inviteCode: z.string().trim().min(1, "Invite code is required"),
@@ -102,6 +111,24 @@ export const deletePermanentlySchema = z.object({
   pageId: uuidSchema,
 });
 
+// --- Account ---
+
+export const updateProfileSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, "Name is required")
+    .max(80, "Name must be 80 characters or fewer"),
+});
+
+export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
+
+export const revokeSessionSchema = z.object({
+  sessionId: z.string().trim().min(1),
+});
+
+export type RevokeSessionInput = z.infer<typeof revokeSessionSchema>;
+
 // --- Stateless collaboration messages ---
 
 export const treeChangedMessageSchema = z.object({
@@ -110,6 +137,15 @@ export const treeChangedMessageSchema = z.object({
 });
 
 export type TreeChangedMessage = z.infer<typeof treeChangedMessageSchema>;
+
+export const workspaceChangedMessageSchema = z.object({
+  type: z.literal("workspace:changed"),
+  workspaceId: uuidSchema,
+});
+
+export type WorkspaceChangedMessage = z.infer<
+  typeof workspaceChangedMessageSchema
+>;
 
 // --- Awareness (cosmetic, validated before display) ---
 

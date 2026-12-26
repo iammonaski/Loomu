@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
+import { AuthTrigger } from "@/components/auth/auth-dialog";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/utils";
 
@@ -50,8 +51,16 @@ export function LandingHeader({ signedIn }: LandingHeaderProps) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const ctaHref = signedIn ? "/workspaces" : "/login";
-  const ctaLabel = signedIn ? "Dashboard" : "Sign in";
+  const ctaClassName =
+    "group inline-flex h-9 items-center gap-2 rounded-full bg-foreground py-1 pl-4 pr-1 text-sm font-medium text-background transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:h-9";
+  const ctaContent = (
+    <>
+      <span>{signedIn ? "Dashboard" : "Sign in"}</span>
+      <span className="flex size-7 items-center justify-center rounded-full bg-background text-foreground transition-transform duration-200 group-hover:translate-x-px group-hover:-translate-y-px motion-reduce:transition-none">
+        <ArrowUpRight className="size-3.5" />
+      </span>
+    </>
+  );
 
   return (
     <header
@@ -99,15 +108,13 @@ export function LandingHeader({ signedIn }: LandingHeaderProps) {
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <ThemeToggle className="size-9 sm:size-8" />
-          <Link
-            href={ctaHref}
-            className="group inline-flex h-9 items-center gap-2 rounded-full bg-foreground py-1 pl-4 pr-1 text-sm font-medium text-background transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:h-9"
-          >
-            <span>{ctaLabel}</span>
-            <span className="flex size-7 items-center justify-center rounded-full bg-background text-foreground transition-transform duration-200 group-hover:translate-x-px group-hover:-translate-y-px motion-reduce:transition-none">
-              <ArrowUpRight className="size-3.5" />
-            </span>
-          </Link>
+          {signedIn ? (
+            <Link href="/workspaces" className={ctaClassName}>
+              {ctaContent}
+            </Link>
+          ) : (
+            <AuthTrigger className={ctaClassName}>{ctaContent}</AuthTrigger>
+          )}
         </div>
       </div>
     </header>

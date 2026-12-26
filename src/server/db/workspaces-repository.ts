@@ -147,6 +147,19 @@ export async function regenerateInviteCode(
   return updated ?? null;
 }
 
+export async function renameWorkspace(
+  db: DbExecutor,
+  workspaceId: string,
+  name: string
+) {
+  const [updated] = await db
+    .update(workspaces)
+    .set({ name })
+    .where(eq(workspaces.id, workspaceId))
+    .returning({ id: workspaces.id, name: workspaces.name });
+  return updated ?? null;
+}
+
 export async function deleteWorkspace(db: DbExecutor, workspaceId: string) {
   await db.delete(workspaces).where(eq(workspaces.id, workspaceId));
 }

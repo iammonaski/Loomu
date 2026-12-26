@@ -20,6 +20,7 @@ import {
   DotsThree,
   FilePlus,
   FileText,
+  GearSix,
   House,
   LinkSimple,
   MagnifyingGlass,
@@ -36,7 +37,10 @@ import { useTRPC } from "@/client/trpc";
 import { getPageIdFromPathname } from "@/client/paths";
 import { useIsDesktop } from "@/client/use-is-desktop";
 import { cn } from "@/lib/utils";
-import { treeChangedMessageSchema } from "@/shared/schemas";
+import {
+  treeChangedMessageSchema,
+  workspaceChangedMessageSchema,
+} from "@/shared/schemas";
 import { useWorkspacePresence } from "@/components/presence/workspace-presence";
 import { MembersDialog } from "@/components/members/members-dialog";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -286,13 +290,39 @@ export function Sidebar({
     ]);
   }, [queryClient, trpc, workspaceId]);
 
+  const refreshWorkspace = useCallback(() => {
+    void Promise.all([
+      queryClient.invalidateQueries({
+        queryKey: trpc.workspaces.get.queryKey({ workspaceId }),
+      }),
+      queryClient.invalidateQueries({
+        queryKey: trpc.workspaces.list.queryKey(),
+      }),
+      queryClient.invalidateQueries({
+        queryKey: trpc.pages.get.queryKey(),
+      }),
+    ]);
+  }, [queryClient, trpc, workspaceId]);
+
   useEffect(() => {
     if (!provider) return;
     const onStateless = ({ payload }: { payload: string }) => {
       try {
-        const parsed = treeChangedMessageSchema.safeParse(JSON.parse(payload));
-        if (parsed.success && parsed.data.workspaceId === workspaceId) {
+        const raw: unknown = JSON.parse(payload);
+        const treeMessage = treeChangedMessageSchema.safeParse(raw);
+        if (
+          treeMessage.success &&
+          treeMessage.data.workspaceId === workspaceId
+        ) {
           void invalidateTree();
+          return;
+        }
+        const workspaceMessage = workspaceChangedMessageSchema.safeParse(raw);
+        if (
+          workspaceMessage.success &&
+          workspaceMessage.data.workspaceId === workspaceId
+        ) {
+          void refreshWorkspace();
         }
       } catch {
         // Ignore malformed stateless payloads.
@@ -312,7 +342,7 @@ export function Sidebar({
       provider.off("synced", onSynced);
       provider.off("authenticated", onAuthenticated);
     };
-  }, [provider, workspaceId, invalidateTree, refreshAccess]);
+  }, [provider, workspaceId, invalidateTree, refreshAccess, refreshWorkspace]);
 
   const createPage = useMutation(
     trpc.pages.create.mutationOptions({
@@ -912,6 +942,15 @@ export function Sidebar({
             <DropdownMenuItem onClick={() => setMembersOpen(true)}>
               <UsersThree className="size-4" />
               Members
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => {
+                onNavigate?.();
+                router.push(`/w/${workspaceId}/settings`);
+              }}
+            >
+              <GearSix className="size-4" />
+              Workspace settings
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem
