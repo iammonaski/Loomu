@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
+import { AuthTrigger } from "@/components/auth/auth-dialog";
 import { LiveSyncWord } from "./live-sync-word";
 import { ProductMockup } from "./product-mockup";
 
@@ -8,8 +9,16 @@ interface HeroProps {
 }
 
 export function Hero({ signedIn }: HeroProps) {
-  const primaryHref = signedIn ? "/workspaces" : "/login";
-  const primaryLabel = signedIn ? "Open workspace" : "Start writing";
+  const ctaClassName =
+    "group inline-flex h-10 w-full items-center justify-between gap-2.5 rounded-full bg-foreground py-1 pl-5 pr-1 text-sm font-medium text-background transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:w-auto sm:justify-center";
+  const ctaContent = (
+    <>
+      <span>{signedIn ? "Open workspace" : "Start writing"}</span>
+      <span className="flex size-8 items-center justify-center rounded-full bg-background text-foreground transition-transform duration-200 group-hover:translate-x-px group-hover:-translate-y-px motion-reduce:transition-none">
+        <ArrowUpRight className="size-4" />
+      </span>
+    </>
+  );
 
   return (
     <section className="relative overflow-x-clip">
@@ -48,15 +57,13 @@ export function Hero({ signedIn }: HeroProps) {
         </p>
 
         <div className="landing-enter landing-enter-delay-3 mt-9 flex w-full flex-col items-center justify-center gap-2.5 sm:w-auto sm:flex-row">
-          <Link
-            href={primaryHref}
-            className="group inline-flex h-10 w-full items-center justify-between gap-2.5 rounded-full bg-foreground py-1 pl-5 pr-1 text-sm font-medium text-background transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:w-auto sm:justify-center"
-          >
-            <span>{primaryLabel}</span>
-            <span className="flex size-8 items-center justify-center rounded-full bg-background text-foreground transition-transform duration-200 group-hover:translate-x-px group-hover:-translate-y-px motion-reduce:transition-none">
-              <ArrowUpRight className="size-4" />
-            </span>
-          </Link>
+          {signedIn ? (
+            <Link href="/workspaces" className={ctaClassName}>
+              {ctaContent}
+            </Link>
+          ) : (
+            <AuthTrigger className={ctaClassName}>{ctaContent}</AuthTrigger>
+          )}
           <a
             href="#features"
             className="inline-flex h-10 w-full items-center justify-center rounded-full border border-border bg-background/80 px-5 text-sm font-medium text-foreground transition-colors hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:w-auto"

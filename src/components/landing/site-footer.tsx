@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight, GithubLogo } from "@phosphor-icons/react/dist/ssr";
+import { AuthTrigger } from "@/components/auth/auth-dialog";
 
 const GITHUB_URL = "https://github.com/iammonaski/syncora";
 
@@ -58,12 +59,13 @@ export function SiteFooter({ signedIn }: SiteFooterProps) {
               <a href="#how-it-works" className={footerLinkClass}>
                 How it works
               </a>
-              <Link
-                href={signedIn ? "/workspaces" : "/login"}
-                className={footerLinkClass}
-              >
-                {signedIn ? "Dashboard" : "Sign in"}
-              </Link>
+              {signedIn ? (
+                <Link href="/workspaces" className={footerLinkClass}>
+                  Dashboard
+                </Link>
+              ) : (
+                <AuthTrigger className={footerLinkClass}>Sign in</AuthTrigger>
+              )}
             </nav>
           </div>
 

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
+import { AuthTrigger } from "@/components/auth/auth-dialog";
 import { Reveal } from "./reveal";
 
 interface ClosingCtaProps {
@@ -7,8 +8,16 @@ interface ClosingCtaProps {
 }
 
 export function ClosingCta({ signedIn }: ClosingCtaProps) {
-  const href = signedIn ? "/workspaces" : "/login";
-  const label = signedIn ? "Open workspace" : "Start writing";
+  const ctaClassName =
+    "group mt-8 inline-flex h-10 items-center gap-2.5 rounded-full bg-background py-1 pl-5 pr-1 text-sm font-medium text-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
+  const ctaContent = (
+    <>
+      <span>{signedIn ? "Open workspace" : "Start writing"}</span>
+      <span className="flex size-8 items-center justify-center rounded-full bg-foreground text-background transition-transform duration-200 group-hover:translate-x-px group-hover:-translate-y-px motion-reduce:transition-none">
+        <ArrowUpRight className="size-4" />
+      </span>
+    </>
+  );
 
   return (
     <section className="mx-auto w-full max-w-6xl px-4 pb-20 sm:px-6 sm:pb-28">
@@ -36,15 +45,13 @@ export function ClosingCta({ signedIn }: ClosingCtaProps) {
               Sign in with Google, create a workspace and share the invite link.
             </p>
 
-            <Link
-              href={href}
-              className="group mt-8 inline-flex h-10 items-center gap-2.5 rounded-full bg-background py-1 pl-5 pr-1 text-sm font-medium text-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-            >
-              <span>{label}</span>
-              <span className="flex size-8 items-center justify-center rounded-full bg-foreground text-background transition-transform duration-200 group-hover:translate-x-px group-hover:-translate-y-px motion-reduce:transition-none">
-                <ArrowUpRight className="size-4" />
-              </span>
-            </Link>
+            {signedIn ? (
+              <Link href="/workspaces" className={ctaClassName}>
+                {ctaContent}
+              </Link>
+            ) : (
+              <AuthTrigger className={ctaClassName}>{ctaContent}</AuthTrigger>
+            )}
           </div>
         </div>
       </Reveal>

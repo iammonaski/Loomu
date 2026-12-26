@@ -1,3 +1,4 @@
+import { AuthModalProvider } from "@/components/auth/auth-dialog";
 import { ClosingCta } from "./closing-cta";
 import { Features } from "./features";
 import { Hero } from "./hero";
@@ -7,7 +8,7 @@ import { SiteFooter } from "./site-footer";
 import { SmoothScroll } from "./smooth-scroll";
 
 export function LandingPage({ signedIn }: { signedIn: boolean }) {
-  return (
+  const content = (
     <div className="flex min-h-full flex-1 flex-col">
       <SmoothScroll />
       <LandingHeader signedIn={signedIn} />
@@ -20,4 +21,7 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
       <SiteFooter signedIn={signedIn} />
     </div>
   );
+
+  if (signedIn) return content;
+  return <AuthModalProvider>{content}</AuthModalProvider>;
 }
