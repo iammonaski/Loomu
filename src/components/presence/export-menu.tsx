@@ -6,7 +6,7 @@ import {
   Check,
   CircleNotch,
   Copy,
-  DownloadSimple,
+  Export,
   FileDoc,
   FileHtml,
   FileMd,
@@ -99,7 +99,7 @@ export function ExportMenu({
         {busyFormat !== null ? (
           <CircleNotch className="size-4 animate-spin" />
         ) : (
-          <DownloadSimple className="size-4" />
+          <Export className="size-4" />
         )}
         <span className="hidden sm:inline">Export</span>
       </DropdownMenuTrigger>
