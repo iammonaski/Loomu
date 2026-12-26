@@ -132,6 +132,7 @@
   }
   html {
     @apply font-sans;
+    scroll-behavior: smooth;
   }
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
@@ -612,4 +613,44 @@
   [role="menuitem"]:last-child[data-highlighted] {
   background-color: color-mix(in oklch, var(--destructive) 12%, transparent);
   color: var(--destructive);
+}
+
+/* Landing page entrance motion (compositor-only, respects reduced motion). */
+@keyframes landing-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.landing-enter {
+  animation: landing-fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.landing-enter-delay-1 {
+  animation-delay: 80ms;
+}
+
+.landing-enter-delay-2 {
+  animation-delay: 160ms;
+}
+
+.landing-enter-delay-3 {
+  animation-delay: 240ms;
+}
+
+.landing-enter-delay-4 {
+  animation-delay: 320ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-enter {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
 }

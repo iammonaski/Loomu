@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 const footerLinkClass =
-  "inline-flex h-10 items-center rounded-full px-3 transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
+  "inline-flex h-8 items-center rounded-full px-3 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
 
 interface SiteFooterProps {
   signedIn: boolean;
@@ -9,13 +9,13 @@ interface SiteFooterProps {
 
 export function SiteFooter({ signedIn }: SiteFooterProps) {
   return (
-    <footer className="border-t border-border">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-8 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <div className="flex items-center gap-2">
+    <footer className="border-t border-border/70">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="flex items-center gap-2.5">
           <span className="flex size-6 items-center justify-center rounded-full bg-primary text-[10px] font-medium text-primary-foreground">
             S
           </span>
-          <span>Syncora</span>
+          <span className="text-sm font-medium text-foreground">Syncora</span>
         </div>
 
         <nav aria-label="Footer" className="flex flex-wrap items-center gap-1">
@@ -33,7 +33,7 @@ export function SiteFooter({ signedIn }: SiteFooterProps) {
           </Link>
         </nav>
 
-        <p>© 2026 Syncora</p>
+        <p className="text-xs text-muted-foreground">© 2026 Syncora</p>
       </div>
     </footer>
   );

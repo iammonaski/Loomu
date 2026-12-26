@@ -1,4 +1,9 @@
-import { Check, MagnifyingGlass, Plus } from "@phosphor-icons/react/dist/ssr";
+import {
+  ChatCircle,
+  Check,
+  MagnifyingGlass,
+  Plus,
+} from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
 import { presencePalette, presenceTextColor } from "@/domain/colors";
 
@@ -19,7 +24,7 @@ interface MockTreeItem {
 const tree: MockTreeItem[] = [
   {
     label: "Product",
-    icon: "📄",
+    icon: "📂",
     children: [
       {
         label: "Launch notes",
@@ -27,13 +32,13 @@ const tree: MockTreeItem[] = [
         active: true,
         presence: people[1].color,
       },
-      { label: "Q3 roadmap", icon: "✅", presence: people[0].color },
+      { label: "Q3 roadmap", icon: "🗺️", presence: people[0].color },
       { label: "Meeting notes", icon: "📌" },
     ],
   },
   {
     label: "Engineering",
-    icon: "🗂️",
+    icon: "⚙️",
     children: [
       { label: "Sync protocol", icon: "📄" },
       { label: "Offline guide", icon: "📄" },
@@ -43,15 +48,15 @@ const tree: MockTreeItem[] = [
 
 const checklist = [
   { label: "Draft the launch post", done: true },
-  { label: "Review the pricing page", done: false },
-  { label: "Schedule a team demo", done: false },
+  { label: "Review the onboarding flow", done: false },
+  { label: "Share invite link with the team", done: false },
 ];
 
 function Cursor({ name, color }: { name: string; color: string }) {
   return (
     <span className="relative ml-0.5 inline-block align-baseline">
       <span
-        className="inline-block h-4 w-0.5 translate-y-0.5 rounded-full motion-safe:animate-pulse"
+        className="inline-block h-[1.05em] w-0.5 translate-y-[0.15em] rounded-full"
         style={{ backgroundColor: color }}
       />
       <span
@@ -75,14 +80,16 @@ function TreeItem({
     <li>
       <div
         className={cn(
-          "flex h-8 items-center gap-2 rounded-xl px-2 text-xs",
+          "flex h-7 items-center gap-2 rounded-lg px-2 text-xs",
           nested && "pl-5",
           item.active
             ? "bg-muted font-medium text-foreground"
             : "text-muted-foreground"
         )}
       >
-        <span aria-hidden="true">{item.icon}</span>
+        <span aria-hidden="true" className="text-[11px]">
+          {item.icon}
+        </span>
         <span className="truncate">{item.label}</span>
         {item.presence && (
           <span
@@ -106,21 +113,23 @@ export function ProductMockup() {
   return (
     <div
       aria-hidden="true"
-      className="overflow-hidden rounded-3xl border border-border bg-card text-left"
+      className="mx-auto w-full max-w-5xl overflow-hidden rounded-2xl border border-border bg-card text-left"
     >
-      <div className="flex min-h-[420px]">
-        <aside className="hidden w-52 shrink-0 flex-col border-r border-border bg-sidebar p-3 sm:flex">
-          <div className="flex items-center gap-2 rounded-xl px-2 py-1.5">
-            <span className="flex size-6 items-center justify-center rounded-lg bg-primary text-[10px] font-medium text-primary-foreground">
+      <div className="flex min-h-[380px] sm:min-h-[440px]">
+        <aside className="hidden w-56 shrink-0 flex-col border-r border-border bg-sidebar p-3 md:flex">
+          <div className="flex items-center gap-2 rounded-lg px-2 py-1.5">
+            <span className="flex size-5 items-center justify-center rounded-md bg-primary text-[10px] font-medium text-primary-foreground">
               S
             </span>
-            <span className="text-xs font-medium">Syncora</span>
+            <span className="text-xs font-medium text-foreground">
+              Acme Product
+            </span>
           </div>
 
-          <div className="mt-2 flex h-8 items-center gap-2 rounded-xl border border-border bg-background px-2 text-xs text-muted-foreground">
-            <MagnifyingGlass className="size-3.5" />
+          <div className="mt-2 flex h-7 items-center gap-2 rounded-lg border border-border bg-background px-2 text-[11px] text-muted-foreground">
+            <MagnifyingGlass className="size-3" />
             <span>Quick find</span>
-            <kbd className="ml-auto rounded-lg border border-border px-1 text-[10px]">
+            <kbd className="ml-auto rounded border border-border px-1 font-mono text-[9px]">
               ⌘K
             </kbd>
           </div>
@@ -131,19 +140,20 @@ export function ProductMockup() {
             ))}
           </ul>
 
-          <div className="flex h-8 items-center gap-2 rounded-xl px-2 text-xs text-muted-foreground">
-            <Plus className="size-3.5" />
+          <div className="flex h-7 items-center gap-2 rounded-lg px-2 text-xs text-muted-foreground">
+            <Plus className="size-3" />
             <span>New page</span>
           </div>
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <div className="flex h-12 items-center justify-between gap-3 border-b border-border px-4">
+          <div className="flex h-11 items-center justify-between gap-3 border-b border-border px-4">
             <p className="truncate text-xs text-muted-foreground">
-              Product / <span className="text-foreground">Launch notes</span>
+              Product <span className="px-1 text-border">/</span>{" "}
+              <span className="text-foreground">Launch notes</span>
             </p>
-            <div className="flex items-center gap-2">
-              <div className="flex -space-x-2">
+            <div className="flex shrink-0 items-center gap-2">
+              <div className="hidden -space-x-1.5 sm:flex">
                 {people.map((person) => (
                   <span
                     key={person.name}
@@ -157,80 +167,111 @@ export function ProductMockup() {
                   </span>
                 ))}
               </div>
-              <span className="inline-flex h-7 items-center gap-1.5 rounded-full border border-border bg-background px-2.5 text-xs text-muted-foreground">
+              <span className="inline-flex h-6 items-center gap-1.5 rounded-full border border-border bg-background px-2 text-[11px] text-muted-foreground">
                 <span className="size-1.5 rounded-full bg-success" />
                 Connected
+              </span>
+              <span className="hidden h-6 items-center gap-1 rounded-full border border-border bg-background px-2 text-[11px] text-muted-foreground sm:inline-flex">
+                <ChatCircle className="size-3" />1
               </span>
             </div>
           </div>
 
-          <div className="flex-1 p-5 sm:p-7">
-            <div className="mx-auto w-full max-w-xl">
-              <div className="flex items-center gap-2">
-                <span className="text-2xl">📝</span>
-                <span className="text-2xl font-medium tracking-tight">
-                  Launch notes
-                </span>
-              </div>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Edited by Amara · just now
-              </p>
-
-              <div className="mt-6 space-y-4 text-sm leading-relaxed">
-                <p className="text-base font-medium">
-                  What we&apos;re shipping
-                </p>
-
-                <p className="text-foreground/80">
-                  We&apos;re opening the collaborative editor to the whole team
-                  next week. Everyone can edit the same page and see changes
-                  land as they happen
-                  <Cursor name={people[1].name} color={people[1].color} />
-                </p>
-
-                <ul className="space-y-2">
-                  {checklist.map((item) => (
-                    <li key={item.label} className="flex items-center gap-2.5">
-                      <span
-                        className={cn(
-                          "flex size-4 shrink-0 items-center justify-center rounded-lg border",
-                          item.done
-                            ? "border-primary bg-primary text-primary-foreground"
-                            : "border-border"
-                        )}
-                      >
-                        {item.done && <Check className="size-3" />}
-                      </span>
-                      <span
-                        className={cn(
-                          item.done && "text-muted-foreground line-through"
-                        )}
-                      >
-                        {item.label}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-
-                <p className="text-foreground/80">
-                  The goal is simple:{" "}
-                  <span
-                    className="rounded-sm px-0.5"
-                    style={{ backgroundColor: `${people[0].color}33` }}
-                  >
-                    the page is the focus
-                  </span>
-                  , and the interface gets out of the way
-                  <Cursor name={people[0].name} color={people[0].color} />
-                </p>
-
-                <div className="flex gap-2.5 rounded-2xl border border-border bg-muted/50 p-3 text-xs text-muted-foreground">
-                  <span>💡</span>
-                  <span>
-                    Comments and offline edits sync back automatically when you
-                    reconnect.
+          <div className="grid flex-1 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_220px]">
+            <div className="p-5 sm:p-8">
+              <div className="mx-auto w-full max-w-lg">
+                <div className="flex items-center gap-2.5">
+                  <span className="text-2xl">📝</span>
+                  <span className="text-xl font-medium tracking-tight sm:text-2xl">
+                    Launch notes
                   </span>
                 </div>
+                <p className="mt-1.5 text-xs text-muted-foreground">
+                  Updated by Amara · 2m ago
+                </p>
+
+                <div className="mt-6 space-y-4 text-[13px] leading-relaxed sm:text-sm">
+                  <p className="font-medium text-foreground">
+                    What we&apos;re shipping
+                  </p>
+
+                  <p className="text-foreground/80">
+                    The collaborative editor is ready for the whole team. Open
+                    any page and edit together with changes landing as you type
+                    <Cursor name={people[1].name} color={people[1].color} />
+                  </p>
+
+                  <ul className="space-y-2">
+                    {checklist.map((item) => (
+                      <li
+                        key={item.label}
+                        className="flex items-center gap-2.5"
+                      >
+                        <span
+                          className={cn(
+                            "flex size-4 shrink-0 items-center justify-center rounded-md border",
+                            item.done
+                              ? "border-primary bg-primary text-primary-foreground"
+                              : "border-border"
+                          )}
+                        >
+                          {item.done && <Check className="size-2.5" />}
+                        </span>
+                        <span
+                          className={cn(
+                            item.done
+                              ? "text-muted-foreground line-through"
+                              : "text-foreground/85"
+                          )}
+                        >
+                          {item.label}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <p className="text-foreground/80">
+                    Keep the interface quiet:{" "}
+                    <span
+                      className="rounded px-1 py-0.5"
+                      style={{ backgroundColor: `${people[0].color}24` }}
+                    >
+                      the page is the focus
+                    </span>
+                    <Cursor name={people[0].name} color={people[0].color} />
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="hidden border-l border-border bg-muted/20 p-4 lg:flex lg:flex-col lg:gap-3">
+              <p className="text-[11px] font-medium text-muted-foreground">
+                Comments
+              </p>
+              <div className="rounded-xl border border-border bg-background p-3">
+                <p className="border-l-2 border-primary/50 pl-2 text-[11px] text-muted-foreground">
+                  &ldquo;the page is the focus&rdquo;
+                </p>
+                <div className="mt-2.5 flex items-center gap-2">
+                  <span
+                    className="flex size-5 shrink-0 items-center justify-center rounded-full text-[9px] font-medium"
+                    style={{
+                      backgroundColor: people[2].color,
+                      color: presenceTextColor(people[2].color),
+                    }}
+                  >
+                    {people[2].initials}
+                  </span>
+                  <span className="text-[11px] font-medium text-foreground">
+                    Tobi
+                  </span>
+                  <span className="ml-auto text-[10px] text-muted-foreground">
+                    now
+                  </span>
+                </div>
+                <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
+                  Matches the new sidebar density nicely. Ready to ship.
+                </p>
               </div>
             </div>
           </div>
