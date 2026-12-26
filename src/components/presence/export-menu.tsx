@@ -88,19 +88,20 @@ export function ExportMenu({
         render={
           <Button
             variant="ghost"
-            size="icon"
+            size="sm"
             aria-label="Export page"
             title="Export page"
             disabled={disabled}
-            className="size-8 rounded-full text-muted-foreground hover:text-foreground"
+            className="h-8 gap-1.5 rounded-full px-2 text-muted-foreground hover:text-foreground"
           />
         }
       >
         {busyFormat !== null ? (
-          <CircleNotch className="size-[18px] animate-spin" />
+          <CircleNotch className="size-4 animate-spin" />
         ) : (
-          <DownloadSimple className="size-[18px]" />
+          <DownloadSimple className="size-4" />
         )}
+        <span className="hidden sm:inline">Export</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-52">
         <DropdownMenuGroup>
