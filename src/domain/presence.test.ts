@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  callParticipants,
   groupPresenceByPage,
   initialsForName,
   presenceForPage,
@@ -11,18 +12,21 @@ const alice: PresenceUser = {
   name: "Alice",
   color: "#4F46E5",
   pageId: "page-1",
+  inCall: false,
 };
 const bob: PresenceUser = {
   userId: "user-bob",
   name: "Bob",
   color: "#0EA5E9",
   pageId: "page-1",
+  inCall: false,
 };
 const carol: PresenceUser = {
   userId: "user-carol",
   name: "Carol",
   color: "#14B8A6",
   pageId: "page-2",
+  inCall: false,
 };
 
 describe("presenceForPage", () => {
@@ -85,6 +89,48 @@ describe("groupPresenceByPage", () => {
 
     expect(grouped.get("page-1")).toEqual([alice]);
     expect(grouped.get("page-2")).toEqual([otherPage, carol]);
+  });
+});
+
+describe("callParticipants", () => {
+  const callingAlice: PresenceUser = { ...alice, inCall: true };
+  const callingBob: PresenceUser = { ...bob, inCall: true };
+
+  it("returns only users in a call", () => {
+    expect(callParticipants([callingAlice, bob, carol])).toEqual([
+      callingAlice,
+    ]);
+  });
+
+  it("dedupes the same user across multiple tabs", () => {
+    const secondTab: PresenceUser = {
+      ...callingAlice,
+      pageId: "page-2",
+      color: "#84CC16",
+    };
+    expect(callParticipants([callingAlice, secondTab])).toEqual([callingAlice]);
+  });
+
+  it("can exclude the current user", () => {
+    expect(
+      callParticipants([callingAlice, callingBob], {
+        excludeUserId: "user-alice",
+      })
+    ).toEqual([callingBob]);
+  });
+
+  it("sorts users deterministically by name", () => {
+    const zoe: PresenceUser = {
+      ...callingBob,
+      userId: "user-zoe",
+      name: "Zoe",
+      inCall: true,
+    };
+    expect(callParticipants([zoe, callingBob, callingAlice])).toEqual([
+      callingAlice,
+      callingBob,
+      zoe,
+    ]);
   });
 });
 

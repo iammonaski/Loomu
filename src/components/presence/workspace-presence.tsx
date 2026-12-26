@@ -5,6 +5,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useState,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
@@ -27,6 +28,7 @@ export interface WorkspacePresenceValue {
   status: ConnectionStatus;
   synced: boolean;
   accessLost: boolean;
+  setInCall: (inCall: boolean) => void;
 }
 
 interface WorkspacePresenceSnapshot {
@@ -228,7 +230,8 @@ function createWorkspacePresenceStore(
       previous.userId === next.userId &&
       previous.name === next.name &&
       previous.color === next.color &&
-      previous.pageId === next.pageId
+      previous.pageId === next.pageId &&
+      previous.inCall === next.inCall
     ) {
       return;
     }
@@ -266,6 +269,7 @@ export function WorkspacePresenceProvider({
 }) {
   const pathname = usePathname();
   const currentPageId = getPageIdFromPathname(pathname, workspaceId);
+  const [inCall, setInCall] = useState(false);
   const store = useMemo(
     () => createWorkspacePresenceStore(workspaceId),
     [workspaceId]
@@ -282,8 +286,9 @@ export function WorkspacePresenceProvider({
       name: userName,
       color: pickUserColor(userId),
       pageId: currentPageId,
+      inCall,
     });
-  }, [store, userId, userName, currentPageId]);
+  }, [store, userId, userName, currentPageId, inCall]);
 
   const value = useMemo<WorkspacePresenceValue>(
     () => ({
@@ -294,6 +299,7 @@ export function WorkspacePresenceProvider({
       status: snapshot.status,
       synced: snapshot.synced,
       accessLost: snapshot.accessLost,
+      setInCall,
     }),
     [
       userId,
@@ -303,6 +309,7 @@ export function WorkspacePresenceProvider({
       snapshot.status,
       snapshot.synced,
       snapshot.accessLost,
+      setInCall,
     ]
   );
 

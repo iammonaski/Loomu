@@ -160,6 +160,13 @@ describe("workspace presence awareness validation", () => {
     expect(
       workspacePresenceSchema.safeParse({ ...valid, pageId: null }).success
     ).toBe(true);
+    expect(
+      workspacePresenceSchema.safeParse({ ...valid, inCall: true }).success
+    ).toBe(true);
+  });
+
+  it("defaults inCall to false for older clients", () => {
+    expect(workspacePresenceSchema.parse(valid).inCall).toBe(false);
   });
 
   it("rejects malformed user, colour or page ids", () => {
@@ -178,6 +185,9 @@ describe("workspace presence awareness validation", () => {
     expect(
       workspacePresenceSchema.safeParse({ ...valid, pageId: "not-a-uuid" })
         .success
+    ).toBe(false);
+    expect(
+      workspacePresenceSchema.safeParse({ ...valid, inCall: "yes" }).success
     ).toBe(false);
   });
 

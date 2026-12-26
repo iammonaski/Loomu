@@ -15,6 +15,7 @@ import { formatDistanceToNow } from "date-fns";
 import { toast } from "sonner";
 import { useTRPC } from "@/client/trpc";
 import { useOnlineStatus } from "@/client/use-online-status";
+import { CallButton } from "@/components/call/call-button";
 import { WorkspaceSidebarTrigger } from "@/components/layout/workspace-frame";
 import { MembersDialog } from "@/components/members/members-dialog";
 import { ConnectionPill } from "@/components/presence/connection-pill";
@@ -22,6 +23,7 @@ import { useWorkspacePresence } from "@/components/presence/workspace-presence";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { deriveConnectionPill } from "@/domain/connection";
+import { can } from "@/domain/permissions";
 import { groupPresenceByPage, type PresenceUser } from "@/domain/presence";
 import { buildTree } from "@/domain/tree";
 import type { WorkspaceRoleValue } from "@/shared/schemas";
@@ -147,6 +149,7 @@ export function WorkspaceClient({ workspaceId }: { workspaceId: string }) {
   const workspace = workspaceQuery.data;
   const isOwner = workspace?.role === "owner";
   const canWrite = workspace?.role === "owner" || workspace?.role === "editor";
+  const canJoinCall = workspace ? can(workspace.role, "calls:join") : false;
   const workspaceName = workspace?.name ?? "Workspace";
   const workspaceInitial = workspaceName.trim().charAt(0).toUpperCase() || "W";
 
@@ -177,6 +180,7 @@ export function WorkspaceClient({ workspaceId }: { workspaceId: string }) {
               Updated {formatDistanceToNow(lastEditedAt, { addSuffix: true })}
             </span>
           )}
+          <CallButton workspaceId={workspaceId} canJoin={canJoinCall} />
           {workspace && (
             <Button
               variant="ghost"

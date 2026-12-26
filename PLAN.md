@@ -8,7 +8,7 @@ Google sign-in, workspaces with invite links and roles, a nested page tree, a No
 
 **Out of v1 (do not build):** voice and video, file or image uploads, per-page sharing, version history, full-text search, templates, databases/tables-as-views, public pages, email notifications, mobile apps.
 
-**v2:** voice and video calling in the workspace (LiveKit or similar, not raw WebRTC), then version history and per-page sharing.
+**v2:** voice calling in the workspace (LiveKit, not raw WebRTC), then video, version history and per-page sharing.
 
 ## M0: Scaffold and deploy
 
@@ -62,3 +62,12 @@ Google sign-in, workspaces with invite links and roles, a nested page tree, a No
 
 - README: what it is, an architecture diagram, why Yjs (and why not CRDTs for the earlier task board idea), authorisation model, decisions and trade-offs, known limitations (title last-write-wins, single instance), how it would scale, screenshots or a short demo.
 - Final deploy check on Render and Neon.
+
+## v2 M1: Voice calls
+
+- Domain first: `calls:join` permission (owner and editor only), workspace call room naming and LiveKit grant builder in `src/domain/call.ts` with tests.
+- Env: `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` in `src/env.ts` and `.env.example`; LiveKit Cloud project.
+- Server: `calls.token` mutation (session + membership + role, 1h token scoped to `call:<workspaceId>`) and `calls.active` query; remove participants on member removal or role downgrade to viewer, and delete the room on workspace deletion.
+- Client: `CallProvider` using `livekit-client` (microphone only, mute, deafen, device selection), top-bar call button (start, join, status), floating call dock with participant avatars and speaking indicator, `inCall` presence hint; shadcn UI and DESIGN.md tokens only.
+- Tests and docs: unit tests for grants and token claims, integration test for token authorization, update ARCHITECTURE.md, DESIGN.md and README.
+- Done when: two editors in a workspace join the call and hear each other, a viewer has no call controls and is refused a token, removing a member kicks them from the call, an owner can end the call for everyone, and `bun run check` passes.

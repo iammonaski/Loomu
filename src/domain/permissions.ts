@@ -6,6 +6,8 @@ export type Permission =
   | "pages:write"
   | "content:write"
   | "comments:write"
+  | "calls:join"
+  | "calls:end"
   | "members:manage"
   | "workspace:delete";
 
@@ -18,10 +20,12 @@ const editorPermissions: ReadonlySet<Permission> = new Set<Permission>([
   "pages:write",
   "content:write",
   "comments:write",
+  "calls:join",
 ]);
 
 const ownerPermissions: ReadonlySet<Permission> = new Set<Permission>([
   ...editorPermissions,
+  "calls:end",
   "members:manage",
   "workspace:delete",
 ]);

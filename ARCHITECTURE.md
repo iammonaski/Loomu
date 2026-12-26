@@ -22,6 +22,7 @@ server.ts -> Next.js handlers          Hocuspocus (auth, persistence)
 | Page content (blocks, text) | Yjs document via Hocuspocus | CRDT merge; stored as binary |
 | Live cursors, presence | Yjs awareness | cosmetic only, never used for authorisation |
 | Comments | BlockNote comments (see Open items) | live with the document |
+| Workspace voice call | LiveKit Cloud + tRPC | one open room per workspace (`call:<workspaceId>`); editors and owners only; LiveKit owns call state, awareness only hints who is in a call |
 | Offline | `y-indexeddb` + provider auto-resync | edits made offline merge on reconnect |
 
 ## Data model
@@ -74,6 +75,15 @@ Attached to the same HTTP server through a `ws` `WebSocketServer` in `noServer` 
 - Owners and editors use `DefaultThreadStoreAuth(userId, "editor")`; viewers get a read-only `ThreadStoreAuth` that rejects every mutation. The server's `connection.readOnly` flag for viewers also rejects their Yjs updates, so comment writes from viewers never reach the document. Limitation: per-comment ownership is enforced by the client store (as documented by BlockNote's `YjsThreadStore`), not by the server beyond read-only versus read-write.
 - Comment authors are resolved through tRPC (`workspaces.resolveMembers`, workspace-scoped) into BlockNote's user store; users who are no longer workspace members fall back to "Unknown member".
 
+## Voice calls
+
+- **Scope:** one open voice call per workspace in a LiveKit Cloud room named `call:<workspaceId>` (`workspaceCallRoomName` in `src/domain/call.ts`). There is no ringing: workspace awareness carries `inCall` so clients show "Join call (N)", and joining or leaving is just connecting to or leaving the room. Viewers cannot join.
+- **Authorisation:** the `calls.token` tRPC mutation verifies the Better Auth session, workspace membership and the `calls:join` permission (owner and editor only) before signing a LiveKit JWT with `livekit-server-sdk`. Identity is the user ID, name is the display name, TTL is 1 hour, and grants are scoped to the one room with `canPublish: true`, `canSubscribe: true`, `canPublishData: false`. Viewers are rejected and never receive a token.
+- **Client:** `livekit-client` `Room` is owned by `CallProvider` inside the workspace shell, so a call survives page navigation. Only the microphone is published; remote audio tracks are attached to hidden elements manually (no `@livekit/components-react`), with mute, deafen, microphone selection and an "Enable audio" fallback when the browser blocks playback. Mute toggles the local microphone publication directly; deafen sets each remote track's volume to 0 because LiveKit may route remote audio through Web Audio, where muting the media element has no effect. Joining shows a skeleton in the floating call dock; failures and microphone denial surface as toasts. When a call ends remotely, or an owner ends it, the dock stays open in a "Call ended" state with the reason plus Close and Start call actions. The room uses a dedicated silent LiveKit logger so SDK data-channel teardown errors do not flood the console.
+- **Ending:** editors leave by disconnecting from the room. When an owner leaves, the client calls `calls.end` (owner-only `calls:end` permission), which deletes the LiveKit room so every participant disconnects immediately with `ROOM_DELETED`. Leaving, and being disconnected because the call ended or was removed, plays a short synthesized hang-up tone locally (Web Audio, no audio asset).
+- **State:** LiveKit is the source of truth for who is in the call. The `calls.active` query lists current room participants; `inCall` in workspace awareness is a cosmetic, real-time hint and is never used for authorisation. No Postgres tables are added.
+- **Revocation:** after member removal, a role change that drops `calls:join`, or workspace deletion commits, the server calls LiveKit `RemoveParticipant` / `DeleteRoom` via `RoomServiceClient` alongside closing Hocuspocus WebSockets. LiveKit failures are logged and do not roll back the committed tRPC mutation.
+
 ## Authorisation summary
 
 | Action | viewer | editor | owner |
@@ -82,6 +92,8 @@ Attached to the same HTTP server through a `ws` `WebSocketServer` in `noServer` 
 | Edit content, comment | no | yes | yes |
 | Create, rename, move, delete, restore pages | no | yes | yes |
 | Permanently delete a trashed page | no | yes | yes |
+| Join the workspace voice call | no | yes | yes |
+| End the workspace voice call for everyone | no | no | yes |
 | Invite, change roles, remove members, delete workspace | no | no | yes |
 
 Enforced in two places: tRPC procedures (using `src/domain/permissions`) and Hocuspocus `onAuthenticate` (read-only flag). Server checks are the only ones that count; the UI hides controls for convenience.
@@ -98,6 +110,9 @@ Enforced in two places: tRPC procedures (using `src/domain/permissions`) and Hoc
 - fractional position lands strictly between neighbours and stays sorted under `"C"` collation
 - deterministic colour for the same user ID; palette wraps correctly
 - breadcrumbs and descendant lists for nested trees
+- call permission matrix, workspace room naming and LiveKit grant builder (viewers get null)
+- call token claims: room-scoped, identity, name, grants; viewer tokens are refused
+- presence call participants: dedupes tabs, filters `inCall`, sorts by name
 
 **Integration (real Postgres, real Hocuspocus server, two `HocuspocusProvider` clients in Node):**
 - two clients edit the same page concurrently and both converge to identical content
@@ -107,6 +122,8 @@ Enforced in two places: tRPC procedures (using `src/domain/permissions`) and Hoc
 - removing a member, changing their role, deleting the workspace, or soft-deleting a page closes open WebSocket connections
 - expired trashed pages are hidden from `pages.listTrash` and hard-deleted by the purge sweep
 - pending debounced stores are flushed on graceful shutdown
+- `calls.token` mints a workspace-scoped token for editors and owners and rejects viewers and non-members
+- `calls.end` ends the call for everyone for owners only and rejects editors, viewers and non-members
 - `workspace:` documents are never written to `page_documents`
 - a client that edits while disconnected merges correctly after reconnect
 
@@ -114,8 +131,8 @@ Enforced in two places: tRPC procedures (using `src/domain/permissions`) and Hoc
 
 - Render free web service (Node >=22, region close to Nigeria), Neon free Postgres in the matching region.
 - Build: `bun install --frozen-lockfile && bun run build`. Start: `node dist/server.js`.
-- Env: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `NODE_VERSION`.
-- Free tier notes: the Render service sleeps after 15 idle minutes (WebSocket messages count as activity) and has 512 MB RAM, so keep documents small and unload them when idle. Neon scales to zero after 5 idle minutes. Open the app before demos.
+- Env: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`, `NODE_VERSION`.
+- Free tier notes: the Render service sleeps after 15 idle minutes (WebSocket messages count as activity) and has 512 MB RAM, so keep documents small and unload them when idle. Neon scales to zero after 5 idle minutes. Open the app before demos. Call media runs through LiveKit Cloud, so an active call survives Render sleeping; joining or minting a token needs the Render service awake.
 - No file or image uploads in v1 (storage limits); images by URL only if at all.
 
 ## Open items (verify, do not guess)

@@ -1,6 +1,6 @@
 # Syncora
 
-Notion-style collaborative docs workspace: workspaces with invite links and roles, a nested page tree, and live multi-user block editing with cursors, presence and comments.
+Notion-style collaborative docs workspace: workspaces with invite links and roles, a nested page tree, live multi-user block editing with cursors, presence and comments, and workspace voice calls.
 
 ## Prerequisites
 
@@ -16,7 +16,7 @@ cp .env.example .env
 bun run db:migrate
 ```
 
-Update `.env` with your Postgres `DATABASE_URL` and Google OAuth credentials.
+Update `.env` with your Postgres `DATABASE_URL`, Google OAuth credentials and a LiveKit Cloud project (`LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`).
 
 ## Development commands
 

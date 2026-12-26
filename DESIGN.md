@@ -67,6 +67,13 @@ Nested rule: inner radius = outer radius minus the padding between them. Never f
 - **Presence in the sidebar:** small coloured dots next to pages that others are viewing.
 - **Loading:** skeletons for the sidebar and page; never a blank screen.
 
+## Voice call UI rules
+
+- **Call button:** in the workspace and page top bars for owners and editors only. Idle: "Start call", or "Join call (N)" when others are in the call; joining shows a spinner in the button. While connected it becomes a quiet status chip ("In call", or "Reconnecting" with a warning dot). Viewers never see call controls.
+- **Call dock:** a floating card (bottom-right on desktop, full width at the bottom on mobile) while joining, connected or reconnecting. Header "Voice call" with the participant count; participant rows use presence-colour avatars with initials, "(you)" for yourself, a speaking ring in the user's colour, and a muted icon. Joining uses skeleton rows, not loading text. When the call ends, the dock stays visible with "Call ended", the reason ("The call ended", "You were removed from the call", "You ended the call for everyone"), and Close plus Start call actions.
+- **Controls:** Mute/Unmute, Deafen/Undeafen and Leave in one row; Leave uses the destructive variant. For owners the button reads "End call" and ends the call for everyone; for everyone else it reads "Leave". Leaving plays a short hang-up tone. A microphone select appears only when more than one input device exists. If playback is blocked, show an "Enable audio" button.
+- **Announcements:** joining, leaving and "you were removed from the call" are announced politely via an aria-live region; failures surface as toasts.
+
 ## Accessibility
 
 - Visible focus rings (`--ring`, brand), AA contrast minimum, `prefers-reduced-motion` respected (no cursor fade or transitions then).

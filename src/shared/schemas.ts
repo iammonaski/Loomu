@@ -102,6 +102,12 @@ export const deletePermanentlySchema = z.object({
   pageId: uuidSchema,
 });
 
+// --- Calls ---
+
+export const callTokenSchema = z.object({
+  workspaceId: uuidSchema,
+});
+
 // --- Stateless collaboration messages ---
 
 export const treeChangedMessageSchema = z.object({
@@ -120,6 +126,7 @@ export const workspacePresenceSchema = z.object({
   name: z.string().trim().min(1).max(200),
   color: presenceColorSchema,
   pageId: uuidSchema.nullable(),
+  inCall: z.boolean().default(false),
 });
 
 export type WorkspacePresence = z.infer<typeof workspacePresenceSchema>;

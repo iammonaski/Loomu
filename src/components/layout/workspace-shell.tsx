@@ -1,6 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { CallDock } from "@/components/call/call-dock";
+import { CallProvider } from "@/components/call/call-provider";
 import { AccessLostDialog } from "@/components/layout/access-lost-dialog";
 import {
   WorkspacePresenceProvider,
@@ -38,7 +40,10 @@ export function WorkspaceShell({
       userId={userId}
       userName={userName}
     >
-      {children}
+      <CallProvider workspaceId={workspaceId}>
+        {children}
+        <CallDock />
+      </CallProvider>
       <WorkspaceAccessLostDialog />
     </WorkspacePresenceProvider>
   );
