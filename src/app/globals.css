@@ -471,12 +471,41 @@
 /* Editor chrome: match the rounded popover language. */
 .syncora-editor .bn-toolbar,
 .syncora-editor .bn-menu-dropdown {
-  border-radius: 14px;
+  border-radius: 16px;
   border-color: var(--border);
   background-color: var(--popover);
   color: var(--popover-foreground);
-  box-shadow: 0 10px 30px
-    color-mix(in oklch, var(--foreground) 12%, transparent);
+  box-shadow: 0 4px 12px color-mix(in oklch, var(--foreground) 7%, transparent);
+}
+
+.syncora-editor .bn-toolbar {
+  padding: 3px;
+  gap: 2px;
+}
+
+.syncora-editor .bn-toolbar-button:not(.h-6) {
+  height: 30px;
+  min-width: 30px;
+  border-radius: 12px;
+  font-size: 13px;
+}
+
+.syncora-editor .bn-toolbar-button[data-slot="select-trigger"] {
+  padding-inline: 8px 4px;
+  box-shadow: none;
+}
+
+/* The block-type menu portals to the document, so it needs a global rule. */
+.bn-toolbar-select {
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  padding: 4px;
+  box-shadow: 0 4px 12px color-mix(in oklch, var(--foreground) 7%, transparent);
+}
+
+.bn-toolbar-select [data-slot="select-item"] {
+  border-radius: 10px;
+  font-size: 13px;
 }
 
 .syncora-editor .bn-side-menu-button {

@@ -11,6 +11,7 @@ import {
   getDefaultReactSlashMenuItems,
   SuggestionMenuController,
   useCreateBlockNote,
+  useEditorDOMElement,
 } from "@blocknote/react";
 import { BlockNoteView } from "@blocknote/shadcn";
 import "@blocknote/shadcn/style.css";
@@ -117,6 +118,18 @@ function EditorContent({
       onEditorReady?.(null);
     };
   }, [editor, onEditorReady]);
+
+  // The formatting toolbar sits beside the editable content rather than
+  // inside it. Register the editor container as part of the editor UI so
+  // focusing toolbar controls (such as the block-type select) does not count
+  // as leaving the editor and hide the toolbar mid-interaction.
+  const editorDomElement = useEditorDOMElement(editor);
+  useEffect(() => {
+    const container = editorDomElement?.closest<HTMLElement>(".bn-container");
+    if (!container) return;
+    editor.registerPortalElement(container);
+    return () => editor.unregisterPortalElement(container);
+  }, [editor, editorDomElement]);
 
   return (
     <BlockNoteView
