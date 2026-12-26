@@ -1,6 +1,9 @@
 import type { Hocuspocus } from "@hocuspocus/server";
 import { workspaceDocumentName } from "@/shared/documents";
-import { treeChangedMessageSchema } from "@/shared/schemas";
+import {
+  treeChangedMessageSchema,
+  workspaceChangedMessageSchema,
+} from "@/shared/schemas";
 import type { CollabContext } from "./auth";
 
 /** Broadcast `tree:changed` to the ephemeral workspace document, if open. */
@@ -10,6 +13,19 @@ export function notifyTreeChanged(
 ): void {
   const message = treeChangedMessageSchema.parse({
     type: "tree:changed",
+    workspaceId,
+  });
+  const document = instance.documents.get(workspaceDocumentName(workspaceId));
+  document?.broadcastStateless(JSON.stringify(message));
+}
+
+/** Broadcast `workspace:changed` so clients refetch workspace details. */
+export function notifyWorkspaceChanged(
+  workspaceId: string,
+  instance: Hocuspocus<CollabContext>
+): void {
+  const message = workspaceChangedMessageSchema.parse({
+    type: "workspace:changed",
     workspaceId,
   });
   const document = instance.documents.get(workspaceDocumentName(workspaceId));

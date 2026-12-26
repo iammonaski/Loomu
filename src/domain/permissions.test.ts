@@ -15,6 +15,7 @@ const permissions: Permission[] = [
   "calls:join",
   "calls:end",
   "members:manage",
+  "workspace:rename",
   "workspace:delete",
 ];
 
@@ -27,6 +28,7 @@ const expected: Record<WorkspaceRole, Record<Permission, boolean>> = {
     "calls:join": false,
     "calls:end": false,
     "members:manage": false,
+    "workspace:rename": false,
     "workspace:delete": false,
   },
   editor: {
@@ -37,6 +39,7 @@ const expected: Record<WorkspaceRole, Record<Permission, boolean>> = {
     "calls:join": true,
     "calls:end": false,
     "members:manage": false,
+    "workspace:rename": false,
     "workspace:delete": false,
   },
   owner: {
@@ -47,6 +50,7 @@ const expected: Record<WorkspaceRole, Record<Permission, boolean>> = {
     "calls:join": true,
     "calls:end": true,
     "members:manage": true,
+    "workspace:rename": true,
     "workspace:delete": true,
   },
 };

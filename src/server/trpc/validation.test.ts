@@ -9,7 +9,10 @@ import {
   regenerateInviteSchema,
   removeMemberSchema,
   renamePageSchema,
+  renameWorkspaceSchema,
   resolveMembersSchema,
+  revokeSessionSchema,
+  updateProfileSchema,
   workspacePresenceSchema,
   workspaceRoleSchema,
 } from "@/shared/schemas";
@@ -231,5 +234,59 @@ describe("resolveMembers validation", () => {
         userIds: ["user-1"],
       }).success
     ).toBe(false);
+  });
+});
+
+describe("renameWorkspace validation", () => {
+  it("accepts a trimmed name and requires a uuid workspace id", () => {
+    expect(
+      renameWorkspaceSchema.parse({ workspaceId, name: "  Team Space  " })
+    ).toEqual({ workspaceId, name: "Team Space" });
+    expect(
+      renameWorkspaceSchema.safeParse({ workspaceId: "bad-id", name: "Team" })
+        .success
+    ).toBe(false);
+  });
+
+  it("rejects empty, whitespace-only and overly long names", () => {
+    expect(
+      renameWorkspaceSchema.safeParse({ workspaceId, name: "" }).success
+    ).toBe(false);
+    expect(
+      renameWorkspaceSchema.safeParse({ workspaceId, name: "   " }).success
+    ).toBe(false);
+    expect(
+      renameWorkspaceSchema.safeParse({ workspaceId, name: "x".repeat(81) })
+        .success
+    ).toBe(false);
+    expect(
+      renameWorkspaceSchema.safeParse({ workspaceId, name: "x".repeat(80) })
+        .success
+    ).toBe(true);
+  });
+});
+
+describe("account validation", () => {
+  it("validates profile names", () => {
+    expect(updateProfileSchema.parse({ name: "  Ada Lovelace  " })).toEqual({
+      name: "Ada Lovelace",
+    });
+    expect(updateProfileSchema.safeParse({ name: "" }).success).toBe(false);
+    expect(updateProfileSchema.safeParse({ name: "   " }).success).toBe(false);
+    expect(
+      updateProfileSchema.safeParse({ name: "x".repeat(81) }).success
+    ).toBe(false);
+  });
+
+  it("requires a non-empty session id to revoke", () => {
+    expect(revokeSessionSchema.safeParse({ sessionId: "sess-1" }).success).toBe(
+      true
+    );
+    expect(revokeSessionSchema.safeParse({ sessionId: "" }).success).toBe(
+      false
+    );
+    expect(revokeSessionSchema.safeParse({ sessionId: "   " }).success).toBe(
+      false
+    );
   });
 });

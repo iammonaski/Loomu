@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { auth } from "@/server/auth";
+import { SettingsClient } from "./settings-client";
 
 async function SettingsGate() {
   const session = await auth.api.getSession({
@@ -39,12 +40,13 @@ async function SettingsGate() {
         </div>
       </header>
 
-      <section className="rounded-2xl border border-dashed border-border px-6 py-10 text-center">
-        <p className="text-sm font-medium">Settings are coming soon</p>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Account and workspace preferences will live here.
-        </p>
-      </section>
+      <SettingsClient
+        user={{
+          name: session.user.name,
+          email: session.user.email,
+          image: session.user.image ?? null,
+        }}
+      />
     </main>
   );
 }
@@ -54,6 +56,8 @@ function SettingsSkeleton() {
     <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 p-4 sm:p-6">
       <Skeleton className="h-14 rounded-2xl" />
       <Skeleton className="h-40 rounded-2xl" />
+      <Skeleton className="h-28 rounded-2xl" />
+      <Skeleton className="h-48 rounded-2xl" />
     </div>
   );
 }

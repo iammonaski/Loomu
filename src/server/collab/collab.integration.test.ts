@@ -1278,4 +1278,28 @@ describe("Hocuspocus collaboration server (Postgres integration)", () => {
     workspaceClient.provider.off("stateless", onStateless);
     expect(extraMessages).toBe(0);
   });
+
+  it("broadcasts workspace:changed after a workspace rename", async () => {
+    const fx = await createFixture();
+    const server = await startServer();
+
+    const workspaceClient = connectClient(
+      server.url,
+      workspaceDocumentName(fx.workspaceId),
+      fx.ownerCookie
+    );
+    await waitForSynced(workspaceClient.provider);
+
+    const caller = await createCaller(fx.ownerCookie);
+    const stateless = waitForEvent(workspaceClient.provider, "stateless");
+    await caller.workspaces.rename({
+      workspaceId: fx.workspaceId,
+      name: "Renamed live",
+    });
+    const message = await stateless;
+    expect(JSON.parse(message.payload ?? "{}")).toEqual({
+      type: "workspace:changed",
+      workspaceId: fx.workspaceId,
+    });
+  });
 });

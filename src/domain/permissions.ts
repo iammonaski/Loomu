@@ -9,6 +9,7 @@ export type Permission =
   | "calls:join"
   | "calls:end"
   | "members:manage"
+  | "workspace:rename"
   | "workspace:delete";
 
 const viewerPermissions: ReadonlySet<Permission> = new Set<Permission>([
@@ -27,6 +28,7 @@ const ownerPermissions: ReadonlySet<Permission> = new Set<Permission>([
   ...editorPermissions,
   "calls:end",
   "members:manage",
+  "workspace:rename",
   "workspace:delete",
 ]);
 

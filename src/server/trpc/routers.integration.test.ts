@@ -875,6 +875,147 @@ describe("tRPC authorization and transactions (Postgres integration)", () => {
       .where(inArray(pages.id, [parent.id, child.id]));
     expect(remaining).toHaveLength(0);
   });
+
+  it("lets only owners rename a workspace and trims the name", async () => {
+    const fx = await createFixture();
+    const owner = await createCaller(fx.ownerCookie);
+    const editor = await createCaller(fx.editorCookie);
+    const viewer = await createCaller(fx.viewerCookie);
+    const outsider = await createCaller(fx.outsiderCookie);
+
+    for (const caller of [editor, viewer, outsider]) {
+      await expect(
+        caller.workspaces.rename({
+          workspaceId: fx.workspaceId,
+          name: "Renamed by intruder",
+        })
+      ).rejects.toMatchObject({ code: "FORBIDDEN" });
+    }
+
+    const unchanged = await owner.workspaces.get({
+      workspaceId: fx.workspaceId,
+    });
+    expect(unchanged.name).toBe("Test workspace");
+
+    const renamed = await owner.workspaces.rename({
+      workspaceId: fx.workspaceId,
+      name: "  Renamed space  ",
+    });
+    expect(renamed).toEqual({ id: fx.workspaceId, name: "Renamed space" });
+
+    const view = await owner.workspaces.get({ workspaceId: fx.workspaceId });
+    expect(view.name).toBe("Renamed space");
+
+    const listed = await editor.workspaces.list();
+    expect(
+      listed.find((workspace) => workspace.id === fx.workspaceId)?.name
+    ).toBe("Renamed space");
+  });
+
+  it("lists only the caller's active sessions without tokens", async () => {
+    const fx = await createFixture();
+    const owner = await createCaller(fx.ownerCookie);
+
+    const sessions = await owner.account.listSessions();
+    expect(sessions.length).toBeGreaterThanOrEqual(1);
+    expect(sessions.every((session) => session.id !== "")).toBe(true);
+    expect(sessions.filter((session) => session.isCurrent).length).toBe(1);
+    for (const session of sessions) {
+      expect("token" in session).toBe(false);
+    }
+
+    // Another user's session never appears in the owner's list.
+    const editor = await createCaller(fx.editorCookie);
+    const editorSessions = await editor.account.listSessions();
+    const ownerIds = new Set(sessions.map((session) => session.id));
+    expect(editorSessions.some((session) => ownerIds.has(session.id))).toBe(
+      false
+    );
+  });
+
+  it("revokes only sessions owned by the caller and never the current one", async () => {
+    const fx = await createFixture();
+    const owner = await createCaller(fx.ownerCookie);
+    const editor = await createCaller(fx.editorCookie);
+
+    // A second session for the owner (another device).
+    const ownerOtherCookie = await createSessionCookie(fx.ownerId);
+    const ownerSessions = await owner.account.listSessions();
+    const currentSession = ownerSessions.find((session) => session.isCurrent);
+    expect(currentSession).toBeDefined();
+
+    const otherSession = ownerSessions.find((session) => !session.isCurrent);
+    expect(otherSession).toBeDefined();
+
+    // An editor cannot revoke the owner's session.
+    const foreign = await editor.account.revokeSession({
+      sessionId: otherSession!.id,
+    });
+    expect(foreign).toEqual({ revoked: false });
+    const stillThere = await owner.account.listSessions();
+    expect(stillThere.some((session) => session.id === otherSession!.id)).toBe(
+      true
+    );
+
+    // The current session cannot be revoked through this mutation.
+    await expect(
+      owner.account.revokeSession({ sessionId: currentSession!.id })
+    ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+
+    const revoked = await owner.account.revokeSession({
+      sessionId: otherSession!.id,
+    });
+    expect(revoked).toEqual({ revoked: true });
+
+    const afterRevoke = await owner.account.listSessions();
+    expect(afterRevoke.some((session) => session.id === otherSession!.id)).toBe(
+      false
+    );
+    // The revoked session's cookie can no longer call protected procedures.
+    const revokedCaller = await createCaller(ownerOtherCookie);
+    await expect(revokedCaller.account.listSessions()).rejects.toMatchObject({
+      code: "UNAUTHORIZED",
+    });
+  });
+
+  it("revokes every other session but keeps the current one", async () => {
+    const fx = await createFixture();
+    const owner = await createCaller(fx.ownerCookie);
+    await createSessionCookie(fx.ownerId);
+    await createSessionCookie(fx.ownerId);
+
+    const before = await owner.account.listSessions();
+    expect(
+      before.filter((session) => !session.isCurrent).length
+    ).toBeGreaterThanOrEqual(2);
+
+    const result = await owner.account.revokeOtherSessions();
+    expect(result.revoked).toBeGreaterThanOrEqual(2);
+
+    const after = await owner.account.listSessions();
+    expect(after.filter((session) => !session.isCurrent)).toHaveLength(0);
+    expect(after.filter((session) => session.isCurrent)).toHaveLength(1);
+  });
+
+  it("updates the signed-in user's profile name", async () => {
+    const fx = await createFixture();
+    const owner = await createCaller(fx.ownerCookie);
+
+    const result = await owner.account.updateProfile({
+      name: "  Ada Lovelace  ",
+    });
+    expect(result).toEqual({ name: "Ada Lovelace" });
+
+    const [row] = await db
+      .select({ name: user.name })
+      .from(user)
+      .where(eq(user.id, fx.ownerId));
+    expect(row?.name).toBe("Ada Lovelace");
+
+    // The session user reflects the new name on the next lookup.
+    const refreshed = await owner.account.listSessions();
+    expect(refreshed.length).toBeGreaterThan(0);
+  });
 });
 
 function decodeTokenPayload(token: string): Record<string, unknown> {

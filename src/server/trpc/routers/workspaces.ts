@@ -12,6 +12,7 @@ import {
   listMembers,
   listWorkspacesForUser,
   regenerateInviteCode,
+  renameWorkspace,
 } from "@/server/db/workspaces-repository";
 import { createTRPCRouter, protectedProcedure } from "../trpc";
 import {
@@ -22,6 +23,7 @@ import {
   listMembersSchema,
   regenerateInviteSchema,
   removeMemberSchema,
+  renameWorkspaceSchema,
   resolveMembersSchema,
 } from "@/shared/schemas";
 import { can } from "@/domain/permissions";
@@ -36,6 +38,7 @@ import {
   closeUserConnections,
   closeWorkspaceConnections,
   getHocuspocus,
+  notifyWorkspaceChanged,
 } from "@/server/collab";
 import { endWorkspaceCall, revokeCallAccess } from "@/server/calls";
 import { requireMembership } from "../membership";
@@ -99,6 +102,43 @@ export const workspacesRouter = createTRPCRouter({
           joinedAt: member.joinedAt.toISOString(),
         })),
       };
+    }),
+
+  rename: protectedProcedure
+    .input(renameWorkspaceSchema)
+    .mutation(async ({ ctx, input }) => {
+      const updated = await withWorkspaceLock(
+        ctx.db,
+        input.workspaceId,
+        async (tx) => {
+          const role = await requireMembership(
+            tx,
+            input.workspaceId,
+            ctx.user.id
+          );
+          if (!can(role, "workspace:rename")) {
+            throw new TRPCError({
+              code: "FORBIDDEN",
+              message: "Only the workspace owner can rename this workspace",
+            });
+          }
+          const renamed = await renameWorkspace(
+            tx,
+            input.workspaceId,
+            input.name
+          );
+          if (!renamed) {
+            throw new TRPCError({
+              code: "NOT_FOUND",
+              message: "Workspace not found",
+            });
+          }
+          return renamed;
+        }
+      );
+
+      notifyWorkspaceChanged(input.workspaceId, getHocuspocus());
+      return updated;
     }),
 
   join: protectedProcedure

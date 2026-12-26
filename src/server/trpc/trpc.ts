@@ -10,6 +10,7 @@ export async function createTRPCContext(opts: { headers: Headers }) {
   return {
     db: getDb(),
     session,
+    headers: opts.headers,
   };
 }
 
