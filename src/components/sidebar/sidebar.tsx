@@ -44,6 +44,7 @@ import {
   type SidebarUser,
 } from "@/components/sidebar/account-menu";
 import { Button } from "@/components/ui/button";
+import { ConfirmPopover } from "@/components/ui/confirm-popover";
 import {
   CommandDialog,
   CommandEmpty,
@@ -168,6 +169,12 @@ interface MoveTarget {
   title: string;
 }
 
+interface DeleteTarget {
+  id: string;
+  title: string;
+  descendantCount: number;
+}
+
 function sortByPosition<T extends { position: string }>(pages: T[]): T[] {
   return [...pages].sort((a, b) => {
     if (a.position < b.position) return -1;
@@ -234,6 +241,9 @@ export function Sidebar({
   const [moveTarget, setMoveTarget] = useState<MoveTarget | null>(null);
   const [moveParentValue, setMoveParentValue] = useState(ROOT_DESTINATION);
   const [movePosition, setMovePosition] = useState<MovePosition>("end");
+  const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
+  const [deleteAnchor, setDeleteAnchor] = useState<HTMLElement | null>(null);
+  const rowRefs = useRef(new Map<string, HTMLDivElement>());
 
   const workspaceQuery = useQuery(
     trpc.workspaces.get.queryOptions({ workspaceId })
@@ -332,15 +342,19 @@ export function Sidebar({
   const deletePage = useMutation(
     trpc.pages.delete.mutationOptions({
       onSuccess: async (result) => {
+        closeDeleteConfirm();
         await invalidateTree();
-        toast.success("Page deleted", {
-          action: {
-            label: "Undo",
-            onClick: () => {
-              void restorePages(result.deletedIds);
+        toast.success(
+          result.deletedIds.length === 1 ? "Page deleted" : "Pages deleted",
+          {
+            action: {
+              label: "Undo",
+              onClick: () => {
+                void restorePages(result.deletedIds);
+              },
             },
-          },
-        });
+          }
+        );
         if (currentPageId && result.deletedIds.includes(currentPageId)) {
           onNavigate?.();
           router.push(`/w/${workspaceId}`);
@@ -394,6 +408,27 @@ export function Sidebar({
     () => new Map(pages.map((page) => [page.id, page])),
     [pages]
   );
+
+  // Close the confirmation if the target disappears or editing is lost
+  // without waiting for an effect-driven render.
+  const activeDeleteTarget =
+    deleteTarget && canWrite && pageById.has(deleteTarget.id)
+      ? deleteTarget
+      : null;
+
+  function openDeleteConfirm(node: TreePageNode) {
+    setDeleteAnchor(rowRefs.current.get(node.id) ?? null);
+    setDeleteTarget({
+      id: node.id,
+      title: node.title,
+      descendantCount: getDescendantIds(pages, node.id).length,
+    });
+  }
+
+  function closeDeleteConfirm() {
+    setDeleteTarget(null);
+    setDeleteAnchor(null);
+  }
 
   useEffect(() => {
     if (!currentPageId || pageById.size === 0) return;
@@ -575,6 +610,10 @@ export function Sidebar({
         data-tree-item-id={node.id}
       >
         <div
+          ref={(element) => {
+            if (element) rowRefs.current.set(node.id, element);
+            else rowRefs.current.delete(node.id);
+          }}
           className={cn(
             "group relative flex h-9 items-center rounded-xl pr-1 transition-colors md:h-8",
             isCurrent
@@ -761,7 +800,7 @@ export function Sidebar({
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
                     variant="destructive"
-                    onClick={() => deletePage.mutate({ pageId: node.id })}
+                    onClick={() => openDeleteConfirm(node)}
                   >
                     <Trash className="size-4" />
                     Delete
@@ -1092,6 +1131,34 @@ export function Sidebar({
           </form>
         </DialogContent>
       </Dialog>
+
+      <ConfirmPopover
+        open={activeDeleteTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) closeDeleteConfirm();
+        }}
+        anchor={deleteAnchor}
+        side="right"
+        align="start"
+        title="Delete page?"
+        description={
+          activeDeleteTarget
+            ? activeDeleteTarget.descendantCount > 0
+              ? `“${activeDeleteTarget.title}” and its ${activeDeleteTarget.descendantCount} ${
+                  activeDeleteTarget.descendantCount === 1
+                    ? "subpage"
+                    : "subpages"
+                } will be deleted.`
+              : `“${activeDeleteTarget.title}” will be deleted.`
+            : undefined
+        }
+        confirmLabel="Delete"
+        cancelLabel="Keep page"
+        onConfirm={async () => {
+          if (!activeDeleteTarget) return;
+          await deletePage.mutateAsync({ pageId: activeDeleteTarget.id });
+        }}
+      />
 
       <CommandDialog
         open={findOpen}
