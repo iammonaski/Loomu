@@ -15,6 +15,13 @@
       "when": 1797729997850,
       "tag": "0001_hot_the_professor",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798368606285,
+      "tag": "0002_easy_darkhawk",
+      "breakpoints": true
     }
   ]
 }

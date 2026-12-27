@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { presencePalette } from "@/domain/colors";
+import { notificationTypes } from "@/domain/notifications";
 
 export const workspaceRoleSchema = z.enum(["owner", "editor", "viewer"]);
 export type WorkspaceRoleValue = z.infer<typeof workspaceRoleSchema>;
@@ -135,6 +136,37 @@ export const revokeSessionSchema = z.object({
 
 export type RevokeSessionInput = z.infer<typeof revokeSessionSchema>;
 
+// --- Notifications ---
+
+export const notificationTypeSchema = z.enum(notificationTypes);
+
+export const notificationMetadataSchema = z.object({
+  pageTitle: z.string().nullable().optional(),
+  role: workspaceRoleSchema.nullable().optional(),
+  descendantCount: z.number().int().nonnegative().optional(),
+});
+
+export type NotificationMetadata = z.infer<typeof notificationMetadataSchema>;
+
+export const listNotificationsSchema = z.object({
+  workspaceId: uuidSchema,
+  unreadOnly: z.boolean().default(false),
+  limit: z.number().int().min(1).max(50).default(25),
+});
+
+export const unreadNotificationsCountSchema = z.object({
+  workspaceId: uuidSchema,
+});
+
+export const markNotificationReadSchema = z.object({
+  workspaceId: uuidSchema,
+  notificationId: uuidSchema,
+});
+
+export const markAllNotificationsReadSchema = z.object({
+  workspaceId: uuidSchema,
+});
+
 // --- Stateless collaboration messages ---
 
 export const treeChangedMessageSchema = z.object({
@@ -151,6 +183,15 @@ export const workspaceChangedMessageSchema = z.object({
 
 export type WorkspaceChangedMessage = z.infer<
   typeof workspaceChangedMessageSchema
+>;
+
+export const notificationsChangedMessageSchema = z.object({
+  type: z.literal("notifications:changed"),
+  workspaceId: uuidSchema,
+});
+
+export type NotificationsChangedMessage = z.infer<
+  typeof notificationsChangedMessageSchema
 >;
 
 // --- Awareness (cosmetic, validated before display) ---

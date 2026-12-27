@@ -3,6 +3,7 @@ import {
   check,
   customType,
   index,
+  jsonb,
   pgTable,
   primaryKey,
   text,
@@ -11,6 +12,7 @@ import {
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import { user } from "./auth-schema";
+import type { NotificationMetadata } from "@/shared/schemas";
 
 export * from "./auth-schema";
 
@@ -105,3 +107,44 @@ export const pageDocuments = pgTable("page_documents", {
     .defaultNow()
     .notNull(),
 });
+
+export const notifications = pgTable(
+  "notifications",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    recipientId: text("recipient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    actorId: text("actor_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    type: text("type", {
+      enum: ["member_joined", "role_changed", "page_deleted", "page_restored"],
+    }).notNull(),
+    pageId: uuid("page_id").references(() => pages.id, {
+      onDelete: "set null",
+    }),
+    metadata: jsonb("metadata")
+      .$type<NotificationMetadata>()
+      .default({})
+      .notNull(),
+    readAt: timestamp("read_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("notifications_recipient_workspace_created_idx").on(
+      table.recipientId,
+      table.workspaceId,
+      table.createdAt
+    ),
+    check(
+      "notifications_type_check",
+      sql`${table.type} in ('member_joined', 'role_changed', 'page_deleted', 'page_restored')`
+    ),
+  ]
+);
