@@ -527,3 +527,18 @@ export function closePageConnections(
     }
   );
 }
+
+/**
+ * Close non-owner connections to a page after its lock state changes so they
+ * reconnect and re-authenticate with the updated `readOnly` flag.
+ */
+export function closePageAccessChangeConnections(
+  pageId: string,
+  instance: Hocuspocus<CollabContext>
+): void {
+  revokeMatching(
+    instance,
+    (ctx) => ctx.pageId === pageId && ctx.role !== "owner",
+    ACCESS_CHANGED
+  );
+}

@@ -21,6 +21,8 @@ export interface PageRow {
   createdBy: string;
   createdAt: Date;
   updatedAt: Date;
+  lockedAt: Date | null;
+  lockedBy: string | null;
   deletedAt: Date | null;
 }
 
@@ -110,6 +112,24 @@ export async function updatePageIcon(
   const [updated] = await db
     .update(pages)
     .set({ icon, updatedAt: new Date() })
+    .where(and(eq(pages.id, pageId), isNull(pages.deletedAt)))
+    .returning();
+  return updated ?? null;
+}
+
+export async function updatePageLock(
+  db: DbExecutor,
+  pageId: string,
+  lockedBy: string | null
+) {
+  const now = new Date();
+  const [updated] = await db
+    .update(pages)
+    .set({
+      lockedAt: lockedBy ? now : null,
+      lockedBy,
+      updatedAt: now,
+    })
     .where(and(eq(pages.id, pageId), isNull(pages.deletedAt)))
     .returning();
   return updated ?? null;

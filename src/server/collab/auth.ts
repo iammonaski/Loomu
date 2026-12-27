@@ -89,7 +89,10 @@ export async function authenticateCollab(
         reject(documentName, "not-a-member");
       }
 
-      if (membership.role === "viewer") {
+      if (
+        membership.role === "viewer" ||
+        (page.lockedAt !== null && membership.role !== "owner")
+      ) {
         connectionConfig.readOnly = true;
       }
 

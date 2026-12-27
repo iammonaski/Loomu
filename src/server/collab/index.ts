@@ -6,6 +6,7 @@ export {
 export { createHocuspocus, getHocuspocus } from "./hocuspocus";
 export { authenticateCollab, type CollabContext } from "./auth";
 export {
+  closePageAccessChangeConnections,
   closePageConnections,
   closeUserConnections,
   closeWorkspaceConnections,

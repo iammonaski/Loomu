@@ -69,10 +69,11 @@ function EditorContent({
   onEditorReady,
 }: EditorContentProps) {
   const trpcClient = useTRPCClient();
-  const canComment = canCommentAs(role);
+  const effectiveRole: WorkspaceRoleValue = editable ? role : "viewer";
+  const canComment = canCommentAs(effectiveRole);
   const threadStore = useMemo(
-    () => createCommentThreadStore(doc, userId, role),
-    [doc, userId, role]
+    () => createCommentThreadStore(doc, userId, effectiveRole),
+    [doc, userId, effectiveRole]
   );
   const resolveUsers = useMemo(
     () =>

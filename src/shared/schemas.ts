@@ -90,6 +90,11 @@ export const setPageIconSchema = z.object({
   icon: z.string().trim().min(1).max(16).nullable(),
 });
 
+export const setPageLockedSchema = z.object({
+  pageId: uuidSchema,
+  locked: z.boolean(),
+});
+
 export const movePageSchema = z.object({
   pageId: uuidSchema,
   parentId: uuidSchema.nullable(),

@@ -12,6 +12,8 @@ import {
   FileText,
   House,
   LinkSimple,
+  Lock,
+  LockOpen,
   Phone,
   PhoneCall,
   ShareNetwork,
@@ -81,6 +83,10 @@ export function PageTopBar({
   openCommentCount = 0,
   editor,
   pageTitle,
+  isLocked = false,
+  canLock = false,
+  lockPending = false,
+  onToggleLock,
 }: {
   workspaceId: string;
   pageId: string;
@@ -91,6 +97,10 @@ export function PageTopBar({
   openCommentCount?: number;
   editor: BlockNoteEditor | null;
   pageTitle: string;
+  isLocked?: boolean;
+  canLock?: boolean;
+  lockPending?: boolean;
+  onToggleLock?: () => void;
 }) {
   const trpc = useTRPC();
   const router = useRouter();
@@ -175,6 +185,23 @@ export function PageTopBar({
                       </span>
                     )}
                     <span className="truncate font-medium">{crumb.title}</span>
+                    {isLocked && (
+                      <Tooltip>
+                        <TooltipTrigger
+                          render={
+                            <span
+                              aria-label="Page is locked"
+                              className="inline-flex shrink-0 items-center text-muted-foreground"
+                            />
+                          }
+                        >
+                          <Lock className="size-3.5" />
+                        </TooltipTrigger>
+                        <TooltipContent side="bottom">
+                          Locked by owner
+                        </TooltipContent>
+                      </Tooltip>
+                    )}
                   </span>
                 ) : (
                   <Link
@@ -436,6 +463,21 @@ export function PageTopBar({
               <ChatCircle className="size-4" />
               {commentsOpen ? "Hide comments" : "Show comments"}
             </DropdownMenuItem>
+            {canLock && onToggleLock && (
+              <DropdownMenuItem disabled={lockPending} onClick={onToggleLock}>
+                {isLocked ? (
+                  <>
+                    <LockOpen className="size-4" />
+                    Unlock page
+                  </>
+                ) : (
+                  <>
+                    <Lock className="size-4" />
+                    Lock page
+                  </>
+                )}
+              </DropdownMenuItem>
+            )}
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => router.push(`/w/${workspaceId}`)}>
               <House className="size-4" />

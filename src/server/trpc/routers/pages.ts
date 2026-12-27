@@ -12,6 +12,7 @@ import {
   restorePage,
   softDeletePages,
   updatePageIcon,
+  updatePageLock,
   updatePageParent,
   updatePageTitle,
   type PageRow,
@@ -31,6 +32,7 @@ import {
 import type { WorkspaceRoleValue } from "@/shared/schemas";
 import { createTRPCRouter, protectedProcedure } from "../trpc";
 import {
+  closePageAccessChangeConnections,
   closePageConnections,
   getHocuspocus,
   notifyNotificationsChanged,
@@ -46,6 +48,7 @@ import {
   renamePageSchema,
   restorePageSchema,
   setPageIconSchema,
+  setPageLockedSchema,
 } from "@/shared/schemas";
 
 async function requirePermission(
@@ -89,6 +92,18 @@ async function requirePageAccess(
   return { page, role };
 }
 
+function assertPageUnlockedForRole(
+  page: PageRow,
+  role: WorkspaceRoleValue
+): void {
+  if (page.lockedAt !== null && !can(role, "pages:lock")) {
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "This page is locked by the workspace owner",
+    });
+  }
+}
+
 function toTreePages(rows: PageRow[]): TreePage[] {
   return rows.map((row) => ({
     id: row.id,
@@ -119,6 +134,7 @@ export const pagesRouter = createTRPCRouter({
         position: page.position,
         createdAt: page.createdAt.toISOString(),
         updatedAt: page.updatedAt.toISOString(),
+        lockedAt: page.lockedAt ? page.lockedAt.toISOString() : null,
       }));
     }),
 
@@ -151,6 +167,7 @@ export const pagesRouter = createTRPCRouter({
         position: page.position,
         createdAt: page.createdAt.toISOString(),
         updatedAt: page.updatedAt.toISOString(),
+        lockedAt: page.lockedAt ? page.lockedAt.toISOString() : null,
         role,
         breadcrumbs: breadcrumbs.map((crumb) => ({
           id: crumb.id,
@@ -225,6 +242,7 @@ export const pagesRouter = createTRPCRouter({
         position: created.position,
         createdAt: created.createdAt.toISOString(),
         updatedAt: created.updatedAt.toISOString(),
+        lockedAt: created.lockedAt ? created.lockedAt.toISOString() : null,
       };
     }),
 
@@ -252,7 +270,13 @@ export const pagesRouter = createTRPCRouter({
               message: "Page not found",
             });
           }
-          await requirePermission(tx, workspaceId, ctx.user.id, "pages:write");
+          const role = await requirePermission(
+            tx,
+            workspaceId,
+            ctx.user.id,
+            "pages:write"
+          );
+          assertPageUnlockedForRole(page, role);
 
           const updated = await updatePageTitle(tx, input.pageId, input.title);
           if (!updated) {
@@ -293,7 +317,13 @@ export const pagesRouter = createTRPCRouter({
               message: "Page not found",
             });
           }
-          await requirePermission(tx, workspaceId, ctx.user.id, "pages:write");
+          const role = await requirePermission(
+            tx,
+            workspaceId,
+            ctx.user.id,
+            "pages:write"
+          );
+          assertPageUnlockedForRole(page, role);
 
           const updated = await updatePageIcon(tx, input.pageId, input.icon);
           if (!updated) {
@@ -308,6 +338,56 @@ export const pagesRouter = createTRPCRouter({
 
       notifyTreeChanged(workspaceId, getHocuspocus());
       return { id: updated.id, icon: updated.icon };
+    }),
+
+  setLocked: protectedProcedure
+    .input(setPageLockedSchema)
+    .mutation(async ({ ctx, input }) => {
+      const initial = await getPage(ctx.db, input.pageId);
+      if (!initial) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "Page not found" });
+      }
+      const workspaceId = initial.workspaceId;
+
+      const updated = await withWorkspaceLock(
+        ctx.db,
+        workspaceId,
+        async (tx) => {
+          const page = await getPage(tx, input.pageId);
+          if (
+            !page ||
+            page.deletedAt !== null ||
+            page.workspaceId !== workspaceId
+          ) {
+            throw new TRPCError({
+              code: "NOT_FOUND",
+              message: "Page not found",
+            });
+          }
+          await requirePermission(tx, workspaceId, ctx.user.id, "pages:lock");
+
+          const updated = await updatePageLock(
+            tx,
+            input.pageId,
+            input.locked ? ctx.user.id : null
+          );
+          if (!updated) {
+            throw new TRPCError({
+              code: "NOT_FOUND",
+              message: "Page not found",
+            });
+          }
+          return updated;
+        }
+      );
+
+      const hocuspocus = getHocuspocus();
+      closePageAccessChangeConnections(input.pageId, hocuspocus);
+      notifyTreeChanged(workspaceId, hocuspocus);
+      return {
+        id: updated.id,
+        lockedAt: updated.lockedAt ? updated.lockedAt.toISOString() : null,
+      };
     }),
 
   move: protectedProcedure
@@ -334,7 +414,13 @@ export const pagesRouter = createTRPCRouter({
               message: "Page not found",
             });
           }
-          await requirePermission(tx, workspaceId, ctx.user.id, "pages:write");
+          const role = await requirePermission(
+            tx,
+            workspaceId,
+            ctx.user.id,
+            "pages:write"
+          );
+          assertPageUnlockedForRole(page, role);
 
           if (input.parentId !== null) {
             const parent = await getPage(tx, input.parentId);
@@ -436,7 +522,13 @@ export const pagesRouter = createTRPCRouter({
               message: "Page not found",
             });
           }
-          await requirePermission(tx, workspaceId, ctx.user.id, "pages:write");
+          const role = await requirePermission(
+            tx,
+            workspaceId,
+            ctx.user.id,
+            "pages:write"
+          );
+          assertPageUnlockedForRole(page, role);
 
           const all = await listAllPagesForWorkspace(tx, workspaceId);
           const descendants = getDescendantIds(toTreePages(all), page.id);

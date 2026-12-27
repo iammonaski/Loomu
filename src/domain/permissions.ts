@@ -4,6 +4,7 @@ export type WorkspaceRole = (typeof workspaceRoles)[number];
 export type Permission =
   | "pages:read"
   | "pages:write"
+  | "pages:lock"
   | "content:write"
   | "comments:write"
   | "calls:join"
@@ -26,6 +27,7 @@ const editorPermissions: ReadonlySet<Permission> = new Set<Permission>([
 
 const ownerPermissions: ReadonlySet<Permission> = new Set<Permission>([
   ...editorPermissions,
+  "pages:lock",
   "calls:end",
   "members:manage",
   "workspace:rename",
@@ -42,6 +44,13 @@ const matrix: Record<WorkspaceRole, ReadonlySet<Permission>> = {
 export function can(role: WorkspaceRole, permission: Permission): boolean {
   const allowed = matrix[role];
   return allowed ? allowed.has(permission) : false;
+}
+
+/** Return true if `role` is allowed to edit a page given its lock state. */
+export function canEditPage(role: WorkspaceRole, isLocked: boolean): boolean {
+  if (!can(role, "content:write")) return false;
+  if (isLocked && !can(role, "pages:lock")) return false;
+  return true;
 }
 
 export function isWorkspaceRole(value: string): value is WorkspaceRole {

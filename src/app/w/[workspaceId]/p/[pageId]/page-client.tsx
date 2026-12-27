@@ -17,12 +17,15 @@ import {
   ChatCircle,
   Eye,
   FileX,
+  Lock,
+  SpinnerGap,
   WifiSlash,
   X,
 } from "@phosphor-icons/react/dist/ssr";
 import { toast } from "sonner";
 import { useTRPC } from "@/client/trpc";
 import { usePageCollab } from "@/client/use-page-collab";
+import { can, canEditPage } from "@/domain/permissions";
 import { CommentInlineHints } from "@/components/editor/comment-inline-hints";
 import { PageIconPicker } from "@/components/editor/emoji-picker";
 import { FloatingToc } from "@/components/editor/floating-toc";
@@ -30,6 +33,14 @@ import { AccessLostDialog } from "@/components/layout/access-lost-dialog";
 import { PageTopBar } from "@/components/presence/page-top-bar";
 import { useWorkspacePresence } from "@/components/presence/workspace-presence";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Sheet,
@@ -117,6 +128,7 @@ interface PageData {
   title: string;
   icon: string | null;
   updatedAt: string;
+  lockedAt: string | null;
   role: "owner" | "editor" | "viewer";
   breadcrumbs: { id: string; title: string; icon: string | null }[];
 }
@@ -139,6 +151,7 @@ function PageBody({
   const isWideDesktop = useIsWideDesktop();
   const [editor, setEditor] = useState<BlockNoteEditor | null>(null);
   const [commentsOpen, setCommentsOpen] = useState(false);
+  const [lockDialogOpen, setLockDialogOpen] = useState(false);
   const [openCommentCount, setOpenCommentCount] = useState(0);
   const [titleDraft, setTitleDraft] = useState({
     base: page.title,
@@ -148,7 +161,9 @@ function PageBody({
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const editorContentWrapperRef = useRef<HTMLDivElement>(null);
   const title = titleDraft.base === page.title ? titleDraft.value : page.title;
-  const canEdit = page.role !== "viewer";
+  const isLocked = page.lockedAt !== null;
+  const canLock = can(page.role, "pages:lock");
+  const canEdit = canEditPage(page.role, isLocked);
   const handleEditorReady = useCallback(
     (nextEditor: BlockNoteEditor | null) => {
       setEditor(nextEditor);
@@ -237,6 +252,32 @@ function PageBody({
     })
   );
 
+  const setPageLocked = useMutation(
+    trpc.pages.setLocked.mutationOptions({
+      onSuccess: async (updated) => {
+        await Promise.all([
+          queryClient.invalidateQueries({
+            queryKey: trpc.pages.list.queryKey({ workspaceId }),
+          }),
+          queryClient.invalidateQueries({
+            queryKey: trpc.pages.get.queryKey({ pageId }),
+          }),
+        ]);
+        setLockDialogOpen(false);
+        toast.success(updated.lockedAt ? "Page locked" : "Page unlocked");
+      },
+      onError: () => toast.error("Couldn't save that change. Try again"),
+    })
+  );
+
+  function handleToggleLock() {
+    if (isLocked) {
+      setPageLocked.mutate({ pageId, locked: false });
+      return;
+    }
+    setLockDialogOpen(true);
+  }
+
   function commitTitle() {
     if (!canEdit) return;
     const trimmed = title.trim();
@@ -285,6 +326,10 @@ function PageBody({
         openCommentCount={openCommentCount}
         editor={editor}
         pageTitle={title}
+        isLocked={isLocked}
+        canLock={canLock}
+        lockPending={setPageLocked.isPending}
+        onToggleLock={handleToggleLock}
       />
 
       {(pill.kind === "offline" || !canEdit) && (
@@ -303,8 +348,17 @@ function PageBody({
               role="status"
               className="flex items-center gap-2 text-xs text-muted-foreground"
             >
-              <Eye className="size-3.5 shrink-0" />
-              You have view-only access
+              {isLocked ? (
+                <>
+                  <Lock className="size-3.5 shrink-0" />
+                  This page is locked by the owner
+                </>
+              ) : (
+                <>
+                  <Eye className="size-3.5 shrink-0" />
+                  You have view-only access
+                </>
+              )}
             </p>
           )}
         </div>
@@ -442,6 +496,45 @@ function PageBody({
         actionLabel="Go to workspace home"
         actionHref={`/w/${workspaceId}`}
       />
+
+      <Dialog
+        open={lockDialogOpen}
+        onOpenChange={(open) => {
+          if (!setPageLocked.isPending) setLockDialogOpen(open);
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Lock className="size-4 text-muted-foreground" />
+              Lock this page?
+            </DialogTitle>
+            <DialogDescription>
+              While locked, only workspace owners can edit, comment, rename,
+              move, or delete this page. Other members will have read-only
+              access and their active connections will refresh.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              disabled={setPageLocked.isPending}
+              onClick={() => setLockDialogOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              disabled={setPageLocked.isPending}
+              onClick={() => setPageLocked.mutate({ pageId, locked: true })}
+            >
+              {setPageLocked.isPending && (
+                <SpinnerGap className="size-4 animate-spin" />
+              )}
+              Lock page
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {commentsOpen && !isWideDesktop && (
         <Sheet

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   can,
+  canEditPage,
   isWorkspaceRole,
   workspaceRoles,
   type Permission,
@@ -10,6 +11,7 @@ import {
 const permissions: Permission[] = [
   "pages:read",
   "pages:write",
+  "pages:lock",
   "content:write",
   "comments:write",
   "calls:join",
@@ -23,6 +25,7 @@ const expected: Record<WorkspaceRole, Record<Permission, boolean>> = {
   viewer: {
     "pages:read": true,
     "pages:write": false,
+    "pages:lock": false,
     "content:write": false,
     "comments:write": false,
     "calls:join": false,
@@ -34,6 +37,7 @@ const expected: Record<WorkspaceRole, Record<Permission, boolean>> = {
   editor: {
     "pages:read": true,
     "pages:write": true,
+    "pages:lock": false,
     "content:write": true,
     "comments:write": true,
     "calls:join": true,
@@ -45,6 +49,7 @@ const expected: Record<WorkspaceRole, Record<Permission, boolean>> = {
   owner: {
     "pages:read": true,
     "pages:write": true,
+    "pages:lock": true,
     "content:write": true,
     "comments:write": true,
     "calls:join": true,
@@ -86,5 +91,22 @@ describe("isWorkspaceRole", () => {
     for (const value of ["member", "admin", "Owner", "owner ", "", "viewers"]) {
       expect(isWorkspaceRole(value)).toBe(false);
     }
+  });
+});
+
+describe("canEditPage", () => {
+  it("allows owners to edit unlocked and locked pages", () => {
+    expect(canEditPage("owner", false)).toBe(true);
+    expect(canEditPage("owner", true)).toBe(true);
+  });
+
+  it("allows editors to edit only when the page is unlocked", () => {
+    expect(canEditPage("editor", false)).toBe(true);
+    expect(canEditPage("editor", true)).toBe(false);
+  });
+
+  it("denies viewers regardless of lock state", () => {
+    expect(canEditPage("viewer", false)).toBe(false);
+    expect(canEditPage("viewer", true)).toBe(false);
   });
 });
