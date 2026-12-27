@@ -42,6 +42,14 @@ describe("presenceForPage", () => {
     expect(presenceForPage([alice, secondTab], "page-1")).toEqual([alice]);
   });
 
+  it("prefers an active tab over an idle tab when deduping", () => {
+    const idleAlice: PresenceUser = { ...alice, idle: true };
+    const activeAlice: PresenceUser = { ...alice, idle: false };
+    expect(presenceForPage([idleAlice, activeAlice], "page-1")).toEqual([
+      activeAlice,
+    ]);
+  });
+
   it("can exclude the current user", () => {
     expect(
       presenceForPage([alice, bob], "page-1", { excludeUserId: "user-alice" })

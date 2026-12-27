@@ -21,7 +21,7 @@ export function CallButton({
   canJoin: boolean;
 }) {
   const trpc = useTRPC();
-  const { status, join } = useCall();
+  const { status, requestJoin } = useCall();
   const { users, currentUserId } = useWorkspacePresence();
   const presenceCallers = callParticipants(users, {
     excludeUserId: currentUserId,
@@ -56,13 +56,13 @@ export function CallButton({
       <span
         role="status"
         aria-live="polite"
-        className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-border px-2 text-xs font-medium text-muted-foreground"
+        className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-border bg-muted/40 px-2.5 text-xs font-medium text-foreground"
       >
         <span
           aria-hidden="true"
           className={cn(
             "size-1.5 shrink-0 rounded-full",
-            reconnecting ? "bg-warning" : "bg-success"
+            reconnecting ? "bg-warning motion-safe:animate-pulse" : "bg-success"
           )}
         />
         <PhoneCall className="size-3.5" />
@@ -84,15 +84,18 @@ export function CallButton({
       size="sm"
       aria-label={ariaLabel}
       disabled={joining}
-      onClick={() => void join()}
-      className="h-8 shrink-0 gap-1.5 rounded-full px-2 text-muted-foreground hover:text-foreground"
+      onClick={() => requestJoin(otherCount)}
+      className={cn(
+        "h-8 shrink-0 gap-1.5 rounded-lg px-2 text-[13px] font-medium hover:bg-muted/80 hover:text-foreground",
+        otherCount > 0 ? "text-success" : "text-muted-foreground"
+      )}
     >
       {joining ? (
         <CircleNotch className="size-4 animate-spin" />
       ) : (
         <Phone className="size-4" />
       )}
-      <span className="hidden sm:inline">{joining ? "Joining" : label}</span>
+      <span className="hidden lg:inline">{joining ? "Joining" : label}</span>
     </Button>
   );
 }

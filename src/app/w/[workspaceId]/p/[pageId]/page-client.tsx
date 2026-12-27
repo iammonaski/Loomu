@@ -4,7 +4,15 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import type { BlockNoteEditor } from "@blocknote/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { CommentsExtension } from "@blocknote/core/comments";
+import { formatDistanceToNow } from "date-fns";
 import {
   ChatCircle,
   Eye,
@@ -14,7 +22,6 @@ import {
 } from "@phosphor-icons/react/dist/ssr";
 import { toast } from "sonner";
 import { useTRPC } from "@/client/trpc";
-import { useIsDesktop } from "@/client/use-is-desktop";
 import { usePageCollab } from "@/client/use-page-collab";
 import { CommentInlineHints } from "@/components/editor/comment-inline-hints";
 import { PageIconPicker } from "@/components/editor/emoji-picker";
@@ -31,6 +38,43 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+
+const WIDE_DESKTOP_QUERY = "(min-width: 1024px)";
+
+function subscribeWideDesktop(onStoreChange: () => void): () => void {
+  if (
+    typeof window === "undefined" ||
+    typeof window.matchMedia !== "function"
+  ) {
+    return () => {};
+  }
+  const media = window.matchMedia(WIDE_DESKTOP_QUERY);
+  media.addEventListener("change", onStoreChange);
+  return () => media.removeEventListener("change", onStoreChange);
+}
+
+function getWideDesktopSnapshot(): boolean {
+  if (
+    typeof window === "undefined" ||
+    typeof window.matchMedia !== "function"
+  ) {
+    return true;
+  }
+  return window.matchMedia(WIDE_DESKTOP_QUERY).matches;
+}
+
+function useIsWideDesktop(): boolean {
+  return useSyncExternalStore(
+    subscribeWideDesktop,
+    getWideDesktopSnapshot,
+    () => true
+  );
+}
 
 function EditorLinesSkeleton() {
   return (
@@ -72,6 +116,7 @@ interface PageData {
   workspaceId: string;
   title: string;
   icon: string | null;
+  updatedAt: string;
   role: "owner" | "editor" | "viewer";
   breadcrumbs: { id: string; title: string; icon: string | null }[];
 }
@@ -91,9 +136,10 @@ function PageBody({
 }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
-  const isDesktop = useIsDesktop();
+  const isWideDesktop = useIsWideDesktop();
   const [editor, setEditor] = useState<BlockNoteEditor | null>(null);
   const [commentsOpen, setCommentsOpen] = useState(false);
+  const [openCommentCount, setOpenCommentCount] = useState(0);
   const [titleDraft, setTitleDraft] = useState({
     base: page.title,
     value: page.title,
@@ -109,6 +155,28 @@ function PageBody({
     },
     []
   );
+
+  // Track the real open comment thread count from BlockNote's thread store.
+  useEffect(() => {
+    if (!editor) {
+      queueMicrotask(() => setOpenCommentCount(0));
+      return;
+    }
+    const commentsExtension = editor.getExtension(CommentsExtension);
+    const threadStore = commentsExtension?.threadStore;
+    if (!threadStore) return;
+
+    const updateCount = () => {
+      let count = 0;
+      for (const thread of threadStore.getThreads().values()) {
+        if (!thread.resolved) count += 1;
+      }
+      setOpenCommentCount(count);
+    };
+
+    queueMicrotask(updateCount);
+    return threadStore.subscribe(updateCount);
+  }, [editor]);
 
   function setTitle(value: string) {
     setTitleDraft({ base: page.title, value });
@@ -214,16 +282,17 @@ function PageBody({
         pill={pill}
         commentsOpen={commentsOpen}
         onToggleComments={() => setCommentsOpen((open) => !open)}
+        openCommentCount={openCommentCount}
         editor={editor}
         pageTitle={title}
       />
 
       {(pill.kind === "offline" || !canEdit) && (
-        <div className="flex shrink-0 flex-col gap-1 border-b border-border bg-muted/30 px-4 py-2 sm:px-5">
+        <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-b border-border/80 bg-muted/25 px-4 py-1.5 sm:px-5">
           {pill.kind === "offline" && (
             <p
               role="status"
-              className="flex items-center gap-2 text-xs text-muted-foreground"
+              className="flex items-center gap-2 text-xs text-warning"
             >
               <WifiSlash className="size-3.5 shrink-0" />
               You&apos;re offline. Changes will sync when you&apos;re back.
@@ -246,11 +315,11 @@ function PageBody({
           <div ref={scrollContainerRef} className="h-full overflow-y-auto">
             <div ref={editorContentWrapperRef} className="relative min-h-full">
               <article
-                className="mx-auto flex min-h-full w-full max-w-[800px] cursor-text flex-col px-5 pt-8 pb-16 sm:px-10 sm:pt-10 lg:px-12"
+                className="mx-auto flex min-h-full w-full max-w-[760px] cursor-text flex-col px-5 pt-9 pb-20 sm:px-10 sm:pt-12 lg:px-12"
                 onClick={handleArticleClick}
               >
                 <div className="flex flex-col">
-                  <div className="mb-1 flex min-h-8 items-center">
+                  <div className="mb-1.5 flex min-h-7 items-center">
                     <PageIconPicker
                       icon={page.icon}
                       canEdit={canEdit}
@@ -265,7 +334,7 @@ function PageBody({
                     placeholder="Untitled"
                     readOnly={!canEdit}
                     maxLength={200}
-                    className="w-full resize-none overflow-hidden rounded-lg bg-transparent p-0 text-[32px] font-medium leading-[1.15] tracking-[-0.02em] outline-none placeholder:text-muted-foreground/40 focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:text-[40px]"
+                    className="w-full resize-none overflow-hidden rounded-md bg-transparent p-0 text-[34px] font-semibold leading-[1.15] tracking-[-0.025em] text-foreground outline-none placeholder:text-muted-foreground/35 focus-visible:ring-2 focus-visible:ring-ring/25 focus-visible:ring-offset-4 focus-visible:ring-offset-background sm:text-[42px]"
                     value={title}
                     onChange={(event) =>
                       setTitle(event.target.value.replace(/\n/g, " "))
@@ -283,9 +352,17 @@ function PageBody({
                       }
                     }}
                   />
+                  {page.updatedAt && (
+                    <p className="mt-2.5 text-xs text-muted-foreground/70">
+                      Edited{" "}
+                      {formatDistanceToNow(new Date(page.updatedAt), {
+                        addSuffix: true,
+                      })}
+                    </p>
+                  )}
                 </div>
 
-                <div className="mt-4">
+                <div className="mt-6">
                   {connection ? (
                     <CollabEditor
                       key={connection.id}
@@ -316,25 +393,37 @@ function PageBody({
           />
         </div>
 
-        {commentsOpen && isDesktop && (
+        {commentsOpen && isWideDesktop && (
           <aside
             aria-label="Comments"
-            className="hidden w-[360px] shrink-0 animate-in flex-col border-l border-border bg-muted/20 duration-200 ease-out fade-in-0 slide-in-from-right-2 md:flex lg:w-[380px]"
+            className="hidden w-[356px] shrink-0 animate-in flex-col border-l border-border/80 bg-muted/15 duration-200 ease-out fade-in-0 slide-in-from-right-2 lg:flex xl:w-[380px]"
           >
-            <div className="flex h-12 shrink-0 items-center justify-between border-b border-border bg-background/80 px-4 backdrop-blur-xs">
+            <div className="flex h-12 shrink-0 items-center justify-between border-b border-border/80 bg-background/85 px-3.5 backdrop-blur-xs">
               <div className="flex items-center gap-2">
                 <ChatCircle className="size-4 text-muted-foreground" />
-                <h2 className="text-sm font-medium">Comments</h2>
+                <h2 className="text-[13px] font-medium">Comments</h2>
+                {openCommentCount > 0 && (
+                  <span className="rounded-full bg-muted px-1.5 py-px text-[11px] font-medium tabular-nums text-muted-foreground">
+                    {openCommentCount}
+                  </span>
+                )}
               </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Close comments"
-                onClick={() => setCommentsOpen(false)}
-                className="size-8 rounded-full text-muted-foreground hover:text-foreground"
-              >
-                <X className="size-4" />
-              </Button>
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Close comments"
+                      onClick={() => setCommentsOpen(false)}
+                      className="size-7 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+                    />
+                  }
+                >
+                  <X className="size-4" />
+                </TooltipTrigger>
+                <TooltipContent side="left">Close comments</TooltipContent>
+              </Tooltip>
             </div>
             <div className="min-h-0 flex-1 overflow-hidden">
               <CommentsPanel editor={editor} canComment={canEdit} />
@@ -351,7 +440,7 @@ function PageBody({
         actionHref={`/w/${workspaceId}`}
       />
 
-      {commentsOpen && !isDesktop && (
+      {commentsOpen && !isWideDesktop && (
         <Sheet
           open={commentsOpen}
           onOpenChange={(open) => {
@@ -360,12 +449,17 @@ function PageBody({
         >
           <SheetContent
             side="right"
-            className="w-full gap-0 bg-muted/20 p-0 sm:max-w-sm"
+            className="w-full gap-0 bg-muted/15 p-0 sm:max-w-sm"
           >
-            <SheetHeader className="border-b border-border bg-background px-4 py-3 pr-12">
-              <SheetTitle className="flex items-center gap-2 text-sm font-medium">
+            <SheetHeader className="border-b border-border/80 bg-background px-4 py-3 pr-12">
+              <SheetTitle className="flex items-center gap-2 text-[13px] font-medium">
                 <ChatCircle className="size-4 text-muted-foreground" />
                 Comments
+                {openCommentCount > 0 && (
+                  <span className="rounded-full bg-muted px-1.5 py-px text-[11px] font-medium tabular-nums text-muted-foreground">
+                    {openCommentCount}
+                  </span>
+                )}
               </SheetTitle>
               <SheetDescription className="sr-only">
                 Comment threads for this page
@@ -384,12 +478,17 @@ function PageBody({
 export function PageLoadingSkeleton() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex h-12 shrink-0 items-center border-b border-border px-4">
+      <div className="flex h-12 shrink-0 items-center justify-between border-b border-border/80 px-4">
         <Skeleton className="h-4 w-40 rounded-lg" />
+        <div className="flex items-center gap-2">
+          <Skeleton className="h-6 w-16 rounded-full" />
+          <Skeleton className="size-7 rounded-lg" />
+        </div>
       </div>
-      <div className="mx-auto flex w-full max-w-[800px] flex-1 flex-col px-5 pt-8 sm:px-10 sm:pt-10 lg:px-12">
-        <Skeleton className="mb-4 size-8 rounded-xl" />
-        <Skeleton className="h-10 w-2/3 rounded-lg" />
+      <div className="mx-auto flex w-full max-w-[760px] flex-1 flex-col px-5 pt-9 sm:px-10 sm:pt-12 lg:px-12">
+        <Skeleton className="mb-3 h-7 w-20 rounded-lg" />
+        <Skeleton className="h-11 w-2/3 rounded-lg" />
+        <Skeleton className="mt-3 h-3 w-28 rounded-full" />
         <div className="mt-8">
           <EditorLinesSkeleton />
         </div>

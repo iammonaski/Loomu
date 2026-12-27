@@ -133,10 +133,10 @@ export function PageIconPicker({
             type="button"
             aria-label={icon ? "Change page icon" : "Add page icon"}
             className={cn(
-              "group flex shrink-0 items-center justify-center rounded-xl transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50",
+              "group flex shrink-0 items-center justify-center rounded-lg transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50",
               icon
-                ? "size-11 text-[38px] leading-none hover:bg-muted"
-                : "h-8 gap-1.5 px-2 text-xs text-muted-foreground/70 hover:bg-muted hover:text-muted-foreground"
+                ? "size-12 text-[40px] leading-none hover:bg-muted/80"
+                : "h-7 gap-1.5 px-2 text-xs text-muted-foreground/75 hover:bg-muted/80 hover:text-foreground"
             )}
             disabled={pending}
           />
@@ -146,8 +146,8 @@ export function PageIconPicker({
           <span aria-hidden="true">{icon}</span>
         ) : (
           <>
-            <Smiley className="size-4" aria-hidden="true" />
-            <span className="opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 max-sm:opacity-100">
+            <Smiley className="size-3.5" aria-hidden="true" />
+            <span className="transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 md:opacity-65">
               Add icon
             </span>
           </>

@@ -7,6 +7,7 @@ import {
   type DefaultReactSuggestionItem,
   type SuggestionMenuProps,
 } from "@blocknote/react";
+import { MagnifyingGlass } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
 
 const GROUP_BY_KEY: Record<string, string> = {
@@ -27,8 +28,21 @@ const GROUP_BY_KEY: Record<string, string> = {
   toggle_heading: "Subheadings",
   toggle_heading_2: "Subheadings",
   toggle_heading_3: "Subheadings",
-  table: "Advanced",
+  table: "Content",
   emoji: "Others",
+};
+
+const SHORTCUT_HINT_BY_KEY: Record<string, string> = {
+  heading: "#",
+  heading_2: "##",
+  heading_3: "###",
+  bullet_list: "-",
+  numbered_list: "1.",
+  check_list: "[]",
+  toggle_list: ">",
+  quote: '"',
+  code_block: "```",
+  divider: "---",
 };
 
 const KEY_ORDER = [
@@ -122,26 +136,36 @@ function SlashMenuItem({
       onMouseDown={(event) => event.preventDefault()}
       onClick={() => onSelect(item)}
       className={cn(
-        "flex h-9 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-sm transition-colors select-none",
+        "flex min-h-10 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm transition-colors select-none",
         selected
           ? "bg-accent text-accent-foreground"
-          : "text-popover-foreground hover:bg-accent"
+          : "text-popover-foreground hover:bg-accent/70"
       )}
     >
       <span
         aria-hidden="true"
         className={cn(
-          "flex size-6 shrink-0 items-center justify-center rounded-lg text-muted-foreground [&_svg]:size-4",
-          selected && "text-accent-foreground"
+          "flex size-8 shrink-0 items-center justify-center rounded-md border border-border/70 bg-background/60 text-muted-foreground [&_svg]:size-4",
+          selected &&
+            "border-foreground/15 bg-background text-accent-foreground"
         )}
       >
         {item.icon}
       </span>
-      <span className="min-w-0 flex-1 truncate font-medium">{item.title}</span>
-      {item.badge && (
-        <span className="shrink-0 pl-3 text-[11px] font-normal text-muted-foreground">
-          {item.badge}
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[13px] font-medium leading-tight">
+          {item.title}
         </span>
+        {item.subtext && (
+          <span className="block truncate text-[11px] leading-snug text-muted-foreground">
+            {item.subtext}
+          </span>
+        )}
+      </span>
+      {(item.badge || SHORTCUT_HINT_BY_KEY[itemKey(item) ?? ""]) && (
+        <kbd className="shrink-0 rounded border border-border/70 bg-muted/50 px-1.5 py-0.5 font-mono text-[10px] font-normal leading-none text-muted-foreground">
+          {item.badge || SHORTCUT_HINT_BY_KEY[itemKey(item) ?? ""]}
+        </kbd>
       )}
     </button>
   );
@@ -197,8 +221,16 @@ export function EditorSlashMenu({
     <div id="bn-suggestion-menu" role="listbox" className={POPOVER_CLASS}>
       <div className="max-h-[min(460px,calc(100vh-8rem))] overflow-y-auto overscroll-contain">
         {groups.length === 0 ? (
-          <div className="px-3 py-6 text-center text-[13px] text-muted-foreground">
-            No blocks found
+          <div className="flex flex-col items-center gap-2 px-3 py-8 text-center">
+            <span className="flex size-9 items-center justify-center rounded-lg border border-border/70 bg-muted/40 text-muted-foreground">
+              <MagnifyingGlass className="size-4" />
+            </span>
+            <p className="text-[13px] font-medium text-foreground">
+              No matching blocks
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Try a different keyword or press Esc to keep writing.
+            </p>
           </div>
         ) : (
           groups.map((group, groupIndex) => (
@@ -206,8 +238,8 @@ export function EditorSlashMenu({
               {group.group && (
                 <div
                   className={cn(
-                    "px-3 pb-1 text-[11px] font-medium text-muted-foreground",
-                    groupIndex === 0 ? "pt-1" : "pt-2"
+                    "px-2 pb-1 text-[10.5px] font-medium tracking-wide text-muted-foreground/85 uppercase",
+                    groupIndex === 0 ? "pt-1" : "pt-2.5"
                   )}
                 >
                   {group.group}
@@ -223,21 +255,40 @@ export function EditorSlashMenu({
                 />
               ))}
               {groupIndex < groups.length - 1 && (
-                <div role="separator" className="mx-3 my-1.5 h-px bg-border" />
+                <div
+                  role="separator"
+                  className="mx-2 my-1.5 h-px bg-border/80"
+                />
               )}
             </div>
           ))
         )}
       </div>
-      <div className="mt-1 border-t border-border/60 pt-1">
+      <div className="mt-1 flex items-center justify-between border-t border-border/70 px-2 pt-1.5 pb-0.5 text-[11px] text-muted-foreground">
+        <div className="flex items-center gap-2.5">
+          <span className="flex items-center gap-1">
+            <kbd className="rounded border border-border/80 bg-muted/50 px-1 py-px font-mono text-[10px]">
+              ↑↓
+            </kbd>
+            Navigate
+          </span>
+          <span className="flex items-center gap-1">
+            <kbd className="rounded border border-border/80 bg-muted/50 px-1 py-px font-mono text-[10px]">
+              ↵
+            </kbd>
+            Insert
+          </span>
+        </div>
         <button
           type="button"
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => suggestionMenu?.closeMenu()}
-          className="flex h-9 w-full items-center justify-between rounded-lg px-3 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+          className="flex items-center gap-1 rounded px-1.5 py-0.5 transition-colors hover:bg-accent hover:text-accent-foreground"
         >
-          <span>Close menu</span>
-          <span className="text-[11px]">esc</span>
+          <kbd className="rounded border border-border/80 bg-muted/50 px-1 py-px font-mono text-[10px]">
+            Esc
+          </kbd>
+          Close
         </button>
       </div>
     </div>

@@ -163,6 +163,7 @@ export const workspacePresenceSchema = z.object({
   color: presenceColorSchema,
   pageId: uuidSchema.nullable(),
   inCall: z.boolean().default(false),
+  idle: z.boolean().default(false),
 });
 
 export type WorkspacePresence = z.infer<typeof workspacePresenceSchema>;

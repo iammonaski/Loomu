@@ -20,6 +20,11 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
 const SIDEBAR_STORAGE_KEY = "syncora.sidebar.collapsed";
@@ -81,19 +86,26 @@ export function WorkspaceSidebarTrigger({ className }: { className?: string }) {
   const { sidebarCollapsed, openSidebar } = useWorkspaceChrome();
 
   return (
-    <Button
-      variant="ghost"
-      size="icon"
-      aria-label="Open sidebar"
-      onClick={openSidebar}
-      className={cn(
-        "size-8 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground",
-        !sidebarCollapsed && "md:hidden",
-        className
-      )}
-    >
-      <SidebarSimple className="size-[18px]" />
-    </Button>
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Open sidebar"
+            onClick={openSidebar}
+            className={cn(
+              "size-8 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground",
+              !sidebarCollapsed && "md:hidden",
+              className
+            )}
+          />
+        }
+      >
+        <SidebarSimple className="size-[18px]" />
+      </TooltipTrigger>
+      <TooltipContent side="bottom">Open sidebar</TooltipContent>
+    </Tooltip>
   );
 }
 
@@ -185,15 +197,17 @@ export function WorkspaceFrame({
 
         <div
           className={cn(
-            "hidden shrink-0 overflow-hidden transition-[width] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] md:block",
-            sidebarCollapsed ? "md:w-0" : "md:w-[260px]"
+            "hidden shrink-0 overflow-hidden transition-[width] duration-250 ease-[cubic-bezier(0.32,0.72,0,1)] md:block",
+            sidebarCollapsed
+              ? "md:w-0"
+              : "md:w-[260px] md:border-r md:border-sidebar-border"
           )}
         >
           <div className="h-full w-[260px]" inert={sidebarCollapsed}>
             <Sidebar
               workspaceId={workspaceId}
               user={user}
-              className="w-[260px] max-w-none border-r border-sidebar-border"
+              className="w-[260px] max-w-none"
               onCollapse={collapseSidebar}
             />
           </div>

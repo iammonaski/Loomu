@@ -2,14 +2,20 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { BlockNoteEditor } from "@blocknote/core";
 import { useQuery } from "@tanstack/react-query";
 import {
   CaretRight,
   ChatCircle,
+  DotsThree,
   FileText,
+  House,
+  LinkSimple,
+  PhoneCall,
   ShareNetwork,
 } from "@phosphor-icons/react/dist/ssr";
+import { toast } from "sonner";
 import { useTRPC } from "@/client/trpc";
 import { CallButton } from "@/components/call/call-button";
 import { MembersDialog } from "@/components/members/members-dialog";
@@ -28,6 +34,23 @@ import {
   AvatarGroupCount,
 } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
 const MAX_AVATARS = 5;
@@ -52,6 +75,7 @@ export function PageTopBar({
   pill,
   commentsOpen,
   onToggleComments,
+  openCommentCount = 0,
   editor,
   pageTitle,
 }: {
@@ -61,10 +85,12 @@ export function PageTopBar({
   pill: ConnectionPillState;
   commentsOpen: boolean;
   onToggleComments: () => void;
+  openCommentCount?: number;
   editor: BlockNoteEditor | null;
   pageTitle: string;
 }) {
   const trpc = useTRPC();
+  const router = useRouter();
   const [membersOpen, setMembersOpen] = useState(false);
   const workspaceQuery = useQuery(
     trpc.workspaces.get.queryOptions({ workspaceId })
@@ -100,14 +126,23 @@ export function PageTopBar({
     })),
   ];
 
+  function handleCopyLink() {
+    const url = `${window.location.origin}/w/${workspaceId}/p/${pageId}`;
+    void navigator.clipboard
+      .writeText(url)
+      .then(() => toast.success("Link copied"))
+      .catch(() => toast.error("Couldn't copy the link. Try again"));
+  }
+
   return (
-    <header className="grid h-12 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-1.5 border-b border-border bg-background/90 px-2.5 backdrop-blur supports-[backdrop-filter]:bg-background/75 sm:px-4">
-      <div className="flex min-w-0 items-center gap-1.5">
+    <header className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-border/80 bg-background/92 px-2.5 backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:px-3.5">
+      {/* Left: sidebar trigger + breadcrumb navigation */}
+      <div className="flex min-w-0 flex-1 items-center gap-1">
         <WorkspaceSidebarTrigger className="shrink-0" />
 
         <nav
           aria-label="Breadcrumbs"
-          className="flex min-w-0 flex-1 items-center gap-0.5 text-sm"
+          className="flex min-w-0 flex-1 items-center gap-0.5 text-[13px]"
         >
           {crumbs.map((crumb, index) => {
             const isCurrent = index === crumbs.length - 1;
@@ -116,16 +151,16 @@ export function PageTopBar({
                 key={crumb.id}
                 className={cn(
                   "min-w-0 items-center gap-0.5",
-                  isCurrent ? "flex" : "hidden sm:flex"
+                  isCurrent ? "flex" : "hidden md:flex"
                 )}
               >
                 {index > 0 && (
-                  <CaretRight className="hidden size-3 shrink-0 text-muted-foreground/50 sm:block" />
+                  <CaretRight className="hidden size-3 shrink-0 text-muted-foreground/45 md:block" />
                 )}
                 {isCurrent ? (
                   <span
                     aria-current="page"
-                    className="flex min-w-0 items-center gap-1.5 rounded-full px-1.5 py-1 text-foreground"
+                    className="flex min-w-0 items-center gap-1.5 rounded-md px-1.5 py-1 text-foreground"
                   >
                     {crumb.icon && (
                       <span
@@ -140,7 +175,7 @@ export function PageTopBar({
                 ) : (
                   <Link
                     href={crumb.href}
-                    className="flex min-w-0 max-w-[180px] items-center gap-1.5 rounded-full px-1.5 py-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    className="flex min-w-0 max-w-[160px] items-center gap-1.5 rounded-md px-1.5 py-1 text-muted-foreground transition-colors hover:bg-muted/80 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                   >
                     {index > 0 && (
                       <span
@@ -148,7 +183,7 @@ export function PageTopBar({
                         className="flex size-4 shrink-0 items-center justify-center text-[15px] leading-none"
                       >
                         {crumb.icon ?? (
-                          <FileText className="size-4 text-muted-foreground" />
+                          <FileText className="size-3.5 text-muted-foreground/80" />
                         )}
                       </span>
                     )}
@@ -161,84 +196,224 @@ export function PageTopBar({
         </nav>
       </div>
 
-      <div className="flex items-center justify-center">
+      {/* Right: grouped status, presence, collaboration & document actions */}
+      <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+        {/* Sync status */}
         <ConnectionPill state={pill} />
-      </div>
 
-      <div className="flex shrink-0 items-center justify-end gap-1 sm:gap-1.5">
+        {/* Collaborator presence */}
         {viewers.length > 0 && (
-          <AvatarGroup
-            aria-label="People on this page"
-            className="-space-x-1.5"
-          >
-            {visible.map((viewer) => {
-              const label =
-                viewer.userId === currentUserId
-                  ? `${viewer.name} (you)`
-                  : viewer.name;
-              return (
-                <Avatar
-                  key={viewer.userId}
-                  role="img"
-                  aria-label={label}
-                  title={label}
-                  className="size-6"
-                >
-                  <AvatarFallback
-                    className="text-[10px]"
-                    style={{
-                      backgroundColor: viewer.color,
-                      color: presenceTextColor(viewer.color),
-                    }}
+          <Popover>
+            <PopoverTrigger
+              render={
+                <button
+                  type="button"
+                  aria-label={`${viewers.length} ${viewers.length === 1 ? "person" : "people"} on this page`}
+                  className="hidden items-center rounded-full p-0.5 transition-colors hover:bg-muted/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:flex"
+                />
+              }
+            >
+              <AvatarGroup aria-hidden="true" className="-space-x-1.5">
+                {visible.map((viewer) => (
+                  <Avatar
+                    key={viewer.userId}
+                    className={cn(
+                      "size-6 ring-2 ring-background",
+                      viewer.idle && "opacity-65"
+                    )}
                   >
-                    {initialsForName(viewer.name)}
-                  </AvatarFallback>
-                </Avatar>
-              );
-            })}
-            {extra > 0 && (
-              <AvatarGroupCount
-                aria-label={`${extra} more`}
-                className="size-6 text-[10px]"
-              >
-                +{extra}
-              </AvatarGroupCount>
-            )}
-          </AvatarGroup>
+                    <AvatarFallback
+                      className="text-[10px] font-medium"
+                      style={{
+                        backgroundColor: viewer.color,
+                        color: presenceTextColor(viewer.color),
+                      }}
+                    >
+                      {initialsForName(viewer.name)}
+                    </AvatarFallback>
+                  </Avatar>
+                ))}
+                {extra > 0 && (
+                  <AvatarGroupCount className="size-6 text-[10px] ring-2 ring-background">
+                    +{extra}
+                  </AvatarGroupCount>
+                )}
+              </AvatarGroup>
+            </PopoverTrigger>
+            <PopoverContent align="end" className="w-64 p-2">
+              <div className="mb-1.5 flex items-center justify-between px-2 pt-0.5">
+                <span className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
+                  On this page
+                </span>
+                <span className="text-[11px] tabular-nums text-muted-foreground">
+                  {viewers.length}
+                </span>
+              </div>
+              <ul className="space-y-0.5">
+                {viewers.map((viewer) => {
+                  const isYou = viewer.userId === currentUserId;
+                  return (
+                    <li
+                      key={viewer.userId}
+                      className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13px]"
+                    >
+                      <span className="relative shrink-0">
+                        <Avatar
+                          className={cn("size-7", viewer.idle && "opacity-70")}
+                        >
+                          <AvatarFallback
+                            className="text-[10.5px] font-medium"
+                            style={{
+                              backgroundColor: viewer.color,
+                              color: presenceTextColor(viewer.color),
+                            }}
+                          >
+                            {initialsForName(viewer.name)}
+                          </AvatarFallback>
+                        </Avatar>
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            "absolute right-0 bottom-0 size-2 rounded-full ring-2 ring-popover",
+                            viewer.idle ? "bg-warning" : "bg-success"
+                          )}
+                        />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-medium text-foreground">
+                          {viewer.name}
+                          {isYou && (
+                            <span className="ml-1 text-xs font-normal text-muted-foreground">
+                              (you)
+                            </span>
+                          )}
+                        </span>
+                        <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                          <span>{viewer.idle ? "Idle" : "Active"}</span>
+                          {viewer.inCall && (
+                            <span className="inline-flex items-center gap-0.5 text-success">
+                              · <PhoneCall className="size-3" /> In call
+                            </span>
+                          )}
+                        </span>
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </PopoverContent>
+          </Popover>
         )}
 
+        {(canJoinCall || canShare) && (
+          <div
+            aria-hidden="true"
+            className="mx-0.5 hidden h-4 w-px bg-border/80 sm:block"
+          />
+        )}
+
+        {/* Collaboration controls */}
         <CallButton workspaceId={workspaceId} canJoin={canJoinCall} />
 
         {canShare && (
-          <Button
-            variant="ghost"
-            size="sm"
-            aria-label="Share workspace"
-            onClick={() => setMembersOpen(true)}
-            className="h-8 gap-1.5 rounded-full px-2 text-muted-foreground hover:text-foreground"
-          >
-            <ShareNetwork className="size-4" />
-            <span className="hidden sm:inline">Share</span>
-          </Button>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-label="Share workspace"
+                  onClick={() => setMembersOpen(true)}
+                  className="h-8 gap-1.5 rounded-lg px-2 text-[13px] font-medium text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                />
+              }
+            >
+              <ShareNetwork className="size-4" />
+              <span className="hidden lg:inline">Share</span>
+            </TooltipTrigger>
+            <TooltipContent side="bottom">
+              Invite teammates and manage members
+            </TooltipContent>
+          </Tooltip>
         )}
+
+        <div
+          aria-hidden="true"
+          className="mx-0.5 hidden h-4 w-px bg-border/80 sm:block"
+        />
+
+        {/* Document utility controls */}
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-label={commentsOpen ? "Hide comments" : "Show comments"}
+                aria-expanded={commentsOpen}
+                onClick={onToggleComments}
+                className={cn(
+                  "h-8 gap-1.5 rounded-lg px-2 text-[13px] transition-colors",
+                  commentsOpen
+                    ? "bg-muted text-foreground"
+                    : "text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                )}
+              />
+            }
+          >
+            <ChatCircle
+              className="size-[17px]"
+              weight={commentsOpen ? "fill" : "regular"}
+            />
+            {openCommentCount > 0 && (
+              <span className="rounded-full bg-primary/15 px-1.5 py-px text-[11px] font-medium tabular-nums text-primary">
+                {openCommentCount}
+              </span>
+            )}
+          </TooltipTrigger>
+          <TooltipContent side="bottom">
+            {commentsOpen ? "Hide comments" : "Show comments"}
+          </TooltipContent>
+        </Tooltip>
 
         <ExportMenu editor={editor} title={pageTitle} />
 
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label={commentsOpen ? "Hide comments" : "Show comments"}
-          aria-expanded={commentsOpen}
-          onClick={onToggleComments}
-          className={cn(
-            "size-8 rounded-full",
-            commentsOpen
-              ? "bg-muted text-foreground"
-              : "text-muted-foreground hover:text-foreground"
-          )}
-        >
-          <ChatCircle className="size-[18px]" />
-        </Button>
+        <DropdownMenu>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <DropdownMenuTrigger
+                  render={
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label="More document actions"
+                      className="size-8 rounded-lg text-muted-foreground hover:bg-muted/80 hover:text-foreground data-[popup-open]:bg-muted data-[popup-open]:text-foreground"
+                    />
+                  }
+                >
+                  <DotsThree className="size-[18px]" weight="bold" />
+                </DropdownMenuTrigger>
+              }
+            />
+            <TooltipContent side="bottom">More actions</TooltipContent>
+          </Tooltip>
+          <DropdownMenuContent align="end" className="w-52">
+            <DropdownMenuItem onClick={handleCopyLink}>
+              <LinkSimple className="size-4" />
+              Copy page link
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={onToggleComments}>
+              <ChatCircle className="size-4" />
+              {commentsOpen ? "Hide comments" : "Show comments"}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={() => router.push(`/w/${workspaceId}`)}>
+              <House className="size-4" />
+              Workspace home
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
       <span role="status" aria-live="polite" className="sr-only">

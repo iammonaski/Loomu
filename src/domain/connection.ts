@@ -1,6 +1,7 @@
 export type ConnectionStatus = "connecting" | "connected" | "disconnected";
 
-export type ConnectionPillKind = "connected" | "connecting" | "offline";
+export type ConnectionPillKind =
+  "connected" | "saving" | "connecting" | "offline";
 
 export interface ConnectionPillState {
   kind: ConnectionPillKind;
@@ -28,7 +29,10 @@ export function deriveConnectionPill(
     return { kind: "offline", pendingChanges };
   }
   if (input.status === "connected" && input.synced) {
-    return { kind: "connected", pendingChanges };
+    if (pendingChanges > 0) {
+      return { kind: "saving", pendingChanges };
+    }
+    return { kind: "connected", pendingChanges: 0 };
   }
   return { kind: "connecting", pendingChanges };
 }
@@ -36,6 +40,7 @@ export function deriveConnectionPill(
 /** Visible pill copy, including pending edits while offline. */
 export function connectionPillLabel(state: ConnectionPillState): string {
   if (state.kind === "connected") return "Connected";
+  if (state.kind === "saving") return "Saving";
   if (state.kind === "connecting") return "Connecting";
   if (state.pendingChanges <= 0) return "Offline";
   const unit = state.pendingChanges === 1 ? "change" : "changes";
@@ -50,6 +55,7 @@ export function connectionStateAnnouncement(
   state: ConnectionPillState
 ): string {
   if (state.kind === "connected") return "Connected";
+  if (state.kind === "saving") return "Saving";
   if (state.kind === "connecting") return "Connecting";
   return "Offline";
 }

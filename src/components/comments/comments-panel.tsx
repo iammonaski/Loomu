@@ -45,20 +45,28 @@ const ThreadCard = forwardRef<
       onBlur={onBlur}
       className={cn(
         className,
-        "flex w-full flex-col gap-3 rounded-2xl border border-border bg-card p-3.5 text-card-foreground outline-none transition-[border-color,background-color,box-shadow] duration-150",
-        !selected && "hover:border-foreground/15",
+        "flex w-full flex-col gap-3 rounded-xl border border-border/90 bg-card p-3.5 text-card-foreground outline-none transition-[border-color,background-color,box-shadow] duration-150",
+        !selected && "hover:border-foreground/20",
         selected && "border-primary/45 ring-2 ring-primary/12",
-        isOrphaned && "opacity-80"
+        isOrphaned && "border-dashed opacity-80"
       )}
     >
-      {headerText && (
-        <div className="flex items-start gap-2 rounded-xl bg-muted/55 px-2.5 py-2 text-xs leading-relaxed text-muted-foreground">
+      {headerText ? (
+        <div className="flex items-start gap-2 rounded-lg bg-muted/50 px-2.5 py-1.5 text-xs leading-relaxed text-muted-foreground">
           <span
             aria-hidden="true"
-            className="mt-0.5 h-3.5 w-[2px] shrink-0 rounded-full bg-primary/60"
+            className="mt-0.5 h-3.5 w-[2px] shrink-0 rounded-full bg-primary/70"
           />
-          <span className="line-clamp-2">{headerText}</span>
+          <span className="line-clamp-2 italic">
+            &ldquo;{headerText}&rdquo;
+          </span>
         </div>
+      ) : (
+        isOrphaned && (
+          <div className="flex items-center gap-1.5 rounded-lg border border-dashed border-border/80 bg-muted/35 px-2.5 py-1.5 text-[11.5px] text-muted-foreground">
+            <span>Anchored text was deleted</span>
+          </div>
+        )
       )}
       {children}
     </div>
@@ -79,10 +87,10 @@ const ThreadCardSection = forwardRef<
         isComments && "flex flex-col gap-3.5",
         isComposer &&
           [
-            "ml-9 rounded-xl border border-border bg-muted/35 px-3 py-2 transition-[border-color,background-color,box-shadow] focus-within:border-ring/60 focus-within:bg-background focus-within:ring-2 focus-within:ring-ring/15",
+            "ml-9 rounded-lg border border-border/90 bg-muted/30 px-2.5 py-2 transition-[border-color,background-color,box-shadow] focus-within:border-ring/60 focus-within:bg-background focus-within:ring-2 focus-within:ring-ring/15",
             "[&_.bn-editor]:min-h-[22px] [&_.bn-editor]:bg-transparent [&_.bn-editor]:p-0 [&_.bn-editor]:text-[13px] [&_.bn-editor]:leading-relaxed",
-            "[&_.bn-comment-actions-wrapper]:mt-1.5 [&_.bn-comment-actions]:rounded-full [&_.bn-comment-actions]:border-0 [&_.bn-comment-actions]:bg-transparent [&_.bn-comment-actions]:p-0 [&_.bn-comment-actions]:shadow-none",
-            "[&_.bn-comment-actions_button]:h-7 [&_.bn-comment-actions_button]:rounded-full [&_.bn-comment-actions_button]:bg-primary [&_.bn-comment-actions_button]:px-3 [&_.bn-comment-actions_button]:text-xs [&_.bn-comment-actions_button]:font-medium [&_.bn-comment-actions_button]:text-primary-foreground [&_.bn-comment-actions_button]:hover:bg-primary/90",
+            "[&_.bn-comment-actions-wrapper]:mt-2 [&_.bn-comment-actions-wrapper]:border-t [&_.bn-comment-actions-wrapper]:border-border/50 [&_.bn-comment-actions-wrapper]:pt-1.5 [&_.bn-comment-actions]:rounded-full [&_.bn-comment-actions]:border-0 [&_.bn-comment-actions]:bg-transparent [&_.bn-comment-actions]:p-0 [&_.bn-comment-actions]:shadow-none",
+            "[&_.bn-comment-actions_button]:h-7 [&_.bn-comment-actions_button]:rounded-full [&_.bn-comment-actions_button]:bg-primary [&_.bn-comment-actions_button]:px-3 [&_.bn-comment-actions_button]:text-xs [&_.bn-comment-actions_button]:font-medium [&_.bn-comment-actions_button]:text-primary-foreground [&_.bn-comment-actions_button]:transition-colors [&_.bn-comment-actions_button]:hover:bg-primary/90",
           ].join(" ")
       )}
     >
@@ -117,17 +125,17 @@ const ThreadComment = forwardRef<
       className={cn(
         className,
         "group relative flex flex-col gap-1 pl-9 text-[13px] leading-relaxed",
-        "not-last:before:absolute not-last:before:top-8 not-last:before:-bottom-2.5 not-last:before:left-[13px] not-last:before:w-[1.5px] not-last:before:rounded-full not-last:before:bg-border",
+        "not-last:before:absolute not-last:before:top-8 not-last:before:-bottom-2.5 not-last:before:left-[13px] not-last:before:w-[1.5px] not-last:before:rounded-full not-last:before:bg-border/90",
         "[&_.bn-editor]:bg-transparent [&_.bn-editor]:p-0 [&_.bn-editor]:font-sans [&_.bn-editor]:text-[13px] [&_.bn-editor]:leading-relaxed",
-        "[&_.bn-resolved-text]:text-xs [&_.bn-resolved-text]:not-italic [&_.bn-resolved-text]:text-muted-foreground",
+        "[&_.bn-resolved-text]:inline-flex [&_.bn-resolved-text]:items-center [&_.bn-resolved-text]:gap-1 [&_.bn-resolved-text]:rounded-full [&_.bn-resolved-text]:bg-success/10 [&_.bn-resolved-text]:px-2 [&_.bn-resolved-text]:py-0.5 [&_.bn-resolved-text]:text-[11px] [&_.bn-resolved-text]:font-medium [&_.bn-resolved-text]:not-italic [&_.bn-resolved-text]:text-success",
         "[&_.bn-comment-reactions]:mt-1.5 [&_.bn-comment-reactions]:flex [&_.bn-comment-reactions]:flex-wrap [&_.bn-comment-reactions]:gap-1",
-        "[&_.bn-comment-reaction]:h-6 [&_.bn-comment-reaction]:rounded-full [&_.bn-comment-reaction]:border [&_.bn-comment-reaction]:border-border [&_.bn-comment-reaction]:bg-muted/50 [&_.bn-comment-reaction]:px-2 [&_.bn-comment-reaction]:text-xs [&_.bn-comment-reaction]:transition-colors [&_.bn-comment-reaction]:hover:bg-muted",
+        "[&_.bn-comment-reaction]:h-6 [&_.bn-comment-reaction]:rounded-full [&_.bn-comment-reaction]:border [&_.bn-comment-reaction]:border-border/90 [&_.bn-comment-reaction]:bg-muted/45 [&_.bn-comment-reaction]:px-2 [&_.bn-comment-reaction]:text-xs [&_.bn-comment-reaction]:tabular-nums [&_.bn-comment-reaction]:transition-colors [&_.bn-comment-reaction]:hover:border-foreground/20 [&_.bn-comment-reaction]:hover:bg-muted [&_.bn-comment-reaction[data-selected=true]]:border-primary/45 [&_.bn-comment-reaction[data-selected=true]]:bg-primary/12 [&_.bn-comment-reaction[data-selected=true]]:text-primary [&_.bn-comment-reaction[aria-pressed=true]]:border-primary/45 [&_.bn-comment-reaction[aria-pressed=true]]:bg-primary/12 [&_.bn-comment-reaction[aria-pressed=true]]:text-primary",
         "[&_.bn-comment-actions-wrapper]:mt-1.5"
       )}
     >
       {showToolbar && (
         <div
-          className="bn-comment-toolbar absolute -top-1 right-0 z-10 flex items-center gap-0.5 rounded-full border border-border bg-popover/95 p-0.5 shadow-sm backdrop-blur-xs [&_.bn-action-toolbar]:border-0 [&_.bn-action-toolbar]:bg-transparent [&_.bn-action-toolbar]:p-0 [&_.bn-action-toolbar]:shadow-none [&_button]:size-6 [&_button]:rounded-full"
+          className="bn-comment-toolbar absolute -top-1 right-0 z-10 flex items-center gap-0.5 rounded-full border border-border bg-popover/95 p-0.5 shadow-sm backdrop-blur-xs [&_.bn-action-toolbar]:border-0 [&_.bn-action-toolbar]:bg-transparent [&_.bn-action-toolbar]:p-0 [&_.bn-action-toolbar]:shadow-none [&_button]:size-6 [&_button]:rounded-full [&_button]:text-muted-foreground [&_button]:hover:bg-muted [&_button]:hover:text-foreground"
           data-show={emojiPickerOpen ? true : (showActions ?? true)}
         >
           {actions}
@@ -141,17 +149,17 @@ const ThreadComment = forwardRef<
         </>
       ) : (
         <>
-          <Avatar className="absolute top-0 left-0 size-7 ring-1 ring-border/50">
+          <Avatar className="absolute top-0 left-0 size-7 ring-1 ring-border/70">
             <AvatarImage src={authorInfo.avatarUrl} alt={authorInfo.username} />
             <AvatarFallback className="bg-muted text-[11px] font-medium text-foreground">
               {authorInfo.username.charAt(0).toUpperCase()}
             </AvatarFallback>
           </Avatar>
-          <div className="flex min-w-0 items-center gap-1.5 pr-14">
+          <div className="flex min-w-0 items-baseline gap-1.5 pr-14">
             <span className="truncate text-[13px] font-medium text-foreground">
               {authorInfo.username}
             </span>
-            <span className="shrink-0 text-[11.5px] text-muted-foreground">
+            <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">
               {timeString}
               {edited ? " · edited" : ""}
             </span>
@@ -263,11 +271,11 @@ function FilterTabs({
   resolvedCount: number;
 }) {
   return (
-    <div className="shrink-0 border-b border-border px-3 py-2.5">
+    <div className="shrink-0 border-b border-border/80 px-3 py-2">
       <div
         role="tablist"
         aria-label="Filter comments"
-        className="grid grid-cols-2 gap-1 rounded-xl bg-muted/70 p-1"
+        className="grid grid-cols-2 gap-1 rounded-lg bg-muted/65 p-0.5"
       >
         {(
           [
@@ -284,7 +292,7 @@ function FilterTabs({
               aria-selected={active}
               onClick={() => onChange(tab.id)}
               className={cn(
-                "inline-flex h-7 items-center justify-center gap-1.5 rounded-lg text-xs transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                "inline-flex h-7 items-center justify-center gap-1.5 rounded-md text-xs transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                 active
                   ? "bg-card font-medium text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
@@ -296,7 +304,7 @@ function FilterTabs({
                   "rounded-full px-1.5 py-px text-[11px] tabular-nums",
                   active
                     ? "bg-muted text-foreground/80"
-                    : "text-muted-foreground/80"
+                    : "text-muted-foreground/75"
                 )}
               >
                 {tab.count}

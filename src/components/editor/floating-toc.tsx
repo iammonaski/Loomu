@@ -227,7 +227,7 @@ export function FloatingToc({ editor, scrollContainerRef }: FloatingTocProps) {
       {open && (
         <nav
           aria-label="Table of contents"
-          className="absolute top-1/2 right-0 max-h-[60vh] w-64 -translate-y-1/2 overflow-y-auto rounded-2xl border border-border bg-popover p-2 text-popover-foreground shadow-sm motion-safe:animate-in motion-safe:duration-150 motion-safe:fade-in-0 motion-safe:zoom-in-95"
+          className="absolute top-1/2 right-0 max-h-[60vh] w-60 -translate-y-1/2 overflow-y-auto rounded-xl border border-border bg-popover/95 p-1.5 text-popover-foreground shadow-md backdrop-blur-xs motion-safe:animate-in motion-safe:duration-150 motion-safe:fade-in-0 motion-safe:zoom-in-95"
         >
           <ul className="flex flex-col gap-0.5">
             {headings.map((heading) => {

@@ -31,6 +31,11 @@ import {
   DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 const FORMAT_ICONS: Record<ExportFormat, typeof FileMd> = {
   md: FileMd,
@@ -84,25 +89,31 @@ export function ExportMenu({
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <Button
-            variant="ghost"
-            size="sm"
-            aria-label="Export page"
-            title="Export page"
-            disabled={disabled}
-            className="h-8 gap-1.5 rounded-full px-2 text-muted-foreground hover:text-foreground"
-          />
-        }
-      >
-        {busyFormat !== null ? (
-          <CircleNotch className="size-4 animate-spin" />
-        ) : (
-          <Export className="size-4" />
-        )}
-        <span className="hidden sm:inline">Export</span>
-      </DropdownMenuTrigger>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-label="Export page"
+                  disabled={disabled}
+                  className="h-8 gap-1.5 rounded-lg px-2 text-[13px] text-muted-foreground hover:bg-muted/80 hover:text-foreground data-[popup-open]:bg-muted data-[popup-open]:text-foreground"
+                />
+              }
+            >
+              {busyFormat !== null ? (
+                <CircleNotch className="size-4 animate-spin" />
+              ) : (
+                <Export className="size-4" />
+              )}
+              <span className="hidden xl:inline">Export</span>
+            </DropdownMenuTrigger>
+          }
+        />
+        <TooltipContent side="bottom">Export page</TooltipContent>
+      </Tooltip>
       <DropdownMenuContent align="end" className="w-52">
         <DropdownMenuGroup>
           <DropdownMenuLabel>Export as</DropdownMenuLabel>

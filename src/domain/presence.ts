@@ -8,6 +8,8 @@ export interface PresenceUser {
   pageId: string | null;
   /** Cosmetic hint that this user is in the workspace voice call. */
   inCall: boolean;
+  /** Cosmetic hint that this tab has been inactive for a while. */
+  idle?: boolean;
 }
 
 export interface PresenceFilterOptions {
@@ -37,7 +39,8 @@ function collectUsers(
       pageUsers = new Map();
       byPage.set(entry.pageId, pageUsers);
     }
-    if (!pageUsers.has(entry.userId)) {
+    const existing = pageUsers.get(entry.userId);
+    if (!existing || (existing.idle && !entry.idle)) {
       pageUsers.set(entry.userId, entry);
     }
   }

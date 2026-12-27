@@ -56,15 +56,15 @@ export function AccountMenu({
             type="button"
             aria-label={`Account menu for ${user.name}`}
             className={cn(
-              "flex h-9 min-w-0 flex-1 items-center gap-2 rounded-xl px-1.5 text-left text-[13px] transition-colors hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none data-[popup-open]:bg-sidebar-accent md:h-8",
+              "flex h-9 min-w-0 flex-1 items-center gap-2 rounded-lg px-1.5 text-left text-[13px] transition-colors hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none data-[popup-open]:bg-sidebar-accent md:h-8",
               className
             )}
           />
         }
       >
-        <Avatar className="size-6">
+        <Avatar className="size-6 ring-1 ring-sidebar-border">
           {user.image && <AvatarImage src={user.image} alt="" />}
-          <AvatarFallback className="text-[10px]">
+          <AvatarFallback className="bg-muted text-[10px] font-medium">
             {getInitials(user.name) || "U"}
           </AvatarFallback>
         </Avatar>

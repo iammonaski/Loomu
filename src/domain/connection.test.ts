@@ -17,6 +17,17 @@ describe("deriveConnectionPill", () => {
     ).toEqual({ kind: "connected", pendingChanges: 0 });
   });
 
+  it("is saving when connected and synced with pending changes", () => {
+    expect(
+      deriveConnectionPill({
+        online: true,
+        status: "connected",
+        synced: true,
+        unsyncedChanges: 2,
+      })
+    ).toEqual({ kind: "saving", pendingChanges: 2 });
+  });
+
   it("is connecting before the first sync completes", () => {
     expect(
       deriveConnectionPill({
@@ -75,6 +86,9 @@ describe("connection pill labels", () => {
     expect(connectionPillLabel({ kind: "connected", pendingChanges: 0 })).toBe(
       "Connected"
     );
+    expect(connectionPillLabel({ kind: "saving", pendingChanges: 2 })).toBe(
+      "Saving"
+    );
     expect(connectionPillLabel({ kind: "connecting", pendingChanges: 2 })).toBe(
       "Connecting"
     );
@@ -93,6 +107,9 @@ describe("connection pill labels", () => {
     expect(
       connectionStateAnnouncement({ kind: "connected", pendingChanges: 0 })
     ).toBe("Connected");
+    expect(
+      connectionStateAnnouncement({ kind: "saving", pendingChanges: 3 })
+    ).toBe("Saving");
     expect(
       connectionStateAnnouncement({ kind: "connecting", pendingChanges: 0 })
     ).toBe("Connecting");

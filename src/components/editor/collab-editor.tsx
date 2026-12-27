@@ -9,7 +9,9 @@ import { useTheme } from "next-themes";
 import { withCollaboration } from "@blocknote/core/yjs";
 import { CommentsExtension } from "@blocknote/core/comments";
 import {
+  FormattingToolbarController,
   getDefaultReactSlashMenuItems,
+  SideMenuController,
   SuggestionMenuController,
   useCreateBlockNote,
   useEditorDOMElement,
@@ -25,6 +27,8 @@ import {
 import { useTRPCClient } from "@/client/trpc";
 import { pickUserColor } from "@/domain/colors";
 import type { WorkspaceRoleValue } from "@/shared/schemas";
+import { EditorSideMenu } from "@/components/editor/block-side-menu";
+import { EditorFormattingToolbar } from "@/components/editor/formatting-toolbar";
 import {
   EditorSlashMenu,
   prepareSlashMenuItems,
@@ -148,11 +152,18 @@ function EditorContent({
       editor={editor}
       editable={editable}
       comments={canComment}
-      formattingToolbar={canComment}
+      formattingToolbar={false}
+      sideMenu={false}
       slashMenu={false}
-      className="syncora-editor min-h-[40vh]"
+      className="syncora-editor min-h-[45vh]"
       theme={theme}
     >
+      {editable && <SideMenuController sideMenu={EditorSideMenu} />}
+      {canComment && (
+        <FormattingToolbarController
+          formattingToolbar={EditorFormattingToolbar}
+        />
+      )}
       <SuggestionMenuController
         triggerCharacter="/"
         shouldOpen={(tr) =>

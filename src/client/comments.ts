@@ -92,19 +92,89 @@ export function createCommentThreadStore(
     : new ReadOnlyThreadStoreAuth();
   const store = new YjsThreadStore(userId, doc.getMap("threads"), auth);
 
+  const runWithErrorToast = async <T>(
+    action: string,
+    message: string,
+    fn: () => Promise<T>
+  ): Promise<T> => {
+    try {
+      return await fn();
+    } catch (error) {
+      console.error(`[comments] failed to ${action}`, error);
+      toast.error(message);
+      throw error;
+    }
+  };
+
   const originalCreateThread = store.createThread.bind(store);
   store.createThread = async (options) => {
-    const thread = await originalCreateThread(options);
+    const thread = await runWithErrorToast(
+      "create thread",
+      "Couldn't save that comment. Try again",
+      () => originalCreateThread(options)
+    );
     toast.success("Comment saved");
     return thread;
   };
 
   const originalAddComment = store.addComment.bind(store);
   store.addComment = async (options) => {
-    const comment = await originalAddComment(options);
+    const comment = await runWithErrorToast(
+      "add reply",
+      "Couldn't save that reply. Try again",
+      () => originalAddComment(options)
+    );
     toast.success("Comment saved");
     return comment;
   };
+
+  const originalUpdateComment = store.updateComment.bind(store);
+  store.updateComment = (options) =>
+    runWithErrorToast(
+      "update comment",
+      "Couldn't update that comment. Try again",
+      () => originalUpdateComment(options)
+    );
+
+  const originalDeleteComment = store.deleteComment.bind(store);
+  store.deleteComment = (options) =>
+    runWithErrorToast(
+      "delete comment",
+      "Couldn't delete that comment. Try again",
+      () => originalDeleteComment(options)
+    );
+
+  const originalResolveThread = store.resolveThread.bind(store);
+  store.resolveThread = (options) =>
+    runWithErrorToast(
+      "resolve thread",
+      "Couldn't resolve that thread. Try again",
+      () => originalResolveThread(options)
+    );
+
+  const originalUnresolveThread = store.unresolveThread.bind(store);
+  store.unresolveThread = (options) =>
+    runWithErrorToast(
+      "reopen thread",
+      "Couldn't reopen that thread. Try again",
+      () => originalUnresolveThread(options)
+    );
+
+  const originalAddReaction = store.addReaction.bind(store);
+  store.addReaction = (options) =>
+    runWithErrorToast(
+      "add reaction",
+      "Couldn't add that reaction. Try again",
+      () => originalAddReaction(options)
+    );
+
+  const originalDeleteReaction = store.deleteReaction.bind(store);
+  store.deleteReaction = (options) =>
+    runWithErrorToast(
+      "remove reaction",
+      "Couldn't remove that reaction. Try again",
+      () => originalDeleteReaction(options)
+    );
 
   return store;
 }

@@ -157,6 +157,21 @@
     .bn-collaboration-cursor__base[data-active]
     .bn-collaboration-cursor__label {
     @apply rounded-full px-1.5 py-px;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.25;
+    pointer-events: none;
+    user-select: none;
+  }
+  .syncora-editor .bn-thread-mark[data-bn-thread-id] {
+    border-radius: 3px;
+    transition: background-color 150ms ease;
+  }
+  .syncora-editor .bn-thread-mark[data-selected="true"],
+  .syncora-editor .bn-thread-mark-selected {
+    background-color: color-mix(in oklch, var(--primary) 22%, transparent);
+    border-bottom: 2px solid
+      color-mix(in oklch, var(--primary) 75%, transparent);
   }
   /* Global scrollbar: thin, rounded and token-coloured rather than OS-default. */
   * {
@@ -246,30 +261,60 @@
   font-family:
     var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
   color: var(--foreground);
-  min-height: 40vh;
-  padding-bottom: 28vh;
+  min-height: 45vh;
+  padding-bottom: 30vh;
+  line-height: 1.72;
 }
 
 .syncora-editor .bn-editor .bn-block-content {
-  padding-block: 4px;
+  padding-block: 5px;
+  border-radius: 6px;
+  transition: background-color 120ms ease;
 }
 
-/* Headings: calm scale, semibold, generous space above. */
+/* Delicate hover & focus polish on editable blocks without boxing the page. */
+.syncora-editor
+  .bn-editor
+  .bn-block-outer:hover
+  > .bn-block
+  > .bn-block-content {
+  background-color: color-mix(in oklch, var(--foreground) 2%, transparent);
+}
+
+.syncora-editor
+  .bn-editor
+  .bn-block-outer
+  > .bn-block
+  > .bn-block-content[data-content-type="table"]:hover,
+.syncora-editor
+  .bn-editor
+  .bn-block-outer
+  > .bn-block
+  > .bn-block-content[data-content-type="codeBlock"]:hover,
+.syncora-editor
+  .bn-editor
+  .bn-block-outer
+  > .bn-block
+  > .bn-block-content[data-content-type="divider"]:hover {
+  background-color: transparent;
+}
+
+/* Headings: calm scale, refined tracking, generous space above. */
 .syncora-editor .bn-editor [data-content-type="heading"] {
   --level: 1.875rem;
-  padding-top: 28px;
+  padding-top: 32px;
   padding-bottom: 6px;
 }
 
 .syncora-editor .bn-editor [data-content-type="heading"][data-level="2"] {
   --level: 1.5rem;
-  padding-top: 24px;
+  padding-top: 26px;
   padding-bottom: 4px;
 }
 
 .syncora-editor .bn-editor [data-content-type="heading"][data-level="3"] {
   --level: 1.25rem;
-  padding-top: 20px;
+  padding-top: 22px;
   padding-bottom: 2px;
 }
 
@@ -395,23 +440,38 @@
   margin-inline: 3px 10px;
   border-radius: 5px;
   accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.syncora-editor
+  .bn-editor
+  .bn-block-content[data-content-type="checkListItem"][data-checked="true"]
+  .bn-inline-content {
+  color: var(--muted-foreground);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(
+    in oklch,
+    var(--muted-foreground) 60%,
+    transparent
+  );
 }
 
 .syncora-editor .bn-editor [data-content-type="quote"] blockquote {
-  border-inline-start: 3px solid
-    color-mix(in oklch, var(--foreground) 22%, transparent);
-  color: var(--foreground);
-  padding-inline-start: 1rem;
-  margin-block: 4px;
+  border-inline-start: 2.5px solid
+    color-mix(in oklch, var(--primary) 50%, var(--border));
+  color: color-mix(in oklch, var(--foreground) 90%, transparent);
+  padding-inline-start: 1.1rem;
+  padding-block: 2px;
+  margin-block: 6px;
 }
 
 /* Code blocks use the same surface tokens as the rest of the app. */
 .syncora-editor .bn-editor .bn-block-content[data-content-type="codeBlock"] {
-  background-color: var(--muted);
+  background-color: color-mix(in oklch, var(--muted) 80%, var(--background));
   color: var(--foreground);
   border: 1px solid var(--border);
   border-radius: 12px;
-  margin-block: 6px;
+  margin-block: 8px;
 }
 
 .syncora-editor
@@ -421,23 +481,101 @@
   padding: 16px 18px;
   font-family: var(--font-geist-mono), ui-monospace, monospace;
   font-size: 13.5px;
-  line-height: 1.6;
+  line-height: 1.65;
 }
 
 .syncora-editor .bn-editor [data-content-type="divider"] hr {
-  border-top-color: var(--border);
-  margin-block: 16px;
+  border-top-color: color-mix(in oklch, var(--border) 90%, transparent);
+  margin-block: 20px;
+}
+
+/* Tables: calm borders, generous padding, subtle header surface. */
+.syncora-editor .bn-editor [data-content-type="table"] {
+  margin-block: 10px;
+  overflow-x: auto;
+}
+
+.syncora-editor .bn-editor [data-content-type="table"] table {
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
 }
 
 .syncora-editor .bn-editor [data-content-type="table"] th,
 .syncora-editor .bn-editor [data-content-type="table"] td {
   border-color: var(--border);
-  padding: 8px 12px;
+  padding: 10px 14px;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  vertical-align: top;
 }
 
 .syncora-editor .bn-editor [data-content-type="table"] th {
-  background-color: var(--muted);
+  background-color: color-mix(in oklch, var(--muted) 75%, transparent);
   font-weight: 500;
+  color: var(--foreground);
+}
+
+.syncora-editor .bn-editor [data-content-type="table"] tbody tr:hover td {
+  background-color: color-mix(in oklch, var(--foreground) 2%, transparent);
+}
+
+.syncora-editor .bn-editor .selectedCell::after {
+  background-color: color-mix(in oklch, var(--primary) 14%, transparent);
+  pointer-events: none;
+}
+
+.syncora-editor .bn-table-handle {
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background-color: var(--popover);
+  color: var(--muted-foreground);
+  box-shadow: 0 1px 2px color-mix(in oklch, var(--foreground) 8%, transparent);
+  transition:
+    color 120ms ease,
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.syncora-editor .bn-table-handle:hover {
+  background-color: var(--accent);
+  color: var(--foreground);
+  border-color: color-mix(in oklch, var(--foreground) 20%, transparent);
+}
+
+.syncora-editor .bn-extend-button {
+  border-radius: 8px;
+  background-color: color-mix(in oklch, var(--muted) 65%, transparent);
+  color: var(--muted-foreground);
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.syncora-editor .bn-extend-button:hover {
+  background-color: var(--accent);
+  color: var(--foreground);
+}
+
+/* Crisp drag-and-drop insertion line. */
+.syncora-editor .prosemirror-dropcursor-block,
+.syncora-editor .bn-drop-cursor {
+  background-color: var(--primary) !important;
+  border-radius: 9999px;
+}
+
+/* Images: refined frame & caption spacing for existing/pasted media blocks. */
+.syncora-editor .bn-editor [data-content-type="image"] img {
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+
+.syncora-editor .bn-editor [data-content-type="image"] .bn-file-caption {
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  margin-top: 6px;
 }
 
 /* Inline styles and links. */
@@ -509,9 +647,28 @@
   font-size: 13px;
 }
 
+.syncora-editor .bn-side-menu {
+  gap: 2px;
+  opacity: 0.65;
+  transition: opacity 150ms ease;
+}
+
+.syncora-editor .bn-side-menu:hover,
+.syncora-editor .bn-side-menu:focus-within {
+  opacity: 1;
+}
+
 .syncora-editor .bn-side-menu-button {
   color: var(--muted-foreground);
-  border-radius: 8px;
+  border-radius: 6px;
+  transition:
+    color 120ms ease,
+    background-color 120ms ease;
+}
+
+.syncora-editor .bn-side-menu-button:hover {
+  color: var(--foreground);
+  background-color: var(--muted);
 }
 
 /* Comments & floating composer: prevent inheriting the main editor's 40vh min-height
@@ -587,25 +744,38 @@
   background-color: color-mix(in oklch, var(--border) 90%, transparent);
 }
 
-/* Compact "More actions" dropdown on comments (Edit / Delete). */
+/* Compact context menus for drag handles & "Turn into". */
 .syncora-editor .bn-menu-dropdown {
-  min-width: 112px;
+  min-width: 168px;
   padding: 4px;
-  border-radius: 10px;
+  border-radius: 12px;
+  box-shadow:
+    0 4px 16px color-mix(in oklch, var(--foreground) 10%, transparent),
+    0 1px 3px color-mix(in oklch, var(--foreground) 6%, transparent);
+}
+
+.syncora-editor .bn-turn-into-menu {
+  min-width: 184px;
 }
 
 .syncora-editor .bn-menu-dropdown [role="menuitem"],
 .syncora-editor .bn-menu-dropdown .bn-menu-item {
-  height: 28px;
+  height: 30px;
   padding: 0 8px;
-  border-radius: 6px;
-  font-size: 12.5px;
+  border-radius: 7px;
+  font-size: 13px;
   line-height: 1;
   white-space: nowrap;
   gap: 8px;
 }
 
-/* Subtle red hover state on Delete action. */
+.syncora-editor .bn-menu-dropdown [role="menuitem"][aria-disabled="true"],
+.syncora-editor .bn-menu-dropdown .bn-menu-item[data-disabled] {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* Subtle red hover state on Delete action (drag handle & comment menus). */
 .syncora-editor .bn-menu-dropdown [role="menuitem"]:last-child:hover,
 .syncora-editor .bn-menu-dropdown [role="menuitem"]:last-child:focus,
 .syncora-editor
@@ -613,6 +783,15 @@
   [role="menuitem"]:last-child[data-highlighted] {
   background-color: color-mix(in oklch, var(--destructive) 12%, transparent);
   color: var(--destructive);
+}
+
+.syncora-editor .bn-turn-into-menu [role="menuitem"]:last-child:hover,
+.syncora-editor .bn-turn-into-menu [role="menuitem"]:last-child:focus,
+.syncora-editor
+  .bn-turn-into-menu
+  [role="menuitem"]:last-child[data-highlighted] {
+  background-color: var(--accent);
+  color: var(--accent-foreground);
 }
 
 /* Landing page entrance motion (compositor-only, respects reduced motion). */

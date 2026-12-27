@@ -231,7 +231,8 @@ function createWorkspacePresenceStore(
       previous.name === next.name &&
       previous.color === next.color &&
       previous.pageId === next.pageId &&
-      previous.inCall === next.inCall
+      previous.inCall === next.inCall &&
+      previous.idle === next.idle
     ) {
       return;
     }
@@ -256,6 +257,8 @@ function createWorkspacePresenceStore(
   };
 }
 
+const IDLE_TIMEOUT_MS = 2 * 60 * 1000;
+
 export function WorkspacePresenceProvider({
   workspaceId,
   userId,
@@ -270,6 +273,7 @@ export function WorkspacePresenceProvider({
   const pathname = usePathname();
   const currentPageId = getPageIdFromPathname(pathname, workspaceId);
   const [inCall, setInCall] = useState(false);
+  const [idle, setIdle] = useState(false);
   const store = useMemo(
     () => createWorkspacePresenceStore(workspaceId),
     [workspaceId]
@@ -281,14 +285,48 @@ export function WorkspacePresenceProvider({
   );
 
   useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | null = null;
+
+    const resetTimer = () => {
+      if (timer !== null) clearTimeout(timer);
+      setIdle((prev) => (prev ? false : prev));
+      timer = setTimeout(() => setIdle(true), IDLE_TIMEOUT_MS);
+    };
+
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        if (timer !== null) clearTimeout(timer);
+        timer = setTimeout(() => setIdle(true), 15_000);
+      } else {
+        resetTimer();
+      }
+    };
+
+    resetTimer();
+    window.addEventListener("pointerdown", resetTimer, { passive: true });
+    window.addEventListener("keydown", resetTimer, { passive: true });
+    window.addEventListener("focus", resetTimer);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    return () => {
+      if (timer !== null) clearTimeout(timer);
+      window.removeEventListener("pointerdown", resetTimer);
+      window.removeEventListener("keydown", resetTimer);
+      window.removeEventListener("focus", resetTimer);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, []);
+
+  useEffect(() => {
     store.setLocalPresence({
       userId,
       name: userName,
       color: pickUserColor(userId),
       pageId: currentPageId,
       inCall,
+      idle,
     });
-  }, [store, userId, userName, currentPageId, inCall]);
+  }, [store, userId, userName, currentPageId, inCall, idle]);
 
   const value = useMemo<WorkspacePresenceValue>(
     () => ({
