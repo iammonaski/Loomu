@@ -18,6 +18,7 @@ import {
 } from "@phosphor-icons/react/dist/ssr";
 import { toast } from "sonner";
 import { useTRPC } from "@/client/trpc";
+import { NotificationsBell } from "@/components/activity/notifications-bell";
 import { CallButton } from "@/components/call/call-button";
 import { useCall } from "@/components/call/call-provider";
 import { MembersDialog } from "@/components/members/members-dialog";
@@ -384,6 +385,8 @@ export function PageTopBar({
         <div className="hidden sm:block">
           <ExportMenu editor={editor} title={pageTitle} />
         </div>
+
+        <NotificationsBell workspaceId={workspaceId} />
 
         <DropdownMenu>
           <Tooltip>

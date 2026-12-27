@@ -38,11 +38,13 @@ import { getPageIdFromPathname } from "@/client/paths";
 import { useIsDesktop } from "@/client/use-is-desktop";
 import { cn } from "@/lib/utils";
 import {
+  notificationsChangedMessageSchema,
   treeChangedMessageSchema,
   workspaceChangedMessageSchema,
 } from "@/shared/schemas";
 import { useWorkspacePresence } from "@/components/presence/workspace-presence";
 import { MembersDialog } from "@/components/members/members-dialog";
+import { NotificationsBell } from "@/components/activity/notifications-bell";
 import { ThemeToggle } from "@/components/theme-toggle";
 import {
   AccountMenu,
@@ -309,6 +311,17 @@ export function Sidebar({
     ]);
   }, [queryClient, trpc, workspaceId]);
 
+  const refreshNotifications = useCallback(() => {
+    return Promise.all([
+      queryClient.invalidateQueries({
+        queryKey: trpc.notifications.list.queryKey(),
+      }),
+      queryClient.invalidateQueries({
+        queryKey: trpc.notifications.unreadCount.queryKey({ workspaceId }),
+      }),
+    ]);
+  }, [queryClient, trpc, workspaceId]);
+
   useEffect(() => {
     if (!provider) return;
     const onStateless = ({ payload }: { payload: string }) => {
@@ -328,6 +341,15 @@ export function Sidebar({
           workspaceMessage.data.workspaceId === workspaceId
         ) {
           void refreshWorkspace();
+          return;
+        }
+        const notificationsMessage =
+          notificationsChangedMessageSchema.safeParse(raw);
+        if (
+          notificationsMessage.success &&
+          notificationsMessage.data.workspaceId === workspaceId
+        ) {
+          void refreshNotifications();
         }
       } catch {
         // Ignore malformed stateless payloads.
@@ -335,6 +357,7 @@ export function Sidebar({
     };
     const onSynced = () => {
       void invalidateTree();
+      void refreshNotifications();
     };
     const onAuthenticated = () => {
       void refreshAccess();
@@ -347,7 +370,14 @@ export function Sidebar({
       provider.off("synced", onSynced);
       provider.off("authenticated", onAuthenticated);
     };
-  }, [provider, workspaceId, invalidateTree, refreshAccess, refreshWorkspace]);
+  }, [
+    provider,
+    workspaceId,
+    invalidateTree,
+    refreshAccess,
+    refreshWorkspace,
+    refreshNotifications,
+  ]);
 
   const createPage = useMutation(
     trpc.pages.create.mutationOptions({
@@ -1173,6 +1203,13 @@ export function Sidebar({
             View only
           </span>
         )}
+        <NotificationsBell
+          workspaceId={workspaceId}
+          side="top"
+          align="start"
+          onNavigate={onNavigate}
+          className="shrink-0 rounded-lg"
+        />
         <ThemeToggle className="shrink-0 rounded-lg" />
       </div>
 

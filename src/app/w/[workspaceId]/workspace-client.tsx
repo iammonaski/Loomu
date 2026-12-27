@@ -15,6 +15,7 @@ import { formatDistanceToNow } from "date-fns";
 import { toast } from "sonner";
 import { useTRPC } from "@/client/trpc";
 import { useOnlineStatus } from "@/client/use-online-status";
+import { NotificationsBell } from "@/components/activity/notifications-bell";
 import { CallButton } from "@/components/call/call-button";
 import { WorkspaceSidebarTrigger } from "@/components/layout/workspace-frame";
 import { MembersDialog } from "@/components/members/members-dialog";
@@ -181,6 +182,7 @@ export function WorkspaceClient({ workspaceId }: { workspaceId: string }) {
             </span>
           )}
           <CallButton workspaceId={workspaceId} canJoin={canJoinCall} />
+          <NotificationsBell workspaceId={workspaceId} />
           {workspace && (
             <Button
               variant="ghost"
