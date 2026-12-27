@@ -136,7 +136,7 @@ function SlashMenuItem({
       onMouseDown={(event) => event.preventDefault()}
       onClick={() => onSelect(item)}
       className={cn(
-        "flex min-h-10 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm transition-colors select-none",
+        "flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm transition-colors select-none sm:min-h-10",
         selected
           ? "bg-accent text-accent-foreground"
           : "text-popover-foreground hover:bg-accent/70"
@@ -219,7 +219,7 @@ export function EditorSlashMenu({
 
   return (
     <div id="bn-suggestion-menu" role="listbox" className={POPOVER_CLASS}>
-      <div className="max-h-[min(460px,calc(100vh-8rem))] overflow-y-auto overscroll-contain">
+      <div className="max-h-[min(360px,calc(100dvh-10rem))] overflow-y-auto overscroll-contain sm:max-h-[min(460px,calc(100vh-8rem))]">
         {groups.length === 0 ? (
           <div className="flex flex-col items-center gap-2 px-3 py-8 text-center">
             <span className="flex size-9 items-center justify-center rounded-lg border border-border/70 bg-muted/40 text-muted-foreground">

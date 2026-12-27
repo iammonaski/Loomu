@@ -129,6 +129,12 @@
   }
   body {
     @apply bg-background text-foreground;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button,
+  a[href],
+  [role="button"] {
+    touch-action: manipulation;
   }
   html {
     @apply font-sans;
@@ -472,6 +478,9 @@
   border: 1px solid var(--border);
   border-radius: 12px;
   margin-block: 8px;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .syncora-editor
@@ -491,8 +500,11 @@
 
 /* Tables: calm borders, generous padding, subtle header surface. */
 .syncora-editor .bn-editor [data-content-type="table"] {
+  display: block;
+  max-width: 100%;
   margin-block: 10px;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .syncora-editor .bn-editor [data-content-type="table"] table {
@@ -568,6 +580,8 @@
 
 /* Images: refined frame & caption spacing for existing/pasted media blocks. */
 .syncora-editor .bn-editor [data-content-type="image"] img {
+  max-width: 100%;
+  height: auto;
   border-radius: 12px;
   border: 1px solid var(--border);
 }
@@ -620,6 +634,27 @@
 .syncora-editor .bn-toolbar {
   padding: 3px;
   gap: 2px;
+  max-width: calc(100vw - 16px);
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.syncora-editor .bn-toolbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 639px) {
+  .syncora-editor .bn-toolbar-button:not(.h-6) {
+    height: 36px;
+    min-width: 36px;
+  }
+}
+
+@media (pointer: coarse) {
+  .syncora-editor .bn-side-menu {
+    opacity: 0.75;
+  }
 }
 
 .syncora-editor .bn-toolbar-button:not(.h-6) {

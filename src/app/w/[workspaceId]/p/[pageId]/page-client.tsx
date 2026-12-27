@@ -312,10 +312,13 @@ function PageBody({
 
       <div className="flex min-h-0 flex-1 overflow-hidden">
         <div className="relative min-w-0 flex-1 overflow-hidden">
-          <div ref={scrollContainerRef} className="h-full overflow-y-auto">
+          <div
+            ref={scrollContainerRef}
+            className="h-full overflow-x-hidden overflow-y-auto"
+          >
             <div ref={editorContentWrapperRef} className="relative min-h-full">
               <article
-                className="mx-auto flex min-h-full w-full max-w-[760px] cursor-text flex-col px-5 pt-9 pb-20 sm:px-10 sm:pt-12 lg:px-12"
+                className="mx-auto flex min-h-full w-full max-w-[760px] cursor-text flex-col px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-10 sm:pt-12 sm:pb-20 lg:px-12"
                 onClick={handleArticleClick}
               >
                 <div className="flex flex-col">
@@ -334,7 +337,7 @@ function PageBody({
                     placeholder="Untitled"
                     readOnly={!canEdit}
                     maxLength={200}
-                    className="w-full resize-none overflow-hidden rounded-md bg-transparent p-0 text-[34px] font-semibold leading-[1.15] tracking-[-0.025em] text-foreground outline-none placeholder:text-muted-foreground/35 focus-visible:ring-2 focus-visible:ring-ring/25 focus-visible:ring-offset-4 focus-visible:ring-offset-background sm:text-[42px]"
+                    className="w-full resize-none overflow-hidden rounded-md bg-transparent p-0 text-[28px] font-semibold leading-[1.18] tracking-[-0.025em] text-foreground outline-none placeholder:text-muted-foreground/35 focus-visible:ring-2 focus-visible:ring-ring/25 focus-visible:ring-offset-4 focus-visible:ring-offset-background sm:text-[38px] sm:leading-[1.15] lg:text-[42px]"
                     value={title}
                     onChange={(event) =>
                       setTitle(event.target.value.replace(/\n/g, " "))
@@ -449,7 +452,7 @@ function PageBody({
         >
           <SheetContent
             side="right"
-            className="w-full gap-0 bg-muted/15 p-0 sm:max-w-sm"
+            className="w-full gap-0 bg-muted/15 p-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:max-w-sm"
           >
             <SheetHeader className="border-b border-border/80 bg-background px-4 py-3 pr-12">
               <SheetTitle className="flex items-center gap-2 text-[13px] font-medium">

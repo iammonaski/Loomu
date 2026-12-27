@@ -12,12 +12,14 @@ import {
   FileText,
   House,
   LinkSimple,
+  Phone,
   PhoneCall,
   ShareNetwork,
 } from "@phosphor-icons/react/dist/ssr";
 import { toast } from "sonner";
 import { useTRPC } from "@/client/trpc";
 import { CallButton } from "@/components/call/call-button";
+import { useCall } from "@/components/call/call-provider";
 import { MembersDialog } from "@/components/members/members-dialog";
 import type { ConnectionPillState } from "@/domain/connection";
 import { can } from "@/domain/permissions";
@@ -102,6 +104,7 @@ export function PageTopBar({
     : false;
   const workspaceName = workspaceQuery.data?.name ?? "Workspace";
   const { users, currentUserId } = useWorkspacePresence();
+  const { status: callStatus, requestJoin } = useCall();
   const viewers = presenceForPage(users, pageId);
   const visible = viewers.slice(0, MAX_AVATARS);
   const extra = viewers.length - visible.length;
@@ -135,7 +138,7 @@ export function PageTopBar({
   }
 
   return (
-    <header className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-border/80 bg-background/92 px-2.5 backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:px-3.5">
+    <header className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-border/80 bg-background/92 px-2 pt-[env(safe-area-inset-top)] backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:px-3.5">
       {/* Left: sidebar trigger + breadcrumb navigation */}
       <div className="flex min-w-0 flex-1 items-center gap-1">
         <WorkspaceSidebarTrigger className="shrink-0" />
@@ -312,30 +315,32 @@ export function PageTopBar({
           />
         )}
 
-        {/* Collaboration controls */}
-        <CallButton workspaceId={workspaceId} canJoin={canJoinCall} />
+        {/* Collaboration controls (desktop/tablet; moved to overflow menu on phone) */}
+        <div className="hidden items-center gap-1 sm:flex">
+          <CallButton workspaceId={workspaceId} canJoin={canJoinCall} />
 
-        {canShare && (
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  aria-label="Share workspace"
-                  onClick={() => setMembersOpen(true)}
-                  className="h-8 gap-1.5 rounded-lg px-2 text-[13px] font-medium text-muted-foreground hover:bg-muted/80 hover:text-foreground"
-                />
-              }
-            >
-              <ShareNetwork className="size-4" />
-              <span className="hidden lg:inline">Share</span>
-            </TooltipTrigger>
-            <TooltipContent side="bottom">
-              Invite teammates and manage members
-            </TooltipContent>
-          </Tooltip>
-        )}
+          {canShare && (
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    aria-label="Share workspace"
+                    onClick={() => setMembersOpen(true)}
+                    className="h-8 gap-1.5 rounded-lg px-2 text-[13px] font-medium text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                  />
+                }
+              >
+                <ShareNetwork className="size-4" />
+                <span className="hidden lg:inline">Share</span>
+              </TooltipTrigger>
+              <TooltipContent side="bottom">
+                Invite teammates and manage members
+              </TooltipContent>
+            </Tooltip>
+          )}
+        </div>
 
         <div
           aria-hidden="true"
@@ -353,7 +358,7 @@ export function PageTopBar({
                 aria-expanded={commentsOpen}
                 onClick={onToggleComments}
                 className={cn(
-                  "h-8 gap-1.5 rounded-lg px-2 text-[13px] transition-colors",
+                  "h-9 gap-1.5 rounded-lg px-2.5 text-[13px] transition-colors sm:h-8 sm:px-2",
                   commentsOpen
                     ? "bg-muted text-foreground"
                     : "text-muted-foreground hover:bg-muted/80 hover:text-foreground"
@@ -376,7 +381,9 @@ export function PageTopBar({
           </TooltipContent>
         </Tooltip>
 
-        <ExportMenu editor={editor} title={pageTitle} />
+        <div className="hidden sm:block">
+          <ExportMenu editor={editor} title={pageTitle} />
+        </div>
 
         <DropdownMenu>
           <Tooltip>
@@ -388,7 +395,7 @@ export function PageTopBar({
                       variant="ghost"
                       size="icon"
                       aria-label="More document actions"
-                      className="size-8 rounded-lg text-muted-foreground hover:bg-muted/80 hover:text-foreground data-[popup-open]:bg-muted data-[popup-open]:text-foreground"
+                      className="size-9 rounded-lg text-muted-foreground hover:bg-muted/80 hover:text-foreground data-[popup-open]:bg-muted data-[popup-open]:text-foreground sm:size-8"
                     />
                   }
                 >
@@ -399,6 +406,25 @@ export function PageTopBar({
             <TooltipContent side="bottom">More actions</TooltipContent>
           </Tooltip>
           <DropdownMenuContent align="end" className="w-52">
+            {canShare && (
+              <DropdownMenuItem
+                className="sm:hidden"
+                onClick={() => setMembersOpen(true)}
+              >
+                <ShareNetwork className="size-4" />
+                Share workspace
+              </DropdownMenuItem>
+            )}
+            {canJoinCall &&
+              (callStatus === "idle" || callStatus === "ended") && (
+                <DropdownMenuItem
+                  className="sm:hidden"
+                  onClick={() => requestJoin(0)}
+                >
+                  <Phone className="size-4" />
+                  Start call
+                </DropdownMenuItem>
+              )}
             <DropdownMenuItem onClick={handleCopyLink}>
               <LinkSimple className="size-4" />
               Copy page link

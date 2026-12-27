@@ -124,7 +124,7 @@ function MobileSidebar({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="left"
-        className="w-[280px] gap-0 border-r border-sidebar-border bg-sidebar p-0 sm:max-w-[280px]"
+        className="w-[min(288px,85vw)] gap-0 border-r border-sidebar-border bg-sidebar p-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:max-w-[288px]"
       >
         <SheetHeader className="sr-only">
           <SheetTitle>Navigation</SheetTitle>
