@@ -16,7 +16,9 @@ import {
   updatePageTitle,
   type PageRow,
 } from "@/server/db/pages-repository";
-import { getMembership } from "@/server/db/workspaces-repository";
+import { createNotifications } from "@/server/db/notifications-repository";
+import { getMembership, listMembers } from "@/server/db/workspaces-repository";
+import { selectRecipientIds } from "@/domain/notifications";
 import { can, type Permission } from "@/domain/permissions";
 import { generateKeyBetween } from "@/domain/ordering";
 import { isTrashExpired } from "@/domain/trash";
@@ -31,6 +33,7 @@ import { createTRPCRouter, protectedProcedure } from "../trpc";
 import {
   closePageConnections,
   getHocuspocus,
+  notifyNotificationsChanged,
   notifyTreeChanged,
 } from "@/server/collab";
 import {
@@ -418,7 +421,7 @@ export const pagesRouter = createTRPCRouter({
       }
       const workspaceId = initial.workspaceId;
 
-      const deletedIds = await withWorkspaceLock(
+      const { deletedIds, notified } = await withWorkspaceLock(
         ctx.db,
         workspaceId,
         async (tx) => {
@@ -448,13 +451,34 @@ export const pagesRouter = createTRPCRouter({
           }
 
           await softDeletePages(tx, ids);
-          return ids;
+          const members = await listMembers(tx, workspaceId);
+          const recipientIds = selectRecipientIds(
+            members.map((member) => member.userId),
+            ctx.user.id
+          );
+          if (recipientIds.length > 0) {
+            await createNotifications(tx, {
+              workspaceId,
+              recipientIds,
+              actorId: ctx.user.id,
+              type: "page_deleted",
+              pageId: page.id,
+              metadata: {
+                pageTitle: page.title,
+                descendantCount: ids.length - 1,
+              },
+            });
+          }
+          return { deletedIds: ids, notified: recipientIds.length > 0 };
         }
       );
 
       const hocuspocus = getHocuspocus();
       closePageConnections(deletedIds, hocuspocus);
       notifyTreeChanged(workspaceId, hocuspocus);
+      if (notified) {
+        notifyNotificationsChanged(workspaceId, hocuspocus);
+      }
       return { deletedIds };
     }),
 
@@ -517,12 +541,35 @@ export const pagesRouter = createTRPCRouter({
               message: "Page not found",
             });
           }
-          return { page: updated, changed: true };
+          const members = await listMembers(tx, workspaceId);
+          const recipientIds = selectRecipientIds(
+            members.map((member) => member.userId),
+            ctx.user.id
+          );
+          if (recipientIds.length > 0) {
+            await createNotifications(tx, {
+              workspaceId,
+              recipientIds,
+              actorId: ctx.user.id,
+              type: "page_restored",
+              pageId: updated.id,
+              metadata: { pageTitle: updated.title },
+            });
+          }
+          return {
+            page: updated,
+            changed: true,
+            notified: recipientIds.length > 0,
+          };
         }
       );
 
       if (result.changed) {
-        notifyTreeChanged(workspaceId, getHocuspocus());
+        const hocuspocus = getHocuspocus();
+        notifyTreeChanged(workspaceId, hocuspocus);
+        if (result.notified) {
+          notifyNotificationsChanged(workspaceId, hocuspocus);
+        }
       }
       return { id: result.page.id, deletedAt: null };
     }),

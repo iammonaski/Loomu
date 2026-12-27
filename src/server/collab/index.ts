@@ -10,4 +10,8 @@ export {
   closeUserConnections,
   closeWorkspaceConnections,
 } from "./connections";
-export { notifyTreeChanged, notifyWorkspaceChanged } from "./notifications";
+export {
+  notifyNotificationsChanged,
+  notifyTreeChanged,
+  notifyWorkspaceChanged,
+} from "./notifications";

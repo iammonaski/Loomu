@@ -1,6 +1,7 @@
 import type { Hocuspocus } from "@hocuspocus/server";
 import { workspaceDocumentName } from "@/shared/documents";
 import {
+  notificationsChangedMessageSchema,
   treeChangedMessageSchema,
   workspaceChangedMessageSchema,
 } from "@/shared/schemas";
@@ -26,6 +27,19 @@ export function notifyWorkspaceChanged(
 ): void {
   const message = workspaceChangedMessageSchema.parse({
     type: "workspace:changed",
+    workspaceId,
+  });
+  const document = instance.documents.get(workspaceDocumentName(workspaceId));
+  document?.broadcastStateless(JSON.stringify(message));
+}
+
+/** Broadcast `notifications:changed` so clients refetch their own inbox. */
+export function notifyNotificationsChanged(
+  workspaceId: string,
+  instance: Hocuspocus<CollabContext>
+): void {
+  const message = notificationsChangedMessageSchema.parse({
+    type: "notifications:changed",
     workspaceId,
   });
   const document = instance.documents.get(workspaceDocumentName(workspaceId));

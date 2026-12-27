@@ -28,16 +28,19 @@ import {
 } from "@/shared/schemas";
 import { can } from "@/domain/permissions";
 import { canAddMember, MAX_WORKSPACE_MEMBERS } from "@/domain/membership";
+import { selectRecipientIds } from "@/domain/notifications";
 import {
   countMembers,
   countOwners,
   removeMember as removeMemberRow,
   updateMemberRole,
 } from "@/server/db/members-repository";
+import { createNotifications } from "@/server/db/notifications-repository";
 import {
   closeUserConnections,
   closeWorkspaceConnections,
   getHocuspocus,
+  notifyNotificationsChanged,
   notifyWorkspaceChanged,
 } from "@/server/collab";
 import { endWorkspaceCall, revokeCallAccess } from "@/server/calls";
@@ -152,7 +155,7 @@ export const workspacesRouter = createTRPCRouter({
         throw invalidInviteError();
       }
 
-      return withWorkspaceLock(ctx.db, found.id, async (tx) => {
+      const result = await withWorkspaceLock(ctx.db, found.id, async (tx) => {
         // Re-read under the workspace lock so a concurrent invite rotation or
         // workspace deletion cannot leave a stale code valid or hit the FK.
         const workspace = await getWorkspace(tx, found.id);
@@ -161,6 +164,7 @@ export const workspacesRouter = createTRPCRouter({
         }
 
         const existing = await getMembership(tx, workspace.id, ctx.user.id);
+        let notified = false;
         if (!existing) {
           const memberCount = await countMembers(tx, workspace.id);
           if (!canAddMember(memberCount)) {
@@ -169,15 +173,40 @@ export const workspacesRouter = createTRPCRouter({
               message: `This workspace is full (${MAX_WORKSPACE_MEMBERS} members max)`,
             });
           }
+          const existingMembers = await listMembers(tx, workspace.id);
           await addMemberAsEditor(tx, workspace.id, ctx.user.id);
+          const recipientIds = selectRecipientIds(
+            existingMembers.map((member) => member.userId),
+            ctx.user.id
+          );
+          if (recipientIds.length > 0) {
+            await createNotifications(tx, {
+              workspaceId: workspace.id,
+              recipientIds,
+              actorId: ctx.user.id,
+              type: "member_joined",
+            });
+            notified = true;
+          }
         }
 
         return {
           workspaceId: workspace.id,
           workspaceName: workspace.name,
           alreadyMember: Boolean(existing),
+          notified,
         };
       });
+
+      if (result.notified) {
+        notifyNotificationsChanged(result.workspaceId, getHocuspocus());
+      }
+
+      return {
+        workspaceId: result.workspaceId,
+        workspaceName: result.workspaceName,
+        alreadyMember: result.alreadyMember,
+      };
     }),
 
   regenerateInvite: protectedProcedure
@@ -236,7 +265,7 @@ export const workspacesRouter = createTRPCRouter({
   changeMemberRole: protectedProcedure
     .input(changeMemberRoleSchema)
     .mutation(async ({ ctx, input }) => {
-      const updated = await withWorkspaceLock(
+      const result = await withWorkspaceLock(
         ctx.db,
         input.workspaceId,
         async (tx) => {
@@ -286,15 +315,30 @@ export const workspacesRouter = createTRPCRouter({
               message: "Member not found",
             });
           }
-          return updated;
+          let notified = false;
+          if (target.role !== input.role && input.userId !== ctx.user.id) {
+            await createNotifications(tx, {
+              workspaceId: input.workspaceId,
+              recipientIds: [input.userId],
+              actorId: ctx.user.id,
+              type: "role_changed",
+              metadata: { role: input.role },
+            });
+            notified = true;
+          }
+          return { updated, notified };
         }
       );
 
-      closeUserConnections(input.workspaceId, input.userId, getHocuspocus());
+      const hocuspocus = getHocuspocus();
+      closeUserConnections(input.workspaceId, input.userId, hocuspocus);
+      if (result.notified) {
+        notifyNotificationsChanged(input.workspaceId, hocuspocus);
+      }
       if (!can(input.role, "calls:join")) {
         await revokeCallAccess(input.workspaceId, input.userId);
       }
-      return updated;
+      return result.updated;
     }),
 
   removeMember: protectedProcedure
