@@ -14,10 +14,13 @@ import {
 import { CommentsExtension } from "@blocknote/core/comments";
 import { formatDistanceToNow } from "date-fns";
 import {
+  ArrowsClockwise,
   ChatCircle,
   Eye,
+  FileText,
   FileX,
   Lock,
+  ShieldCheck,
   SpinnerGap,
   WifiSlash,
   X,
@@ -503,32 +506,107 @@ function PageBody({
           if (!setPageLocked.isPending) setLockDialogOpen(open);
         }}
       >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Lock className="size-4 text-muted-foreground" />
-              Lock this page?
-            </DialogTitle>
-            <DialogDescription>
-              While locked, only workspace owners can edit, comment, rename,
-              move, or delete this page. Other members will have read-only
-              access and their active connections will refresh.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
+        <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-[440px]">
+          <div className="space-y-5 p-6">
+            <div className="flex items-start gap-3.5 pr-8">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl border border-primary/20 bg-primary/10 text-primary">
+                <Lock className="size-5" weight="duotone" />
+              </span>
+              <DialogHeader className="gap-1 p-0 pr-0">
+                <DialogTitle className="text-[17px] leading-snug font-medium tracking-[-0.015em] text-foreground">
+                  Lock this page?
+                </DialogTitle>
+                <DialogDescription className="text-[13px] leading-relaxed text-muted-foreground">
+                  Restrict editing and comments to workspace owners until
+                  unlocked.
+                </DialogDescription>
+              </DialogHeader>
+            </div>
+
+            <div className="flex items-center gap-2.5 rounded-xl border border-border/80 bg-muted/40 px-3 py-2.5">
+              <span
+                aria-hidden="true"
+                className="flex size-6 shrink-0 items-center justify-center rounded-md bg-background text-sm ring-1 ring-border/70"
+              >
+                {page.icon ?? (
+                  <FileText className="size-3.5 text-muted-foreground" />
+                )}
+              </span>
+              <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-foreground">
+                {title || "Untitled"}
+              </span>
+              <span className="shrink-0 rounded-full border border-border/70 bg-background px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                Page
+              </span>
+            </div>
+
+            <div className="space-y-2">
+              <p className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
+                What will happen
+              </p>
+              <ul className="divide-y divide-border/70 rounded-xl border border-border/80 bg-background">
+                <li className="flex items-start gap-3 px-3.5 py-2.5">
+                  <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-lg bg-warning/10 text-warning">
+                    <Eye className="size-3.5" weight="bold" />
+                  </span>
+                  <span className="min-w-0 text-[13px]">
+                    <span className="font-medium text-foreground">
+                      Members become read-only
+                    </span>
+                    <span className="block text-[12.5px] leading-snug text-muted-foreground">
+                      Editors and viewers can read, but not edit, comment,
+                      rename, move, or delete.
+                    </span>
+                  </span>
+                </li>
+                <li className="flex items-start gap-3 px-3.5 py-2.5">
+                  <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+                    <ArrowsClockwise className="size-3.5" weight="bold" />
+                  </span>
+                  <span className="min-w-0 text-[13px]">
+                    <span className="font-medium text-foreground">
+                      Active connections refresh
+                    </span>
+                    <span className="block text-[12.5px] leading-snug text-muted-foreground">
+                      Anyone currently editing will reconnect in read-only mode.
+                    </span>
+                  </span>
+                </li>
+                <li className="flex items-start gap-3 px-3.5 py-2.5">
+                  <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-lg bg-success/10 text-success">
+                    <ShieldCheck className="size-3.5" weight="bold" />
+                  </span>
+                  <span className="min-w-0 text-[13px]">
+                    <span className="font-medium text-foreground">
+                      Owners keep full control
+                    </span>
+                    <span className="block text-[12.5px] leading-snug text-muted-foreground">
+                      You can still edit freely and unlock this page anytime.
+                    </span>
+                  </span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <DialogFooter className="m-0 border-t border-border/80 bg-muted/35 px-6 py-3.5">
             <Button
               variant="outline"
               disabled={setPageLocked.isPending}
               onClick={() => setLockDialogOpen(false)}
+              className="h-9 rounded-full px-4"
             >
               Cancel
             </Button>
             <Button
               disabled={setPageLocked.isPending}
               onClick={() => setPageLocked.mutate({ pageId, locked: true })}
+              className="h-9 rounded-full px-4"
             >
-              {setPageLocked.isPending && (
+              {setPageLocked.isPending ? (
                 <SpinnerGap className="size-4 animate-spin" />
+              ) : (
+                <Lock className="size-4" />
               )}
               Lock page
             </Button>
