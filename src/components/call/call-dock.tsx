@@ -36,7 +36,7 @@ export function CallDock() {
     canEndCall,
     endedMessage,
     endedCanRejoin,
-    join,
+    requestJoin,
     leave,
     toggleMute,
     toggleDeafen,
@@ -67,7 +67,7 @@ export function CallDock() {
           {endedCanRejoin && (
             <Button
               size="sm"
-              onClick={() => void join()}
+              onClick={() => requestJoin(0)}
               className="h-8 min-w-0 flex-1 px-2"
             >
               <PhoneCall className="size-4" />

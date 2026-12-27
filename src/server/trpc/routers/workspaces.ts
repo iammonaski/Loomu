@@ -56,6 +56,9 @@ export const workspacesRouter = createTRPCRouter({
     return rows.map((row) => ({
       ...row,
       createdAt: row.createdAt.toISOString(),
+      lastActivityAt: row.lastActivityAt
+        ? row.lastActivityAt.toISOString()
+        : null,
     }));
   }),
 

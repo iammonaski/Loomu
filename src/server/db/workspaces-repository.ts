@@ -1,14 +1,16 @@
 import { randomBytes } from "node:crypto";
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { Database, DbExecutor } from "./index";
-import { user, workspaceMembers, workspaces } from "./schema";
+import { pages, user, workspaceMembers, workspaces } from "./schema";
 
 export function generateInviteCode(): string {
   return randomBytes(6).toString("base64url");
 }
 
+const MEMBERS_PREVIEW_LIMIT = 4;
+
 export async function listWorkspacesForUser(db: DbExecutor, userId: string) {
-  return db
+  const rows = await db
     .select({
       id: workspaces.id,
       name: workspaces.name,
@@ -19,6 +21,84 @@ export async function listWorkspacesForUser(db: DbExecutor, userId: string) {
     .innerJoin(workspaces, eq(workspaceMembers.workspaceId, workspaces.id))
     .where(eq(workspaceMembers.userId, userId))
     .orderBy(desc(workspaces.createdAt));
+
+  if (rows.length === 0) {
+    return [];
+  }
+
+  const workspaceIds = rows.map((row) => row.id);
+
+  const [memberRows, pageStatsRows] = await Promise.all([
+    db
+      .select({
+        workspaceId: workspaceMembers.workspaceId,
+        userId: user.id,
+        name: user.name,
+        image: user.image,
+        joinedAt: workspaceMembers.joinedAt,
+      })
+      .from(workspaceMembers)
+      .innerJoin(user, eq(workspaceMembers.userId, user.id))
+      .where(inArray(workspaceMembers.workspaceId, workspaceIds))
+      .orderBy(asc(workspaceMembers.joinedAt)),
+    db
+      .select({
+        workspaceId: pages.workspaceId,
+        pageCount: sql<number>`count(*)::int`,
+        lastActivityAt: sql<Date | null>`max(${pages.updatedAt})`,
+      })
+      .from(pages)
+      .where(
+        and(inArray(pages.workspaceId, workspaceIds), isNull(pages.deletedAt))
+      )
+      .groupBy(pages.workspaceId),
+  ]);
+
+  const memberCountByWorkspace = new Map<string, number>();
+  const previewByWorkspace = new Map<
+    string,
+    Array<{ userId: string; name: string; image: string | null }>
+  >();
+
+  for (const member of memberRows) {
+    memberCountByWorkspace.set(
+      member.workspaceId,
+      (memberCountByWorkspace.get(member.workspaceId) ?? 0) + 1
+    );
+    const preview = previewByWorkspace.get(member.workspaceId) ?? [];
+    if (preview.length < MEMBERS_PREVIEW_LIMIT) {
+      preview.push({
+        userId: member.userId,
+        name: member.name,
+        image: member.image,
+      });
+      previewByWorkspace.set(member.workspaceId, preview);
+    }
+  }
+
+  const pageStatsByWorkspace = new Map<
+    string,
+    { pageCount: number; lastActivityAt: Date | null }
+  >();
+  for (const stat of pageStatsRows) {
+    pageStatsByWorkspace.set(stat.workspaceId, {
+      pageCount: stat.pageCount,
+      lastActivityAt: stat.lastActivityAt
+        ? new Date(stat.lastActivityAt)
+        : null,
+    });
+  }
+
+  return rows.map((row) => {
+    const stats = pageStatsByWorkspace.get(row.id);
+    return {
+      ...row,
+      memberCount: memberCountByWorkspace.get(row.id) ?? 1,
+      membersPreview: previewByWorkspace.get(row.id) ?? [],
+      pageCount: stats?.pageCount ?? 0,
+      lastActivityAt: stats?.lastActivityAt ?? null,
+    };
+  });
 }
 
 export async function createWorkspace(

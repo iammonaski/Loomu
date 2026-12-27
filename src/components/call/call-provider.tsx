@@ -25,6 +25,7 @@ import {
 import { toast } from "sonner";
 import { playCallEndTone } from "@/client/call-tones";
 import { useTRPC, useTRPCClient } from "@/client/trpc";
+import { ConfirmCallDialog } from "@/components/call/confirm-call-dialog";
 import { useWorkspacePresence } from "@/components/presence/workspace-presence";
 import { pickUserColor, type PresenceColor } from "@/domain/colors";
 import { can } from "@/domain/permissions";
@@ -53,6 +54,7 @@ export interface CallContextValue {
   canEndCall: boolean;
   endedMessage: string | null;
   endedCanRejoin: boolean;
+  requestJoin: (otherCount?: number) => void;
   join: () => Promise<void>;
   leave: () => Promise<void>;
   toggleMute: () => Promise<void>;
@@ -172,6 +174,8 @@ export function CallProvider({
   const [announcement, setAnnouncement] = useState("");
   const [endedMessage, setEndedMessage] = useState<string | null>(null);
   const [endedCanRejoin, setEndedCanRejoin] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [confirmOtherCount, setConfirmOtherCount] = useState(0);
 
   const roomRef = useRef<Room | null>(null);
   const joiningRef = useRef(false);
@@ -512,8 +516,22 @@ export function CallProvider({
     }
   }, [localDeafened]);
 
+  const requestJoin = useCallback((otherCount = 0) => {
+    if (roomRef.current || joiningRef.current) return;
+    setConfirmOtherCount(otherCount);
+    setConfirmOpen(true);
+  }, []);
+
+  const handleConfirmJoin = useCallback(() => {
+    setConfirmOpen(false);
+    void join();
+  }, [join]);
+
   useEffect(() => {
-    if (accessLost) void leave();
+    if (accessLost) {
+      setConfirmOpen(false);
+      void leave();
+    }
   }, [accessLost, leave]);
 
   useEffect(() => {
@@ -544,6 +562,7 @@ export function CallProvider({
       canEndCall,
       endedMessage,
       endedCanRejoin,
+      requestJoin,
       join,
       leave,
       toggleMute,
@@ -564,6 +583,7 @@ export function CallProvider({
       canEndCall,
       endedMessage,
       endedCanRejoin,
+      requestJoin,
       join,
       leave,
       toggleMute,
@@ -577,6 +597,12 @@ export function CallProvider({
   return (
     <CallContext.Provider value={value}>
       {children}
+      <ConfirmCallDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        otherCount={confirmOtherCount}
+        onConfirm={handleConfirmJoin}
+      />
       <div ref={audioContainerRef} className="hidden" aria-hidden="true" />
     </CallContext.Provider>
   );
