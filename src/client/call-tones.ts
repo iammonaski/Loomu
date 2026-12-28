@@ -1,5 +1,10 @@
-/** Play a short two-tone hang-up sound for a call ending. */
-export function playCallEndTone(): void {
+interface ToneStep {
+  frequency: number;
+  offset: number;
+  duration: number;
+}
+
+function playToneSequence(tones: readonly ToneStep[]): void {
   if (typeof window === "undefined") return;
   const AudioContextClass =
     window.AudioContext ??
@@ -10,10 +15,6 @@ export function playCallEndTone(): void {
   try {
     const context = new AudioContextClass();
     const start = context.currentTime + 0.01;
-    const tones = [
-      { frequency: 740, offset: 0, duration: 0.16 },
-      { frequency: 587, offset: 0.22, duration: 0.24 },
-    ];
     for (const tone of tones) {
       const oscillator = context.createOscillator();
       const gain = context.createGain();
@@ -37,4 +38,20 @@ export function playCallEndTone(): void {
   } catch (error) {
     console.error("[calls] failed to play call tone", error);
   }
+}
+
+/** Play a short ascending two-tone chime when a call starts or is joined. */
+export function playCallStartTone(): void {
+  playToneSequence([
+    { frequency: 587, offset: 0, duration: 0.14 },
+    { frequency: 740, offset: 0.16, duration: 0.22 },
+  ]);
+}
+
+/** Play a short descending two-tone hang-up sound for a call ending. */
+export function playCallEndTone(): void {
+  playToneSequence([
+    { frequency: 740, offset: 0, duration: 0.16 },
+    { frequency: 587, offset: 0.22, duration: 0.24 },
+  ]);
 }

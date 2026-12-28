@@ -23,7 +23,7 @@ import {
   type Participant,
 } from "livekit-client";
 import { toast } from "sonner";
-import { playCallEndTone } from "@/client/call-tones";
+import { playCallEndTone, playCallStartTone } from "@/client/call-tones";
 import { useTRPC, useTRPCClient } from "@/client/trpc";
 import { ConfirmCallDialog } from "@/components/call/confirm-call-dialog";
 import { useWorkspacePresence } from "@/components/presence/workspace-presence";
@@ -370,6 +370,7 @@ export function CallProvider({
       setAudioBlocked(!room.canPlaybackAudio);
       setAnnouncement("You joined the call");
       setInCall(true);
+      playCallStartTone();
       refreshParticipants(room);
       void refreshDevices(room);
     } catch (error) {
