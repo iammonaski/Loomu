@@ -1037,3 +1037,46 @@ html[data-theme-transition="true"]::view-transition-new(root) {
     transparent 72%
   );
 }
+
+/* Voice call speaking indicators (compositor-only, honors reduced motion). */
+@keyframes call-speaking-wave {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.48);
+    opacity: 0;
+  }
+}
+
+.call-speaking-ring {
+  animation: call-speaking-wave 1.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes call-eq-bounce {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.call-eq-bar {
+  transform-origin: center;
+  animation: call-eq-bounce 0.85s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .call-speaking-ring {
+    animation: none;
+    opacity: 0.35;
+    transform: scale(1.18);
+  }
+  .call-eq-bar {
+    animation: none;
+    transform: scaleY(0.75);
+  }
+}

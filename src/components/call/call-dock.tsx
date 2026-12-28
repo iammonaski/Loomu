@@ -135,31 +135,45 @@ export function CallDock() {
             ))}
           </div>
         ) : (
-          <ul className="flex max-h-48 flex-col gap-0.5 overflow-y-auto">
+          <ul className="flex max-h-48 flex-col gap-1 overflow-y-auto px-0.5 py-0.5">
             {participants.map((participant) => (
               <li
                 key={participant.userId}
-                className="flex items-center gap-2 rounded-xl px-1.5 py-1"
+                className="flex items-center gap-2.5 rounded-xl px-1.5 py-1 transition-colors"
+                style={{
+                  backgroundColor: participant.isSpeaking
+                    ? `color-mix(in oklch, ${participant.color} 10%, transparent)`
+                    : undefined,
+                }}
               >
-                <span
-                  className="inline-flex rounded-full"
-                  style={{
-                    boxShadow: participant.isSpeaking
-                      ? `0 0 0 2px ${participant.color}`
-                      : undefined,
-                  }}
-                >
-                  <Avatar size="sm" className="size-7" aria-hidden="true">
-                    <AvatarFallback
-                      className="text-[10px]"
-                      style={{
-                        backgroundColor: participant.color,
-                        color: presenceTextColor(participant.color),
-                      }}
-                    >
-                      {initialsForName(participant.name)}
-                    </AvatarFallback>
-                  </Avatar>
+                <span className="relative inline-flex shrink-0 items-center justify-center rounded-full">
+                  {participant.isSpeaking && (
+                    <span
+                      aria-hidden="true"
+                      className="call-speaking-ring pointer-events-none absolute inset-0 rounded-full border-2"
+                      style={{ borderColor: participant.color }}
+                    />
+                  )}
+                  <span
+                    className="relative inline-flex rounded-full transition-shadow duration-150"
+                    style={{
+                      boxShadow: participant.isSpeaking
+                        ? `0 0 0 2px ${participant.color}`
+                        : undefined,
+                    }}
+                  >
+                    <Avatar size="sm" className="size-7" aria-hidden="true">
+                      <AvatarFallback
+                        className="text-[10px]"
+                        style={{
+                          backgroundColor: participant.color,
+                          color: presenceTextColor(participant.color),
+                        }}
+                      >
+                        {initialsForName(participant.name)}
+                      </AvatarFallback>
+                    </Avatar>
+                  </span>
                 </span>
                 <span className="min-w-0 flex-1 truncate text-sm">
                   {participant.name}
@@ -167,6 +181,23 @@ export function CallDock() {
                     <span className="text-muted-foreground"> (you)</span>
                   )}
                 </span>
+                {participant.isSpeaking && !participant.isMuted && (
+                  <span
+                    aria-hidden="true"
+                    className="flex h-3.5 shrink-0 items-center gap-0.5 pr-0.5"
+                  >
+                    {[0, 150, 300].map((delayMs) => (
+                      <span
+                        key={delayMs}
+                        className="call-eq-bar h-3 w-[2.5px] rounded-full"
+                        style={{
+                          backgroundColor: participant.color,
+                          animationDelay: `${delayMs}ms`,
+                        }}
+                      />
+                    ))}
+                  </span>
+                )}
                 {participant.isMuted && (
                   <>
                     <MicrophoneSlash
