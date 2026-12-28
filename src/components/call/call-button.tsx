@@ -56,7 +56,7 @@ export function CallButton({
       <span
         role="status"
         aria-live="polite"
-        className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-border bg-muted/40 px-2.5 text-xs font-medium text-foreground"
+        className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-lg border border-border bg-muted/40 px-2 text-xs font-medium text-foreground"
       >
         <span
           aria-hidden="true"
@@ -86,7 +86,7 @@ export function CallButton({
       disabled={joining}
       onClick={() => requestJoin(otherCount)}
       className={cn(
-        "h-8 shrink-0 gap-1.5 rounded-lg px-2 text-[13px] font-medium hover:bg-muted/80 hover:text-foreground",
+        "h-7 shrink-0 gap-1.5 rounded-lg px-2 text-[12.5px] font-medium hover:bg-muted/80 hover:text-foreground",
         otherCount > 0 ? "text-success" : "text-muted-foreground"
       )}
     >
@@ -95,7 +95,13 @@ export function CallButton({
       ) : (
         <Phone className="size-4" />
       )}
-      <span className="hidden lg:inline">{joining ? "Joining" : label}</span>
+      <span
+        className={cn(
+          otherCount > 0 || joining ? "inline" : "hidden xl:inline"
+        )}
+      >
+        {joining ? "Joining" : label}
+      </span>
     </Button>
   );
 }

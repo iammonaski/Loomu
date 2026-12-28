@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { CircleNotch } from "@phosphor-icons/react/dist/ssr";
 import {
   connectionPillLabel,
@@ -13,13 +14,25 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
+/**
+ * Wait before surfacing "saving" so normal sub-second WebSocket round-trips
+ * stay calm on the green dot instead of flickering on every keystroke.
+ */
+const SAVING_SHOW_DELAY_MS = 500;
+
+/** Once "saving" appears, hold it briefly so it never blinks off abruptly. */
+const SAVING_MIN_DISPLAY_MS = 600;
+
 function connectionTooltipCopy(state: ConnectionPillState): string {
   if (state.kind === "connected") {
     return "All changes are synced";
   }
   if (state.kind === "saving") {
-    const unit = state.pendingChanges === 1 ? "change" : "changes";
-    return `Saving ${state.pendingChanges} ${unit}`;
+    if (state.pendingChanges > 0) {
+      const unit = state.pendingChanges === 1 ? "change" : "changes";
+      return `Saving ${state.pendingChanges} ${unit}`;
+    }
+    return "Saving changes";
   }
   if (state.kind === "connecting") {
     return "Connecting to collaboration server";
@@ -31,10 +44,59 @@ function connectionTooltipCopy(state: ConnectionPillState): string {
   return "Offline · changes will sync when back online";
 }
 
+function useSmoothedConnectionState(
+  state: ConnectionPillState
+): ConnectionPillState {
+  const [savingVisible, setSavingVisible] = useState(false);
+  const savingShownAtRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (state.kind === "saving") {
+      if (savingVisible) return;
+      const timer = window.setTimeout(() => {
+        savingShownAtRef.current = Date.now();
+        setSavingVisible(true);
+      }, SAVING_SHOW_DELAY_MS);
+      return () => window.clearTimeout(timer);
+    }
+
+    if (state.kind === "connected" && savingVisible) {
+      const elapsed =
+        savingShownAtRef.current === null
+          ? SAVING_MIN_DISPLAY_MS
+          : Date.now() - savingShownAtRef.current;
+      const remaining = Math.max(0, SAVING_MIN_DISPLAY_MS - elapsed);
+      const timer = window.setTimeout(() => {
+        savingShownAtRef.current = null;
+        setSavingVisible(false);
+      }, remaining);
+      return () => window.clearTimeout(timer);
+    }
+
+    if (savingVisible) {
+      const timer = window.setTimeout(() => {
+        savingShownAtRef.current = null;
+        setSavingVisible(false);
+      }, 0);
+      return () => window.clearTimeout(timer);
+    }
+  }, [state.kind, savingVisible]);
+
+  if (state.kind === "offline" || state.kind === "connecting") {
+    return state;
+  }
+  if (savingVisible) {
+    return { kind: "saving", pendingChanges: state.pendingChanges };
+  }
+  return { kind: "connected", pendingChanges: 0 };
+}
+
 export function ConnectionPill({ state }: { state: ConnectionPillState }) {
-  const isConnected = state.kind === "connected";
-  const isSaving = state.kind === "saving";
-  const isConnecting = state.kind === "connecting";
+  const displayState = useSmoothedConnectionState(state);
+  const isConnected = displayState.kind === "connected";
+  const isSaving = displayState.kind === "saving";
+  const isConnecting = displayState.kind === "connecting";
+  const isCompact = isConnected || isSaving;
   const dotClass = isConnected ? "bg-success" : "bg-warning";
 
   return (
@@ -44,16 +106,13 @@ export function ConnectionPill({ state }: { state: ConnectionPillState }) {
           render={
             <span
               tabIndex={0}
-              data-kind={state.kind}
-              aria-label={connectionPillLabel(state)}
+              data-kind={displayState.kind}
+              aria-label={connectionPillLabel(displayState)}
               className={cn(
-                "inline-flex h-7 shrink-0 cursor-default items-center gap-1.5 rounded-full px-2 text-[11.5px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                isConnected &&
-                  "text-muted-foreground hover:bg-muted/70 hover:text-foreground",
-                isSaving && "text-muted-foreground",
-                !isConnected &&
-                  !isSaving &&
-                  "border border-warning/25 bg-warning/10 text-warning"
+                "inline-flex h-7 shrink-0 cursor-default items-center gap-1.5 rounded-full text-[11.5px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                isCompact
+                  ? "w-7 justify-center px-0 text-muted-foreground hover:bg-muted/70 hover:text-foreground"
+                  : "border border-warning/25 bg-warning/10 px-2 text-warning"
               )}
             />
           }
@@ -61,7 +120,7 @@ export function ConnectionPill({ state }: { state: ConnectionPillState }) {
           {isSaving ? (
             <CircleNotch
               aria-hidden="true"
-              className="size-3 shrink-0 animate-spin text-muted-foreground"
+              className="size-3.5 shrink-0 animate-spin text-muted-foreground"
             />
           ) : (
             <span
@@ -73,16 +132,14 @@ export function ConnectionPill({ state }: { state: ConnectionPillState }) {
               )}
             />
           )}
-          <span className={cn(isConnected ? "hidden lg:inline" : "inline")}>
-            {connectionPillLabel(state)}
-          </span>
+          {!isCompact && <span>{connectionPillLabel(displayState)}</span>}
         </TooltipTrigger>
         <TooltipContent side="bottom">
-          {connectionTooltipCopy(state)}
+          {connectionTooltipCopy(displayState)}
         </TooltipContent>
       </Tooltip>
       <span role="status" aria-live="polite" className="sr-only">
-        {connectionStateAnnouncement(state)}
+        {connectionStateAnnouncement(displayState)}
       </span>
     </>
   );

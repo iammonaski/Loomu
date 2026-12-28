@@ -96,10 +96,10 @@ export function ExportMenu({
               render={
                 <Button
                   variant="ghost"
-                  size="sm"
+                  size="icon"
                   aria-label="Export page"
                   disabled={disabled}
-                  className="h-8 gap-1.5 rounded-lg px-2 text-[13px] text-muted-foreground hover:bg-muted/80 hover:text-foreground data-[popup-open]:bg-muted data-[popup-open]:text-foreground"
+                  className="size-7 rounded-lg text-muted-foreground hover:bg-muted/80 hover:text-foreground data-[popup-open]:bg-muted data-[popup-open]:text-foreground"
                 />
               }
             >
@@ -108,7 +108,6 @@ export function ExportMenu({
               ) : (
                 <Export className="size-4" />
               )}
-              <span className="hidden xl:inline">Export</span>
             </DropdownMenuTrigger>
           }
         />

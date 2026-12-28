@@ -149,7 +149,7 @@ export function PageTopBar({
   }
 
   return (
-    <header className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-border/80 bg-background/92 px-2 pt-[env(safe-area-inset-top)] backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:px-3.5">
+    <header className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-border/80 bg-background/92 px-2 pt-[env(safe-area-inset-top)] backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:h-11 sm:px-3">
       {/* Left: sidebar trigger + breadcrumb navigation */}
       <div className="flex min-w-0 flex-1 items-center gap-1">
         <WorkspaceSidebarTrigger className="shrink-0" />
@@ -228,7 +228,7 @@ export function PageTopBar({
       </div>
 
       {/* Right: grouped status, presence, collaboration & document actions */}
-      <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+      <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
         {/* Sync status */}
         <ConnectionPill state={pill} />
 
@@ -344,7 +344,7 @@ export function PageTopBar({
         )}
 
         {/* Collaboration controls (desktop/tablet; moved to overflow menu on phone) */}
-        <div className="hidden items-center gap-1 sm:flex">
+        <div className="hidden items-center gap-0.5 sm:flex">
           <CallButton workspaceId={workspaceId} canJoin={canJoinCall} />
 
           {canShare && (
@@ -356,7 +356,7 @@ export function PageTopBar({
                     size="sm"
                     aria-label="Share workspace"
                     onClick={() => setMembersOpen(true)}
-                    className="h-8 gap-1.5 rounded-lg px-2 text-[13px] font-medium text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                    className="h-7 gap-1.5 rounded-lg px-2 text-[12.5px] font-medium text-muted-foreground hover:bg-muted/80 hover:text-foreground"
                   />
                 }
               >
@@ -372,7 +372,7 @@ export function PageTopBar({
 
         <div
           aria-hidden="true"
-          className="mx-0.5 hidden h-4 w-px bg-border/80 sm:block"
+          className="mx-0.5 hidden h-3.5 w-px bg-border/80 sm:block"
         />
 
         {/* Document utility controls */}
@@ -386,7 +386,7 @@ export function PageTopBar({
                 aria-expanded={commentsOpen}
                 onClick={onToggleComments}
                 className={cn(
-                  "h-9 gap-1.5 rounded-lg px-2.5 text-[13px] transition-colors sm:h-8 sm:px-2",
+                  "h-9 gap-1 rounded-lg px-2 text-[12.5px] transition-colors sm:h-7 sm:px-1.5",
                   commentsOpen
                     ? "bg-muted text-foreground"
                     : "text-muted-foreground hover:bg-muted/80 hover:text-foreground"
@@ -395,11 +395,11 @@ export function PageTopBar({
             }
           >
             <ChatCircle
-              className="size-[17px]"
+              className="size-4"
               weight={commentsOpen ? "fill" : "regular"}
             />
             {openCommentCount > 0 && (
-              <span className="rounded-full bg-primary/15 px-1.5 py-px text-[11px] font-medium tabular-nums text-primary">
+              <span className="rounded-full bg-primary/15 px-1.5 py-px text-[10.5px] font-medium tabular-nums text-primary">
                 {openCommentCount}
               </span>
             )}
@@ -413,7 +413,7 @@ export function PageTopBar({
           <ExportMenu editor={editor} title={pageTitle} />
         </div>
 
-        <NotificationsBell workspaceId={workspaceId} />
+        <NotificationsBell workspaceId={workspaceId} className="sm:size-7" />
 
         <DropdownMenu>
           <Tooltip>
@@ -425,11 +425,11 @@ export function PageTopBar({
                       variant="ghost"
                       size="icon"
                       aria-label="More document actions"
-                      className="size-9 rounded-lg text-muted-foreground hover:bg-muted/80 hover:text-foreground data-[popup-open]:bg-muted data-[popup-open]:text-foreground sm:size-8"
+                      className="size-9 rounded-lg text-muted-foreground hover:bg-muted/80 hover:text-foreground data-[popup-open]:bg-muted data-[popup-open]:text-foreground sm:size-7"
                     />
                   }
                 >
-                  <DotsThree className="size-[18px]" weight="bold" />
+                  <DotsThree className="size-4" weight="bold" />
                 </DropdownMenuTrigger>
               }
             />
