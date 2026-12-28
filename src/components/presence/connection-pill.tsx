@@ -14,14 +14,11 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
-/**
- * Wait before surfacing "saving" so normal sub-second WebSocket round-trips
- * stay calm on the green dot instead of flickering on every keystroke.
- */
-const SAVING_SHOW_DELAY_MS = 500;
+/** Show the spinner immediately (async tick) so local fast syncs remain visible. */
+const SAVING_SHOW_DELAY_MS = 0;
 
-/** Once "saving" appears, hold it briefly so it never blinks off abruptly. */
-const SAVING_MIN_DISPLAY_MS = 600;
+/** Hold the spinner smoothly so rapid typing reads as one continuous sync. */
+const SAVING_MIN_DISPLAY_MS = 900;
 
 function connectionTooltipCopy(state: ConnectionPillState): string {
   if (state.kind === "connected") {
@@ -96,7 +93,6 @@ export function ConnectionPill({ state }: { state: ConnectionPillState }) {
   const isConnected = displayState.kind === "connected";
   const isSaving = displayState.kind === "saving";
   const isConnecting = displayState.kind === "connecting";
-  const isCompact = isConnected || isSaving;
   const dotClass = isConnected ? "bg-success" : "bg-warning";
 
   return (
@@ -110,9 +106,12 @@ export function ConnectionPill({ state }: { state: ConnectionPillState }) {
               aria-label={connectionPillLabel(displayState)}
               className={cn(
                 "inline-flex h-7 shrink-0 cursor-default items-center gap-1.5 rounded-full text-[11.5px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                isCompact
-                  ? "w-7 justify-center px-0 text-muted-foreground hover:bg-muted/70 hover:text-foreground"
-                  : "border border-warning/25 bg-warning/10 px-2 text-warning"
+                isConnected &&
+                  "w-7 justify-center px-0 text-muted-foreground hover:bg-muted/70 hover:text-foreground",
+                isSaving && "px-2 text-muted-foreground",
+                !isConnected &&
+                  !isSaving &&
+                  "border border-warning/25 bg-warning/10 px-2 text-warning"
               )}
             />
           }
@@ -120,7 +119,7 @@ export function ConnectionPill({ state }: { state: ConnectionPillState }) {
           {isSaving ? (
             <CircleNotch
               aria-hidden="true"
-              className="size-3.5 shrink-0 animate-spin text-muted-foreground"
+              className="size-3 shrink-0 animate-spin text-muted-foreground"
             />
           ) : (
             <span
@@ -132,7 +131,7 @@ export function ConnectionPill({ state }: { state: ConnectionPillState }) {
               )}
             />
           )}
-          {!isCompact && <span>{connectionPillLabel(displayState)}</span>}
+          {!isConnected && <span>{connectionPillLabel(displayState)}</span>}
         </TooltipTrigger>
         <TooltipContent side="bottom">
           {connectionTooltipCopy(displayState)}
