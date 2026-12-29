@@ -97,6 +97,7 @@ import { groupPresenceByPage } from "@/domain/presence";
 import { buildTree, getDescendantIds, type TreePageNode } from "@/domain/tree";
 
 const ROOT_DESTINATION = "__root__";
+const MAX_VISIBLE_WORKSPACES = 4;
 const EXPANDED_STORAGE_PREFIX = "syncora.sidebar.expanded.";
 const EMPTY_EXPANDED_SNAPSHOT = "[]";
 const expandedListeners = new Set<() => void>();
@@ -277,12 +278,17 @@ export function Sidebar({
     const others = list.filter((ws) => ws.id !== workspaceId);
     return [...current, ...others];
   }, [workspacesQuery.data, workspaceId]);
-  const showWorkspaceSearch = allWorkspaces.length > 5;
+  const showWorkspaceSearch = allWorkspaces.length > MAX_VISIBLE_WORKSPACES;
+  const trimmedWorkspaceSearch = workspaceSearch.trim().toLowerCase();
   const filteredWorkspaces = useMemo(() => {
-    const query = workspaceSearch.trim().toLowerCase();
-    if (!query) return allWorkspaces;
-    return allWorkspaces.filter((ws) => ws.name.toLowerCase().includes(query));
-  }, [allWorkspaces, workspaceSearch]);
+    if (!trimmedWorkspaceSearch) return allWorkspaces;
+    return allWorkspaces.filter((ws) =>
+      ws.name.toLowerCase().includes(trimmedWorkspaceSearch)
+    );
+  }, [allWorkspaces, trimmedWorkspaceSearch]);
+  const visibleWorkspaces = filteredWorkspaces.slice(0, MAX_VISIBLE_WORKSPACES);
+  const hiddenWorkspaceCount =
+    filteredWorkspaces.length - visibleWorkspaces.length;
   const canWrite =
     workspaceQuery.data?.role === "owner" ||
     workspaceQuery.data?.role === "editor";
@@ -1005,13 +1011,13 @@ export function Sidebar({
                       </div>
                     </div>
                   )}
-                  <div className="max-h-52 overflow-y-auto">
-                    {filteredWorkspaces.length === 0 ? (
+                  <div className="space-y-0.5">
+                    {visibleWorkspaces.length === 0 ? (
                       <p className="px-2.5 py-2 text-xs text-muted-foreground">
                         No matching workspaces
                       </p>
                     ) : (
-                      filteredWorkspaces.map((ws) => {
+                      visibleWorkspaces.map((ws) => {
                         const initial =
                           ws.name.trim().charAt(0).toUpperCase() || "W";
                         const isCurrent = ws.id === workspaceId;
@@ -1043,6 +1049,14 @@ export function Sidebar({
                         );
                       })
                     )}
+                    {hiddenWorkspaceCount > 0 && (
+                      <p className="px-2.5 pt-1 text-[11px] text-muted-foreground">
+                        +{hiddenWorkspaceCount} more —{" "}
+                        {trimmedWorkspaceSearch
+                          ? "refine filter"
+                          : "filter or view all"}
+                      </p>
+                    )}
                   </div>
                 </DropdownMenuGroup>
               </>
@@ -1055,7 +1069,12 @@ export function Sidebar({
               }}
             >
               <SquaresFour className="size-4" />
-              All workspaces
+              <span className="min-w-0 flex-1">All workspaces</span>
+              {allWorkspaces.length > MAX_VISIBLE_WORKSPACES && (
+                <span className="text-xs tabular-nums text-muted-foreground">
+                  {allWorkspaces.length}
+                </span>
+              )}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
