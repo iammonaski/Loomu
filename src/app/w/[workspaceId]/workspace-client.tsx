@@ -59,7 +59,7 @@ function PresenceDots({ viewers }: { viewers: PresenceUser[] }) {
   );
 }
 
-function WorkspaceLoading() {
+export function WorkspaceLoading() {
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-5 py-10 sm:px-10 sm:py-14">
       <div className="flex items-start gap-4">
