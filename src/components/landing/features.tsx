@@ -264,7 +264,7 @@ function OfflineToggleVisual() {
       </div>
 
       <div className="mt-1 flex items-center gap-2 font-mono text-[11px] text-muted-foreground">
-        <span>loom://local-first</span>
+        <span>loomu://local-first</span>
         <Copy className="size-3" />
       </div>
     </div>

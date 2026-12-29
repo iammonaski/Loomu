@@ -93,7 +93,7 @@ export function createHocuspocus(
       savePageDocumentState(db, pageId, state));
 
   return new Hocuspocus<CollabContext>({
-    name: "Loom",
+    name: "Loomu",
     debounce: options.debounce ?? 2000,
     maxDebounce: options.maxDebounce ?? 10000,
     onConnect: async (data) => {

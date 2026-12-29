@@ -79,7 +79,7 @@ export function SignInPanel({
         {asDialog ? (
           <>
             <DialogTitle className="text-[22px] leading-tight font-medium tracking-[-0.03em] text-foreground">
-              Sign in to Loom
+              Sign in to Loomu
             </DialogTitle>
             <DialogDescription className="text-sm text-muted-foreground">
               Collaborative docs for your team
@@ -88,7 +88,7 @@ export function SignInPanel({
         ) : (
           <>
             <h1 className="text-[22px] leading-tight font-medium tracking-[-0.03em] text-foreground">
-              Sign in to Loom
+              Sign in to Loomu
             </h1>
             <p className="text-sm text-muted-foreground">
               Collaborative docs for your team

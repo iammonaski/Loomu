@@ -89,7 +89,7 @@ export function LandingHeader({ signedIn }: LandingHeaderProps) {
         >
           <LoomBadge />
           <span className="text-[15px] font-medium tracking-tight text-foreground">
-            Loom
+            Loomu
           </span>
         </Link>
 

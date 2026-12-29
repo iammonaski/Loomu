@@ -22,23 +22,23 @@ const appUrl = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
 
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
-  applicationName: "Loom",
+  applicationName: "Loomu",
   title: {
-    default: "Loom",
-    template: "%s — Loom",
+    default: "Loomu",
+    template: "%s — Loomu",
   },
   description:
     "A calm collaborative workspace for your team's docs. Live cursors, inline comments, offline support, and voice calls.",
   openGraph: {
     type: "website",
-    siteName: "Loom",
-    title: "Loom — Write together, always in sync",
+    siteName: "Loomu",
+    title: "Loomu — Write together, always in sync",
     description:
       "A calm collaborative workspace for your team's docs. Live cursors, inline comments, offline support, and voice calls.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Loom — Write together, always in sync",
+    title: "Loomu — Write together, always in sync",
     description:
       "A calm collaborative workspace for your team's docs. Live cursors, inline comments, offline support, and voice calls.",
   },

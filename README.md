@@ -1,4 +1,4 @@
-# Loom
+# Loomu
 
 Notion-style collaborative docs workspace: workspaces with invite links and roles, a nested page tree, live multi-user block editing with cursors, presence and comments, and workspace voice calls.
 

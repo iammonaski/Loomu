@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: loom
+    name: loomu
     runtime: node
     plan: free
     buildCommand: bun install --frozen-lockfile && bun run build

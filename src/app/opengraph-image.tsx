@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Loom — Collaborative docs workspace";
+export const alt = "Loomu — Collaborative docs workspace";
 export const size = {
   width: 1200,
   height: 630,
@@ -117,7 +117,7 @@ export default function OpenGraphImage() {
             color: "#171717",
           }}
         >
-          Loom
+          Loomu
         </span>
       </div>
 
@@ -198,7 +198,7 @@ export default function OpenGraphImage() {
             display: "flex",
           }}
         >
-          loom.onrender.com
+          loomu.onrender.com
         </div>
       </div>
     </div>,

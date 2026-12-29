@@ -32,7 +32,7 @@ export function ClosingCta({ signedIn }: ClosingCtaProps) {
           <div className="relative">
             <div className="mx-auto flex items-center justify-center gap-2">
               <LoomBadge variant="inverted" />
-              <span className="text-sm font-medium tracking-tight">Loom</span>
+              <span className="text-sm font-medium tracking-tight">Loomu</span>
             </div>
 
             <h2 className="mx-auto mt-7 max-w-xl text-balance text-2xl font-medium tracking-[-0.025em] sm:text-4xl">

@@ -1,7 +1,7 @@
 import type { SVGProps } from "react";
 import { cn } from "@/lib/utils";
 
-/** Geometric diagonal-pill brand mark for Loom (viewBox 40×48). */
+/** Geometric diagonal-pill brand mark for Loomu (viewBox 40×48). */
 export function LoomMark({ className, ...props }: SVGProps<SVGSVGElement>) {
   return (
     <svg

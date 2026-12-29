@@ -25,7 +25,7 @@ export function SiteFooter({ signedIn }: SiteFooterProps) {
             >
               <LoomBadge />
               <span className="text-[15px] font-medium tracking-tight text-foreground">
-                Loom
+                Loomu
               </span>
             </Link>
 
@@ -99,7 +99,7 @@ export function SiteFooter({ signedIn }: SiteFooterProps) {
 
         {/* Bottom bar */}
         <div className="mt-14 flex flex-col gap-3 border-t border-border/60 pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-muted-foreground">© 2026 Loom</p>
+          <p className="text-xs text-muted-foreground">© 2026 Loomu</p>
           <p className="font-mono text-xs text-muted-foreground">
             Built with Yjs, Hocuspocus &amp; BlockNote
           </p>
