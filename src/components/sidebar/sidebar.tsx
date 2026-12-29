@@ -248,6 +248,7 @@ export function Sidebar({
   const autoExpandedForRef = useRef<string | null>(null);
   const [findOpen, setFindOpen] = useState(false);
   const [membersOpen, setMembersOpen] = useState(false);
+  const [workspaceSearch, setWorkspaceSearch] = useState("");
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState("");
   const [moveTarget, setMoveTarget] = useState<MoveTarget | null>(null);
@@ -270,6 +271,18 @@ export function Sidebar({
   const isTrash = pathname === `/w/${workspaceId}/trash`;
   const workspaceName = workspaceQuery.data?.name ?? "Workspace";
   const workspaceInitial = workspaceName.trim().charAt(0).toUpperCase() || "W";
+  const allWorkspaces = useMemo(() => {
+    const list = workspacesQuery.data ?? [];
+    const current = list.filter((ws) => ws.id === workspaceId);
+    const others = list.filter((ws) => ws.id !== workspaceId);
+    return [...current, ...others];
+  }, [workspacesQuery.data, workspaceId]);
+  const showWorkspaceSearch = allWorkspaces.length > 5;
+  const filteredWorkspaces = useMemo(() => {
+    const query = workspaceSearch.trim().toLowerCase();
+    if (!query) return allWorkspaces;
+    return allWorkspaces.filter((ws) => ws.name.toLowerCase().includes(query));
+  }, [allWorkspaces, workspaceSearch]);
   const canWrite =
     workspaceQuery.data?.role === "owner" ||
     workspaceQuery.data?.role === "editor";
@@ -923,7 +936,11 @@ export function Sidebar({
       )}
     >
       <div className="flex h-12 shrink-0 items-center gap-1 px-2.5">
-        <DropdownMenu>
+        <DropdownMenu
+          onOpenChange={(open) => {
+            if (!open) setWorkspaceSearch("");
+          }}
+        >
           <DropdownMenuTrigger
             render={
               <button
@@ -939,68 +956,97 @@ export function Sidebar({
             <span className="min-w-0 flex-1 truncate">{workspaceName}</span>
             <CaretUpDown className="size-3.5 shrink-0 text-muted-foreground" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-56">
-            {workspacesQuery.data && workspacesQuery.data.length > 0 && (
+          <DropdownMenuContent align="start" className="w-60">
+            <DropdownMenuGroup>
+              <DropdownMenuItem
+                onClick={() => {
+                  onNavigate?.();
+                  router.push(`/w/${workspaceId}`);
+                }}
+              >
+                <House className="size-4" />
+                Workspace home
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setMembersOpen(true)}>
+                <UsersThree className="size-4" />
+                Members
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  onNavigate?.();
+                  router.push(`/w/${workspaceId}/settings`);
+                }}
+              >
+                <GearSix className="size-4" />
+                Workspace settings
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
+            {allWorkspaces.length > 0 && (
               <>
-                <DropdownMenuGroup>
-                  <DropdownMenuLabel>Workspaces</DropdownMenuLabel>
-                  {workspacesQuery.data.map((ws) => {
-                    const initial =
-                      ws.name.trim().charAt(0).toUpperCase() || "W";
-                    const isCurrent = ws.id === workspaceId;
-                    return (
-                      <DropdownMenuItem
-                        key={ws.id}
-                        onClick={() => {
-                          onNavigate?.();
-                          if (!isCurrent) router.push(`/w/${ws.id}`);
-                        }}
-                      >
-                        <span
-                          className={cn(
-                            "flex size-5 shrink-0 items-center justify-center rounded-md text-[10px] font-semibold ring-1 ring-inset",
-                            isCurrent
-                              ? "bg-primary/15 text-primary ring-primary/25"
-                              : "bg-muted text-foreground ring-border/70"
-                          )}
-                        >
-                          {initial}
-                        </span>
-                        <span className="min-w-0 flex-1 truncate">
-                          {ws.name}
-                        </span>
-                        {isCurrent && (
-                          <Check className="size-4 shrink-0 text-primary" />
-                        )}
-                      </DropdownMenuItem>
-                    );
-                  })}
-                </DropdownMenuGroup>
                 <DropdownMenuSeparator />
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel>Switch workspace</DropdownMenuLabel>
+                  {showWorkspaceSearch && (
+                    <div className="px-1 pb-1.5">
+                      <div className="relative">
+                        <MagnifyingGlass className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                        <Input
+                          value={workspaceSearch}
+                          onChange={(e) => setWorkspaceSearch(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key !== "Escape") {
+                              e.stopPropagation();
+                            }
+                          }}
+                          placeholder="Filter workspaces"
+                          aria-label="Filter workspaces"
+                          className="h-8 rounded-lg pl-8 text-xs"
+                        />
+                      </div>
+                    </div>
+                  )}
+                  <div className="max-h-52 overflow-y-auto">
+                    {filteredWorkspaces.length === 0 ? (
+                      <p className="px-2.5 py-2 text-xs text-muted-foreground">
+                        No matching workspaces
+                      </p>
+                    ) : (
+                      filteredWorkspaces.map((ws) => {
+                        const initial =
+                          ws.name.trim().charAt(0).toUpperCase() || "W";
+                        const isCurrent = ws.id === workspaceId;
+                        return (
+                          <DropdownMenuItem
+                            key={ws.id}
+                            onClick={() => {
+                              onNavigate?.();
+                              if (!isCurrent) router.push(`/w/${ws.id}`);
+                            }}
+                          >
+                            <span
+                              className={cn(
+                                "flex size-5 shrink-0 items-center justify-center rounded-md text-[10px] font-semibold ring-1 ring-inset",
+                                isCurrent
+                                  ? "bg-primary/15 text-primary ring-primary/25"
+                                  : "bg-muted text-foreground ring-border/70"
+                              )}
+                            >
+                              {initial}
+                            </span>
+                            <span className="min-w-0 flex-1 truncate">
+                              {ws.name}
+                            </span>
+                            {isCurrent && (
+                              <Check className="size-4 shrink-0 text-primary" />
+                            )}
+                          </DropdownMenuItem>
+                        );
+                      })
+                    )}
+                  </div>
+                </DropdownMenuGroup>
               </>
             )}
-            <DropdownMenuItem
-              onClick={() => {
-                onNavigate?.();
-                router.push(`/w/${workspaceId}`);
-              }}
-            >
-              <House className="size-4" />
-              Workspace home
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setMembersOpen(true)}>
-              <UsersThree className="size-4" />
-              Members
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() => {
-                onNavigate?.();
-                router.push(`/w/${workspaceId}/settings`);
-              }}
-            >
-              <GearSix className="size-4" />
-              Workspace settings
-            </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem
               onClick={() => {
