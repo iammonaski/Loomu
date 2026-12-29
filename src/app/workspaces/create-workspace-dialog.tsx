@@ -131,23 +131,19 @@ export function CreateWorkspaceDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-          <DialogHeader>
-            <DialogTitle>Create workspace</DialogTitle>
-            <DialogDescription>
-              A dedicated space for your docs, pages, and teammates
-            </DialogDescription>
-          </DialogHeader>
+      <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-[440px]">
+        <form onSubmit={handleSubmit} noValidate>
+          <div className="space-y-5 p-5 sm:p-6">
+            <DialogHeader className="gap-1.5">
+              <DialogTitle className="text-lg font-medium tracking-tight">
+                Create workspace
+              </DialogTitle>
+              <DialogDescription className="text-sm text-muted-foreground">
+                A dedicated space for your docs, pages, and teammates
+              </DialogDescription>
+            </DialogHeader>
 
-          <div className="flex items-start gap-3.5">
-            <div
-              aria-hidden="true"
-              className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-secondary text-base font-medium text-foreground transition-colors"
-            >
-              {getWorkspaceInitial(name)}
-            </div>
-            <div className="min-w-0 flex-1 space-y-1.5">
+            <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <label
                   htmlFor="workspace-name-input"
@@ -159,44 +155,57 @@ export function CreateWorkspaceDialog({
                   {name.length}/{MAX_NAME_LENGTH}
                 </span>
               </div>
-              <Input
-                id="workspace-name-input"
-                value={name}
-                onChange={(event) => {
-                  setName(event.target.value);
-                  if (errorMessage) setErrorMessage(null);
-                }}
-                placeholder="Product engineering"
-                className="h-10 rounded-xl"
-                maxLength={MAX_NAME_LENGTH}
-                disabled={createWorkspace.isPending}
-                aria-invalid={errorMessage ? true : undefined}
-                aria-describedby={
-                  errorMessage ? "workspace-name-error" : undefined
-                }
-                autoFocus
-              />
+
+              <div className="flex items-center gap-3">
+                <div
+                  aria-hidden="true"
+                  className={`flex size-10 shrink-0 items-center justify-center rounded-xl text-sm font-medium ring-1 ring-inset transition-colors ${
+                    trimmed
+                      ? "bg-primary/15 text-primary ring-primary/25"
+                      : "bg-muted text-muted-foreground ring-border/70"
+                  }`}
+                >
+                  {getWorkspaceInitial(name)}
+                </div>
+                <Input
+                  id="workspace-name-input"
+                  value={name}
+                  onChange={(event) => {
+                    setName(event.target.value);
+                    if (errorMessage) setErrorMessage(null);
+                  }}
+                  placeholder="Product engineering"
+                  className="h-10 rounded-xl"
+                  maxLength={MAX_NAME_LENGTH}
+                  disabled={createWorkspace.isPending}
+                  aria-invalid={errorMessage ? true : undefined}
+                  aria-describedby={
+                    errorMessage ? "workspace-name-error" : undefined
+                  }
+                  autoFocus
+                />
+              </div>
+
+              {errorMessage && (
+                <div
+                  id="workspace-name-error"
+                  role="alert"
+                  className="flex items-start gap-2 rounded-xl border border-destructive/25 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+                >
+                  <WarningCircle
+                    className="mt-0.5 size-3.5 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>{errorMessage}</span>
+                </div>
+              )}
             </div>
           </div>
 
-          {errorMessage && (
-            <div
-              id="workspace-name-error"
-              role="alert"
-              className="flex items-start gap-2 rounded-xl border border-destructive/25 bg-destructive/10 px-3 py-2 text-xs text-destructive"
-            >
-              <WarningCircle
-                className="mt-0.5 size-3.5 shrink-0"
-                aria-hidden="true"
-              />
-              <span>{errorMessage}</span>
-            </div>
-          )}
-
-          <DialogFooter>
+          <DialogFooter className="m-0 rounded-none border-t border-border/70 bg-muted/30 px-5 py-3.5 sm:px-6">
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               onClick={() => handleOpenChange(false)}
               disabled={createWorkspace.isPending}
               className="h-9 rounded-full px-4"

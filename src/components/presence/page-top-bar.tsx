@@ -16,7 +16,7 @@ import {
   LockOpen,
   Phone,
   PhoneCall,
-  ShareNetwork,
+  UserPlus,
 } from "@phosphor-icons/react/dist/ssr";
 import { toast } from "sonner";
 import { useTRPC } from "@/client/trpc";
@@ -30,7 +30,7 @@ import { presenceTextColor } from "@/domain/colors";
 import { initialsForName, presenceForPage } from "@/domain/presence";
 import { useWorkspacePresence } from "@/components/presence/workspace-presence";
 import { ConnectionPill } from "@/components/presence/connection-pill";
-import { ExportMenu } from "@/components/presence/export-menu";
+import { ExportSubMenu } from "@/components/presence/export-menu";
 import { WorkspaceSidebarTrigger } from "@/components/layout/workspace-frame";
 import {
   Avatar,
@@ -336,46 +336,39 @@ export function PageTopBar({
           </Popover>
         )}
 
-        {(canJoinCall || canShare) && (
-          <div
-            aria-hidden="true"
-            className="mx-0.5 hidden h-4 w-px bg-border/80 sm:block"
-          />
+        {/* Invite primary CTA (desktop/tablet; moved to overflow menu on phone) */}
+        {canShare && (
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-label="Invite members"
+                  onClick={() => setMembersOpen(true)}
+                  className="hidden h-7 gap-1.5 rounded-lg px-2 text-[12.5px] font-medium text-muted-foreground hover:bg-muted/80 hover:text-foreground sm:inline-flex"
+                />
+              }
+            >
+              <UserPlus className="size-4" />
+              <span className="hidden lg:inline">Invite</span>
+            </TooltipTrigger>
+            <TooltipContent side="bottom">
+              Invite teammates and manage members
+            </TooltipContent>
+          </Tooltip>
         )}
-
-        {/* Collaboration controls (desktop/tablet; moved to overflow menu on phone) */}
-        <div className="hidden items-center gap-0.5 sm:flex">
-          <CallButton workspaceId={workspaceId} canJoin={canJoinCall} />
-
-          {canShare && (
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    aria-label="Share workspace"
-                    onClick={() => setMembersOpen(true)}
-                    className="h-7 gap-1.5 rounded-lg px-2 text-[12.5px] font-medium text-muted-foreground hover:bg-muted/80 hover:text-foreground"
-                  />
-                }
-              >
-                <ShareNetwork className="size-4" />
-                <span className="hidden lg:inline">Share</span>
-              </TooltipTrigger>
-              <TooltipContent side="bottom">
-                Invite teammates and manage members
-              </TooltipContent>
-            </Tooltip>
-          )}
-        </div>
 
         <div
           aria-hidden="true"
-          className="mx-0.5 hidden h-3.5 w-px bg-border/80 sm:block"
+          className="mx-1 hidden h-4 w-px bg-border/80 sm:block"
         />
 
-        {/* Document utility controls */}
+        {/* Utility icon cluster */}
+        <div className="hidden items-center sm:flex">
+          <CallButton workspaceId={workspaceId} canJoin={canJoinCall} compact />
+        </div>
+
         <Tooltip>
           <TooltipTrigger
             render={
@@ -409,10 +402,6 @@ export function PageTopBar({
           </TooltipContent>
         </Tooltip>
 
-        <div className="hidden sm:block">
-          <ExportMenu editor={editor} title={pageTitle} />
-        </div>
-
         <NotificationsBell workspaceId={workspaceId} className="sm:size-7" />
 
         <DropdownMenu>
@@ -441,8 +430,8 @@ export function PageTopBar({
                 className="sm:hidden"
                 onClick={() => setMembersOpen(true)}
               >
-                <ShareNetwork className="size-4" />
-                Share workspace
+                <UserPlus className="size-4" />
+                Invite members
               </DropdownMenuItem>
             )}
             {canJoinCall &&
@@ -459,6 +448,7 @@ export function PageTopBar({
               <LinkSimple className="size-4" />
               Copy page link
             </DropdownMenuItem>
+            <ExportSubMenu editor={editor} title={pageTitle} />
             <DropdownMenuItem onClick={onToggleComments}>
               <ChatCircle className="size-4" />
               {commentsOpen ? "Hide comments" : "Show comments"}

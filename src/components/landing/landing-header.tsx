@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import { AuthTrigger } from "@/components/auth/auth-dialog";
+import { LoomBadge } from "@/components/brand/loom-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/utils";
 
@@ -86,11 +87,9 @@ export function LandingHeader({ signedIn }: LandingHeaderProps) {
           href="/"
           className="flex shrink-0 items-center gap-2.5 rounded-full focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
-          <span className="flex size-7 items-center justify-center rounded-full bg-primary text-xs font-medium text-primary-foreground">
-            S
-          </span>
+          <LoomBadge />
           <span className="text-[15px] font-medium tracking-tight text-foreground">
-            Syncora
+            Loom
           </span>
         </Link>
 

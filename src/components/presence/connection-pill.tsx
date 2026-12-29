@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CircleNotch } from "@phosphor-icons/react/dist/ssr";
+import { CircleNotch, CloudCheck } from "@phosphor-icons/react/dist/ssr";
 import {
   connectionPillLabel,
   connectionStateAnnouncement,
@@ -107,7 +107,7 @@ export function ConnectionPill({ state }: { state: ConnectionPillState }) {
               className={cn(
                 "inline-flex h-7 shrink-0 cursor-default items-center gap-1.5 rounded-full text-[11.5px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                 isConnected &&
-                  "w-7 justify-center px-0 text-muted-foreground hover:bg-muted/70 hover:text-foreground",
+                  "px-1.5 text-muted-foreground hover:bg-muted/70 hover:text-foreground sm:px-2",
                 isSaving && "px-2 text-muted-foreground",
                 !isConnected &&
                   !isSaving &&
@@ -121,6 +121,11 @@ export function ConnectionPill({ state }: { state: ConnectionPillState }) {
               aria-hidden="true"
               className="size-3 shrink-0 animate-spin text-muted-foreground"
             />
+          ) : isConnected ? (
+            <CloudCheck
+              aria-hidden="true"
+              className="size-3.5 shrink-0 text-success"
+            />
           ) : (
             <span
               aria-hidden="true"
@@ -131,7 +136,13 @@ export function ConnectionPill({ state }: { state: ConnectionPillState }) {
               )}
             />
           )}
-          {!isConnected && <span>{connectionPillLabel(displayState)}</span>}
+          {isConnected ? (
+            <span className="hidden text-muted-foreground sm:inline">
+              Synced
+            </span>
+          ) : (
+            <span>{connectionPillLabel(displayState)}</span>
+          )}
         </TooltipTrigger>
         <TooltipContent side="bottom">
           {connectionTooltipCopy(displayState)}

@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { isTRPCClientError } from "@trpc/client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowsClockwise,
+  Check,
   CircleNotch,
   Copy,
   LinkSimple,
@@ -32,6 +33,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { pickUserColor, presenceTextColor } from "@/domain/colors";
 import { MAX_WORKSPACE_MEMBERS } from "@/domain/membership";
 import type { WorkspaceRoleValue } from "@/shared/schemas";
 
@@ -91,6 +93,17 @@ export function MembersDialog({
   const [confirmingRegenerate, setConfirmingRegenerate] = useState(false);
   const [removeTarget, setRemoveTarget] = useState<RemoveTarget | null>(null);
   const [removeAnchor, setRemoveAnchor] = useState<HTMLElement | null>(null);
+  const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+  const titleRef = useRef<HTMLHeadingElement | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   const workspaceQuery = useQuery({
     ...trpc.workspaces.get.queryOptions({ workspaceId }),
@@ -138,6 +151,7 @@ export function MembersDialog({
       onSuccess: async () => {
         await invalidateWorkspace();
         setConfirmingRegenerate(false);
+        setCopied(false);
         toast.success("Invite link regenerated");
       },
       onError: () => toast.error("Couldn't regenerate the link. Try again"),
@@ -184,6 +198,14 @@ export function MembersDialog({
     if (!inviteUrl) return;
     try {
       await navigator.clipboard.writeText(inviteUrl);
+      setCopied(true);
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => {
+        setCopied(false);
+        copyTimerRef.current = null;
+      }, 1800);
       toast.success("Invite link copied");
     } catch {
       toast.error("Couldn't copy the link. Try again");
@@ -194,232 +216,257 @@ export function MembersDialog({
     <Dialog
       open={open}
       onOpenChange={(nextOpen, eventDetails) => {
-        // While the remove confirmation is open, Escape and outside presses
+        // While a confirmation popover is open, Escape and outside presses
         // dismiss the confirmation, not the members dialog underneath.
-        if (!nextOpen && activeRemoveTarget) {
+        if (!nextOpen && (activeRemoveTarget || confirmingRegenerate)) {
           eventDetails.cancel();
           return;
         }
         if (!nextOpen) {
           setConfirmingRegenerate(false);
           closeRemoveConfirm();
+          setCopied(false);
         }
         onOpenChange(nextOpen);
       }}
     >
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>Members</DialogTitle>
-          <DialogDescription>
-            {canShareInvite
-              ? workspaceFull
-                ? `Workspace is full (${MAX_WORKSPACE_MEMBERS} members max)`
-                : "Manage access and share the invite link"
-              : "People with access to this workspace"}
-          </DialogDescription>
-        </DialogHeader>
+      <DialogContent
+        initialFocus={titleRef}
+        className="gap-0 overflow-hidden p-0 sm:max-w-[460px]"
+      >
+        <div className="p-5 pb-4 sm:p-6 sm:pb-5">
+          <DialogHeader className="gap-1">
+            <DialogTitle
+              ref={titleRef}
+              tabIndex={-1}
+              className="text-lg font-medium tracking-tight outline-none"
+            >
+              Members
+            </DialogTitle>
+            <DialogDescription className="text-sm text-muted-foreground">
+              {canShareInvite
+                ? workspaceFull
+                  ? `Workspace is full (${MAX_WORKSPACE_MEMBERS} members max)`
+                  : "Manage access and share the invite link"
+                : "People with access to this workspace"}
+            </DialogDescription>
+          </DialogHeader>
 
-        {workspaceQuery.isLoading ? (
-          <div className="space-y-3" aria-hidden="true">
-            <Skeleton className="h-10 rounded-2xl" />
-            <Skeleton className="h-10 rounded-2xl" />
-            <Skeleton className="h-10 rounded-2xl" />
-          </div>
-        ) : !workspace ? (
-          <p className="text-sm text-muted-foreground" role="alert">
-            Couldn&apos;t load members
-          </p>
-        ) : (
-          <div className="space-y-5">
-            <div className="max-h-64 divide-y divide-border/60 overflow-y-auto">
-              {workspace.members.map((member) => {
-                const memberIsSoleOwner = soleOwner && member.role === "owner";
-                const isCurrentUser = member.userId === currentUserId;
-                const displayName = isCurrentUser
-                  ? `${member.name} (you)`
-                  : member.name;
-                return (
-                  <div
-                    key={member.userId}
-                    className="flex flex-wrap items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
-                  >
-                    <div className="flex min-w-0 items-center gap-3">
-                      <Avatar className="size-8">
-                        {member.image && (
-                          <AvatarImage src={member.image} alt="" />
-                        )}
-                        <AvatarFallback className="text-xs">
-                          {getInitials(member.name)}
-                        </AvatarFallback>
-                      </Avatar>
-                      <span className="truncate text-sm font-medium">
-                        {displayName}
-                      </span>
-                    </div>
-
-                    {isOwner ? (
-                      <div className="flex items-center gap-1.5">
-                        <Select
-                          items={roleItems}
-                          value={member.role}
-                          disabled={
-                            memberIsSoleOwner ||
-                            changeRole.isPending ||
-                            removeMember.isPending
-                          }
-                          onValueChange={(value) => {
-                            if (
-                              value === "owner" ||
-                              value === "editor" ||
-                              value === "viewer"
-                            ) {
-                              if (memberIsSoleOwner) return;
-                              changeRole.mutate({
-                                workspaceId,
-                                userId: member.userId,
-                                role: value,
-                              });
-                            }
-                          }}
-                        >
-                          <SelectTrigger
-                            size="sm"
-                            aria-label={`Role for ${member.name}`}
-                            className="w-[104px] rounded-full"
-                          >
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="owner">Owner</SelectItem>
-                            <SelectItem value="editor">Editor</SelectItem>
-                            <SelectItem value="viewer">Viewer</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={(event) =>
-                            openRemoveConfirm(
-                              {
-                                userId: member.userId,
-                                name: member.name,
-                                isCurrentUser,
-                              },
-                              event.currentTarget
-                            )
-                          }
-                          disabled={
-                            memberIsSoleOwner ||
-                            changeRole.isPending ||
-                            removeMember.isPending
-                          }
-                          aria-label={`Remove ${member.name}`}
-                          title={
-                            memberIsSoleOwner
-                              ? "A workspace needs at least one owner"
-                              : undefined
-                          }
-                          className="size-8 rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                        >
-                          {removeMember.isPending &&
-                          removeMember.variables?.userId === member.userId ? (
-                            <CircleNotch
-                              className="size-4 animate-spin"
-                              aria-hidden="true"
-                            />
-                          ) : (
-                            <UserMinus className="size-4" />
-                          )}
-                        </Button>
-                      </div>
-                    ) : (
-                      <span className="text-sm text-muted-foreground">
-                        {roleLabel(member.role)}
-                      </span>
-                    )}
+          <div className="mt-5">
+            {workspaceQuery.isLoading ? (
+              <div className="space-y-2" aria-hidden="true">
+                <div className="flex items-center justify-between py-1.5">
+                  <div className="flex items-center gap-3">
+                    <Skeleton className="size-8 rounded-full" />
+                    <Skeleton className="h-4 w-32 rounded-md" />
                   </div>
-                );
-              })}
-            </div>
-
-            {canShareInvite && (
-              <div className="space-y-3 rounded-2xl border border-border bg-muted/30 p-3">
-                <div className="flex items-start gap-2.5">
-                  <span className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-border bg-background text-muted-foreground">
-                    <LinkSimple className="size-4" />
+                  <Skeleton className="h-6 w-14 rounded-full" />
+                </div>
+                <div className="flex items-center justify-between py-1.5">
+                  <div className="flex items-center gap-3">
+                    <Skeleton className="size-8 rounded-full" />
+                    <Skeleton className="h-4 w-28 rounded-md" />
+                  </div>
+                  <Skeleton className="h-8 w-24 rounded-lg" />
+                </div>
+              </div>
+            ) : !workspace ? (
+              <p className="py-4 text-sm text-muted-foreground" role="alert">
+                Couldn&apos;t load members
+              </p>
+            ) : (
+              <>
+                <div className="mb-2 flex items-center justify-between">
+                  <span className="text-xs font-medium text-muted-foreground">
+                    People with access
                   </span>
-                  <div className="min-w-0">
-                    <label
-                      htmlFor="invite-link"
-                      className="text-sm font-medium"
-                    >
-                      Invite link
-                    </label>
-                    <p className="text-xs text-muted-foreground">
-                      {workspaceFull
-                        ? "Remove a member to make room for someone new"
-                        : "Anyone with the link joins as an editor"}
-                    </p>
-                  </div>
+                  <span className="text-xs text-muted-foreground tabular-nums">
+                    {workspace.members.length} of {MAX_WORKSPACE_MEMBERS}
+                  </span>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <Input
-                    id="invite-link"
-                    readOnly
-                    value={inviteUrl}
-                    onFocus={(event) => event.currentTarget.select()}
-                    className="h-9 min-w-0 flex-1 rounded-xl bg-background font-mono text-xs"
-                  />
-                  <Button
-                    onClick={handleCopyInvite}
-                    disabled={workspaceFull}
-                    className="h-9 shrink-0 rounded-full px-3"
-                  >
-                    <Copy className="size-4" />
-                    <span className="hidden sm:inline">Copy</span>
-                    <span className="sr-only sm:hidden">Copy invite link</span>
-                  </Button>
-                </div>
+                <div className="-mx-2 max-h-60 space-y-0.5 overflow-y-auto">
+                  {workspace.members.map((member) => {
+                    const memberIsSoleOwner =
+                      soleOwner && member.role === "owner";
+                    const isCurrentUser = member.userId === currentUserId;
+                    const color = pickUserColor(member.userId);
+                    return (
+                      <div
+                        key={member.userId}
+                        className="group flex items-center justify-between gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-muted/50"
+                      >
+                        <div className="flex min-w-0 items-center gap-3">
+                          <Avatar className="size-8 shrink-0">
+                            {member.image && (
+                              <AvatarImage src={member.image} alt="" />
+                            )}
+                            <AvatarFallback
+                              className="text-xs font-medium"
+                              style={{
+                                backgroundColor: color,
+                                color: presenceTextColor(color),
+                              }}
+                            >
+                              {getInitials(member.name)}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="flex min-w-0 items-center gap-1.5">
+                            <span className="truncate text-sm font-medium text-foreground">
+                              {member.name}
+                            </span>
+                            {isCurrentUser && (
+                              <span className="shrink-0 text-xs text-muted-foreground">
+                                you
+                              </span>
+                            )}
+                          </div>
+                        </div>
 
-                {confirmingRegenerate ? (
-                  <div className="space-y-2 rounded-xl border border-border bg-background p-3">
-                    <p className="text-sm">Existing links will stop working</p>
-                    <div className="flex flex-wrap gap-2">
-                      <Button
-                        size="sm"
-                        onClick={() => regenerateInvite.mutate({ workspaceId })}
-                        disabled={regenerateInvite.isPending}
-                        className="h-8 rounded-full"
-                      >
-                        {regenerateInvite.isPending
-                          ? "Regenerating"
-                          : "Regenerate link"}
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => setConfirmingRegenerate(false)}
-                        disabled={regenerateInvite.isPending}
-                        className="h-8 rounded-full"
-                      >
-                        Cancel
-                      </Button>
-                    </div>
-                  </div>
-                ) : (
+                        {isOwner && !memberIsSoleOwner ? (
+                          <div className="flex shrink-0 items-center gap-1">
+                            <Select
+                              items={roleItems}
+                              value={member.role}
+                              disabled={
+                                changeRole.isPending || removeMember.isPending
+                              }
+                              onValueChange={(value) => {
+                                if (
+                                  value === "owner" ||
+                                  value === "editor" ||
+                                  value === "viewer"
+                                ) {
+                                  changeRole.mutate({
+                                    workspaceId,
+                                    userId: member.userId,
+                                    role: value,
+                                  });
+                                }
+                              }}
+                            >
+                              <SelectTrigger
+                                size="sm"
+                                aria-label={`Role for ${member.name}`}
+                                className="h-8 w-[96px] rounded-lg border-transparent bg-transparent text-xs font-medium text-muted-foreground shadow-none transition-colors hover:bg-muted hover:text-foreground focus-visible:border-ring"
+                              >
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="owner">Owner</SelectItem>
+                                <SelectItem value="editor">Editor</SelectItem>
+                                <SelectItem value="viewer">Viewer</SelectItem>
+                              </SelectContent>
+                            </Select>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={(event) =>
+                                openRemoveConfirm(
+                                  {
+                                    userId: member.userId,
+                                    name: member.name,
+                                    isCurrentUser,
+                                  },
+                                  event.currentTarget
+                                )
+                              }
+                              disabled={
+                                changeRole.isPending || removeMember.isPending
+                              }
+                              aria-label={`Remove ${member.name}`}
+                              className="size-8 rounded-lg text-muted-foreground/70 transition-colors hover:bg-destructive/10 hover:text-destructive"
+                            >
+                              {removeMember.isPending &&
+                              removeMember.variables?.userId ===
+                                member.userId ? (
+                                <CircleNotch
+                                  className="size-4 animate-spin"
+                                  aria-hidden="true"
+                                />
+                              ) : (
+                                <UserMinus className="size-4" />
+                              )}
+                            </Button>
+                          </div>
+                        ) : (
+                          <span className="shrink-0 pr-2 text-xs font-medium text-muted-foreground">
+                            {roleLabel(member.role)}
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+
+        {workspace && canShareInvite && (
+          <div className="space-y-2.5 border-t border-border/70 bg-muted/30 px-5 py-4 sm:px-6">
+            <div className="flex items-center justify-between gap-2">
+              <label
+                htmlFor="invite-link"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground"
+              >
+                <LinkSimple className="size-3.5 text-muted-foreground" />
+                Invite link
+              </label>
+              <ConfirmPopover
+                open={confirmingRegenerate}
+                onOpenChange={setConfirmingRegenerate}
+                side="top"
+                align="end"
+                collisionPadding={16}
+                title="Regenerate invite link?"
+                description="Anyone using the current link won't be able to join anymore."
+                confirmLabel="Regenerate"
+                cancelLabel="Keep link"
+                onConfirm={async () => {
+                  await regenerateInvite.mutateAsync({ workspaceId });
+                }}
+                trigger={
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={() => setConfirmingRegenerate(true)}
-                    className="h-8 rounded-full px-2 text-xs text-muted-foreground hover:text-foreground"
+                    disabled={regenerateInvite.isPending}
+                    className="h-7 gap-1 rounded-full px-2 text-xs text-muted-foreground hover:text-foreground"
                   >
                     <ArrowsClockwise className="size-3.5" />
-                    Regenerate link
+                    Regenerate
                   </Button>
+                }
+              />
+            </div>
+
+            <div className="flex items-center gap-2">
+              <Input
+                id="invite-link"
+                readOnly
+                value={inviteUrl}
+                onFocus={(event) => event.currentTarget.select()}
+                className="h-9 min-w-0 flex-1 rounded-xl bg-background font-mono text-xs text-muted-foreground"
+              />
+              <Button
+                onClick={handleCopyInvite}
+                disabled={workspaceFull}
+                className="h-9 shrink-0 rounded-full px-3.5"
+              >
+                {copied ? (
+                  <Check className="size-4" />
+                ) : (
+                  <Copy className="size-4" />
                 )}
-              </div>
-            )}
+                <span>{copied ? "Copied" : "Copy"}</span>
+              </Button>
+            </div>
+
+            <p className="text-[11px] text-muted-foreground">
+              {workspaceFull
+                ? "Remove a member to make room for someone new"
+                : "Anyone with this link joins as an editor"}
+            </p>
           </div>
         )}
 

@@ -6,6 +6,11 @@ import { useTRPC } from "@/client/trpc";
 import { useCall } from "@/components/call/call-provider";
 import { useWorkspacePresence } from "@/components/presence/workspace-presence";
 import { Button } from "@/components/ui/button";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { callParticipants } from "@/domain/presence";
 import { cn } from "@/lib/utils";
 
@@ -16,9 +21,12 @@ import { cn } from "@/lib/utils";
 export function CallButton({
   workspaceId,
   canJoin,
+  compact = false,
 }: {
   workspaceId: string;
   canJoin: boolean;
+  /** When true, render as an icon-only button while idle (expands when a call is active). */
+  compact?: boolean;
 }) {
   const trpc = useTRPC();
   const { status, requestJoin } = useCall();
@@ -78,15 +86,18 @@ export function CallButton({
       ? `Join call, ${otherCount} ${otherCount === 1 ? "person" : "people"} in call`
       : "Start call";
 
-  return (
+  const showText = otherCount > 0 || joining || !compact;
+
+  const button = (
     <Button
       variant="ghost"
-      size="sm"
+      size={showText ? "sm" : "icon"}
       aria-label={ariaLabel}
       disabled={joining}
       onClick={() => requestJoin(otherCount)}
       className={cn(
-        "h-7 shrink-0 gap-1.5 rounded-lg px-2 text-[12.5px] font-medium hover:bg-muted/80 hover:text-foreground",
+        "h-7 shrink-0 gap-1.5 rounded-lg text-[12.5px] font-medium hover:bg-muted/80 hover:text-foreground",
+        showText ? "px-2" : "w-7",
         otherCount > 0 ? "text-success" : "text-muted-foreground"
       )}
     >
@@ -95,13 +106,26 @@ export function CallButton({
       ) : (
         <Phone className="size-4" />
       )}
-      <span
-        className={cn(
-          otherCount > 0 || joining ? "inline" : "hidden xl:inline"
-        )}
-      >
-        {joining ? "Joining" : label}
-      </span>
+      {showText && (
+        <span
+          className={cn(
+            otherCount > 0 || joining ? "inline" : "hidden xl:inline"
+          )}
+        >
+          {joining ? "Joining" : label}
+        </span>
+      )}
     </Button>
+  );
+
+  if (showText) {
+    return button;
+  }
+
+  return (
+    <Tooltip>
+      <TooltipTrigger render={button} />
+      <TooltipContent side="bottom">{label}</TooltipContent>
+    </Tooltip>
   );
 }

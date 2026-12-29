@@ -8,7 +8,7 @@ import {
   CaretRight,
   FileText,
   Plus,
-  ShareNetwork,
+  UserPlus,
   UsersThree,
 } from "@phosphor-icons/react/dist/ssr";
 import { formatDistanceToNow } from "date-fns";
@@ -165,39 +165,41 @@ export function WorkspaceClient({ workspaceId }: { workspaceId: string }) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="grid h-12 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-1.5 border-b border-border bg-background/90 px-2.5 backdrop-blur supports-[backdrop-filter]:bg-background/75 sm:px-4">
-        <div className="flex min-w-0 items-center gap-1.5 text-sm">
+      <header className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-border/80 bg-background/92 px-2.5 backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:h-11 sm:px-4">
+        <div className="flex min-w-0 items-center gap-1.5 text-[13px]">
           <WorkspaceSidebarTrigger className="shrink-0" />
           <span className="truncate px-1.5 font-medium text-foreground">
             Home
           </span>
         </div>
-        <div className="flex items-center justify-center">
-          <ConnectionPill state={pill} />
-        </div>
-        <div className="flex shrink-0 items-center justify-end gap-1 sm:gap-2">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
           {lastEditedAt && (
-            <span className="hidden truncate text-xs text-muted-foreground sm:inline">
+            <span className="hidden truncate pr-1 text-xs text-muted-foreground md:inline">
               Updated {formatDistanceToNow(lastEditedAt, { addSuffix: true })}
             </span>
           )}
+          <ConnectionPill state={pill} />
+          <span
+            aria-hidden="true"
+            className="mx-1 hidden h-4 w-px bg-border/80 sm:block"
+          />
           <CallButton workspaceId={workspaceId} canJoin={canJoinCall} />
           <NotificationsBell workspaceId={workspaceId} />
           {workspace && (
             <Button
               variant="ghost"
               size="sm"
-              aria-label={isOwner ? "Share workspace" : "Members"}
+              aria-label={isOwner ? "Invite members" : "Members"}
               onClick={() => setMembersOpen(true)}
-              className="h-8 gap-1.5 rounded-full px-2 text-muted-foreground hover:text-foreground"
+              className="h-8 gap-1.5 rounded-full px-2.5 text-muted-foreground hover:text-foreground"
             >
               {isOwner ? (
-                <ShareNetwork className="size-4" />
+                <UserPlus className="size-4" />
               ) : (
                 <UsersThree className="size-4" />
               )}
               <span className="hidden sm:inline">
-                {isOwner ? "Share" : "Members"}
+                {isOwner ? "Invite" : "Members"}
               </span>
             </Button>
           )}

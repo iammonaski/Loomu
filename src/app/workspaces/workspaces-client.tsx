@@ -21,6 +21,7 @@ import {
 import { toast } from "sonner";
 import { authClient } from "@/client/auth";
 import { useTRPC } from "@/client/trpc";
+import { LoomBadge } from "@/components/brand/loom-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -130,11 +131,9 @@ export function WorkspacesClient({
             href="/"
             className="flex shrink-0 items-center gap-2.5 rounded-full py-1 pr-2 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           >
-            <span className="flex size-7 items-center justify-center rounded-full bg-primary text-xs font-medium text-primary-foreground">
-              S
-            </span>
+            <LoomBadge />
             <span className="text-[15px] font-medium tracking-tight text-foreground">
-              Syncora
+              Loom
             </span>
           </Link>
 

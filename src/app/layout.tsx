@@ -18,9 +18,30 @@ const geistMono = Geist_Mono({
   weight: ["400", "500"],
 });
 
+const appUrl = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
+
 export const metadata: Metadata = {
-  title: "Syncora",
-  description: "Collaborative docs workspace",
+  metadataBase: new URL(appUrl),
+  applicationName: "Loom",
+  title: {
+    default: "Loom",
+    template: "%s — Loom",
+  },
+  description:
+    "A calm collaborative workspace for your team's docs. Live cursors, inline comments, offline support, and voice calls.",
+  openGraph: {
+    type: "website",
+    siteName: "Loom",
+    title: "Loom — Write together, always in sync",
+    description:
+      "A calm collaborative workspace for your team's docs. Live cursors, inline comments, offline support, and voice calls.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Loom — Write together, always in sync",
+    description:
+      "A calm collaborative workspace for your team's docs. Live cursors, inline comments, offline support, and voice calls.",
+  },
 };
 
 export const viewport: Viewport = {

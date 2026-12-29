@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight, GithubLogo } from "@phosphor-icons/react/dist/ssr";
 import { AuthTrigger } from "@/components/auth/auth-dialog";
+import { LoomBadge } from "@/components/brand/loom-logo";
 
 const GITHUB_URL = "https://github.com/iammonaski/syncora";
 
@@ -22,11 +23,9 @@ export function SiteFooter({ signedIn }: SiteFooterProps) {
               href="/"
               className="inline-flex items-center gap-2.5 rounded-full focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
             >
-              <span className="flex size-7 items-center justify-center rounded-full bg-primary text-xs font-medium text-primary-foreground">
-                S
-              </span>
+              <LoomBadge />
               <span className="text-[15px] font-medium tracking-tight text-foreground">
-                Syncora
+                Loom
               </span>
             </Link>
 
@@ -100,7 +99,7 @@ export function SiteFooter({ signedIn }: SiteFooterProps) {
 
         {/* Bottom bar */}
         <div className="mt-14 flex flex-col gap-3 border-t border-border/60 pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-muted-foreground">© 2026 Syncora</p>
+          <p className="text-xs text-muted-foreground">© 2026 Loom</p>
           <p className="font-mono text-xs text-muted-foreground">
             Built with Yjs, Hocuspocus &amp; BlockNote
           </p>

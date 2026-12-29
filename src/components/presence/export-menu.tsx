@@ -29,6 +29,9 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuShortcut,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -149,5 +152,92 @@ export function ExportMenu({
         </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+/**
+ * Submenu version of ExportMenu for embedding inside the page's "More actions"
+ * menu so the top bar stays uncluttered.
+ */
+export function ExportSubMenu({
+  editor,
+  title,
+}: {
+  editor: BlockNoteEditor | null;
+  title: string;
+}) {
+  const [busyFormat, setBusyFormat] = useState<ExportFormat | null>(null);
+  const [copied, setCopied] = useState(false);
+  const disabled = editor === null || busyFormat !== null;
+
+  async function handleExport(format: ExportFormat) {
+    if (!editor || busyFormat) return;
+    setBusyFormat(format);
+    try {
+      await exportPage(editor, title, format);
+      toast.success(`Exported ${title.trim() || "Untitled"}.${format}`);
+    } catch (error) {
+      console.error("[export] failed to export page", error);
+      toast.error("Couldn't export that page. Try again");
+    } finally {
+      setBusyFormat(null);
+    }
+  }
+
+  async function handleCopyMarkdown() {
+    if (!editor) return;
+    try {
+      await copyPageAsMarkdown(editor, title);
+      setCopied(true);
+      toast.success("Copied as Markdown");
+      window.setTimeout(() => setCopied(false), 1500);
+    } catch {
+      toast.error("Couldn't copy the page. Try again");
+    }
+  }
+
+  return (
+    <DropdownMenuSub>
+      <DropdownMenuSubTrigger disabled={editor === null}>
+        {busyFormat !== null ? (
+          <CircleNotch className="size-4 animate-spin" />
+        ) : (
+          <Export className="size-4" />
+        )}
+        Export page
+      </DropdownMenuSubTrigger>
+      <DropdownMenuSubContent className="w-52">
+        <DropdownMenuItem
+          disabled={disabled}
+          onClick={() => void handleCopyMarkdown()}
+        >
+          {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
+          Copy as Markdown
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuGroup>
+          {EXPORT_FORMATS.map((meta) => {
+            const Icon = FORMAT_ICONS[meta.format];
+            return (
+              <DropdownMenuItem
+                key={meta.format}
+                disabled={disabled}
+                onClick={() => void handleExport(meta.format)}
+              >
+                {busyFormat === meta.format ? (
+                  <CircleNotch className="size-4 animate-spin" />
+                ) : (
+                  <Icon className="size-4" />
+                )}
+                {meta.label}
+                <DropdownMenuShortcut className="font-mono text-[11px]">
+                  .{meta.extension}
+                </DropdownMenuShortcut>
+              </DropdownMenuItem>
+            );
+          })}
+        </DropdownMenuGroup>
+      </DropdownMenuSubContent>
+    </DropdownMenuSub>
   );
 }

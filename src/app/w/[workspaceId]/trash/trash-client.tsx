@@ -195,22 +195,20 @@ export function TrashClient({ workspaceId }: { workspaceId: string }) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="grid h-12 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-1.5 border-b border-border bg-background/90 px-2.5 backdrop-blur supports-[backdrop-filter]:bg-background/75 sm:px-4">
-        <div className="flex min-w-0 items-center gap-1.5 text-sm">
+      <header className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-border/80 bg-background/92 px-2.5 backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:h-11 sm:px-4">
+        <div className="flex min-w-0 items-center gap-1.5 text-[13px]">
           <WorkspaceSidebarTrigger className="shrink-0" />
           <span className="truncate px-1.5 font-medium text-foreground">
             Trash
           </span>
         </div>
-        <div className="flex items-center justify-center">
-          <ConnectionPill state={pill} />
-        </div>
-        <div className="flex shrink-0 items-center justify-end gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           {items.length > 0 && (
             <span className="text-xs text-muted-foreground">
               {items.length} {items.length === 1 ? "page" : "pages"}
             </span>
           )}
+          <ConnectionPill state={pill} />
         </div>
       </header>
 

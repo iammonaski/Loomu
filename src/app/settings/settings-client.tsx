@@ -146,9 +146,7 @@ function AppearanceSection() {
     <Card>
       <CardHeader>
         <CardTitle>Appearance</CardTitle>
-        <CardDescription>
-          Choose how Syncora looks on this device
-        </CardDescription>
+        <CardDescription>Choose how Loom looks on this device</CardDescription>
       </CardHeader>
       <CardContent>
         <div

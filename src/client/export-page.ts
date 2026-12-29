@@ -533,7 +533,7 @@ export async function exportToDocx(doc: ExportDocument): Promise<Blob> {
 
   const document = new Document({
     title: doc.title,
-    creator: "Syncora",
+    creator: "Loom",
     numbering: {
       config: [
         {
@@ -624,7 +624,7 @@ class PdfWriter {
 
   constructor(title: string) {
     this.doc = new jsPDF({ unit: "pt", format: "a4" });
-    this.doc.setProperties({ title, creator: "Syncora" });
+    this.doc.setProperties({ title, creator: "Loom" });
   }
 
   private fontName(style: FontStyle, code: boolean): string {

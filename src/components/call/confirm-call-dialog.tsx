@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import { Phone, PhoneCall } from "@phosphor-icons/react/dist/ssr";
 import { Button } from "@/components/ui/button";
 import {
@@ -29,42 +30,50 @@ export function ConfirmCallDialog({
   otherCount,
   onConfirm,
 }: ConfirmCallDialogProps) {
+  const titleRef = useRef<HTMLHeadingElement | null>(null);
   const joiningExisting = otherCount > 0;
   const title = joiningExisting ? "Join voice call?" : "Start voice call?";
   const description = joiningExisting
     ? `${otherCount === 1 ? "1 person is" : `${otherCount} people are`} in this call. Your microphone will turn on when you join.`
-    : "Your microphone will turn on and other editors and owners in this workspace will be able to join.";
+    : "Your microphone will turn on. Editors and owners in this workspace can join.";
   const confirmLabel = joiningExisting ? "Join call" : "Start call";
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-sm">
-        <div className="flex items-start gap-3">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+      <DialogContent
+        initialFocus={titleRef}
+        className="gap-0 overflow-hidden p-0 sm:max-w-[400px]"
+      >
+        <div className="flex items-start gap-3.5 p-5 sm:p-6">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary ring-1 ring-inset ring-primary/25">
             {joiningExisting ? (
-              <PhoneCall className="size-[18px]" />
+              <PhoneCall className="size-5" />
             ) : (
-              <Phone className="size-[18px]" />
+              <Phone className="size-5" />
             )}
           </span>
-          <DialogHeader className="min-w-0 gap-1 pt-0.5 pr-8">
-            <DialogTitle>{title}</DialogTitle>
-            <DialogDescription>{description}</DialogDescription>
+          <DialogHeader className="min-w-0 gap-1.5 pr-8">
+            <DialogTitle
+              ref={titleRef}
+              tabIndex={-1}
+              className="text-base font-medium tracking-tight outline-none"
+            >
+              {title}
+            </DialogTitle>
+            <DialogDescription className="text-sm leading-relaxed text-muted-foreground">
+              {description}
+            </DialogDescription>
           </DialogHeader>
         </div>
-        <DialogFooter>
+        <DialogFooter className="m-0 rounded-none border-t border-border/70 bg-muted/30 px-5 py-3.5 sm:px-6">
           <DialogClose
             render={
-              <Button variant="outline" size="sm" className="h-9 rounded-full">
+              <Button variant="ghost" className="h-9 rounded-full px-4">
                 Cancel
               </Button>
             }
           />
-          <Button
-            size="sm"
-            onClick={onConfirm}
-            className="h-9 rounded-full gap-1.5"
-          >
+          <Button onClick={onConfirm} className="h-9 gap-1.5 rounded-full px-4">
             {joiningExisting ? (
               <PhoneCall className="size-4" />
             ) : (

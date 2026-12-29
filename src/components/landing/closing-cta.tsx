@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import { AuthTrigger } from "@/components/auth/auth-dialog";
+import { LoomBadge } from "@/components/brand/loom-logo";
 import { Reveal } from "./reveal";
 
 interface ClosingCtaProps {
@@ -30,12 +31,8 @@ export function ClosingCta({ signedIn }: ClosingCtaProps) {
 
           <div className="relative">
             <div className="mx-auto flex items-center justify-center gap-2">
-              <span className="flex size-7 items-center justify-center rounded-full bg-background text-xs font-medium text-foreground">
-                S
-              </span>
-              <span className="text-sm font-medium tracking-tight">
-                Syncora
-              </span>
+              <LoomBadge variant="inverted" />
+              <span className="text-sm font-medium tracking-tight">Loom</span>
             </div>
 
             <h2 className="mx-auto mt-7 max-w-xl text-balance text-2xl font-medium tracking-[-0.025em] sm:text-4xl">

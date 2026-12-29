@@ -9,6 +9,7 @@ import {
 } from "react";
 import { CircleNotch, GoogleLogo, X } from "@phosphor-icons/react/dist/ssr";
 import { authClient } from "@/client/auth";
+import { LoomBadge } from "@/components/brand/loom-logo";
 import {
   Dialog,
   DialogClose,
@@ -55,9 +56,7 @@ export function SignInPanel({
   return (
     <div className={cn("relative p-7 sm:p-8", className)}>
       <div className="flex items-center justify-between">
-        <span className="flex size-8 items-center justify-center rounded-full bg-primary text-xs font-medium text-primary-foreground">
-          S
-        </span>
+        <LoomBadge size="md" />
 
         {asDialog && (
           <DialogClose
@@ -80,7 +79,7 @@ export function SignInPanel({
         {asDialog ? (
           <>
             <DialogTitle className="text-[22px] leading-tight font-medium tracking-[-0.03em] text-foreground">
-              Sign in to Syncora
+              Sign in to Loom
             </DialogTitle>
             <DialogDescription className="text-sm text-muted-foreground">
               Collaborative docs for your team
@@ -89,7 +88,7 @@ export function SignInPanel({
         ) : (
           <>
             <h1 className="text-[22px] leading-tight font-medium tracking-[-0.03em] text-foreground">
-              Sign in to Syncora
+              Sign in to Loom
             </h1>
             <p className="text-sm text-muted-foreground">
               Collaborative docs for your team
