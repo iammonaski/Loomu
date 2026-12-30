@@ -22,6 +22,7 @@ import {
   Lock,
   ShieldCheck,
   SpinnerGap,
+  Trash,
   WifiSlash,
   X,
 } from "@phosphor-icons/react/dist/ssr";
@@ -35,6 +36,7 @@ import { CommentInlineHints } from "@/components/editor/comment-inline-hints";
 import { PageIconPicker } from "@/components/editor/emoji-picker";
 import { FloatingToc } from "@/components/editor/floating-toc";
 import { AccessLostDialog } from "@/components/layout/access-lost-dialog";
+import { WorkspaceSidebarTrigger } from "@/components/layout/workspace-frame";
 import { PageTopBar } from "@/components/presence/page-top-bar";
 import { useWorkspacePresence } from "@/components/presence/workspace-presence";
 import { Button } from "@/components/ui/button";
@@ -846,24 +848,45 @@ export function PageClient({
 
   if (pageQuery.isError || !pageQuery.data) {
     return (
-      <div className="flex flex-1 items-center justify-center p-6">
-        <div className="flex w-full max-w-sm flex-col items-center gap-3 text-center">
-          <span className="flex size-11 items-center justify-center rounded-2xl border border-border bg-muted/50 text-muted-foreground">
-            <FileX className="size-5" />
-          </span>
-          <div className="space-y-1">
-            <h1 className="text-xl font-medium">Page unavailable</h1>
-            <p className="text-sm text-muted-foreground">
-              This page may have been deleted or you may not have access
-            </p>
+      <div className="flex min-h-0 flex-1 flex-col">
+        <header className="flex h-12 shrink-0 items-center border-b border-border/80 px-2 pt-[env(safe-area-inset-top)] sm:h-11 sm:px-3">
+          <WorkspaceSidebarTrigger />
+        </header>
+        <div className="flex flex-1 items-center justify-center p-6">
+          <div className="flex w-full max-w-sm flex-col items-center gap-4 text-center">
+            <span className="flex size-12 items-center justify-center rounded-2xl border border-border/80 bg-muted/45 text-muted-foreground">
+              <FileX className="size-5" />
+            </span>
+            <div className="space-y-1.5">
+              <h1 className="text-[20px] font-medium tracking-[-0.015em] text-foreground">
+                This page is unavailable
+              </h1>
+              <p className="text-[13.5px] leading-relaxed text-muted-foreground">
+                It may have been moved to Trash or you may no longer have access
+                to it.
+              </p>
+            </div>
+            <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
+              <Button
+                render={
+                  <Link href={`/w/${workspaceId}`}>Go to workspace home</Link>
+                }
+                nativeButton={false}
+                className="h-9 rounded-full px-4 text-[13px]"
+              />
+              <Button
+                variant="outline"
+                render={
+                  <Link href={`/w/${workspaceId}/trash`}>
+                    <Trash className="size-4" />
+                    Open Trash
+                  </Link>
+                }
+                nativeButton={false}
+                className="h-9 rounded-full px-4 text-[13px]"
+              />
+            </div>
           </div>
-          <Button
-            render={
-              <Link href={`/w/${workspaceId}`}>Go to workspace home</Link>
-            }
-            nativeButton={false}
-            className="mt-1 h-9 rounded-full"
-          />
         </div>
       </div>
     );

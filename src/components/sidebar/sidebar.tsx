@@ -430,22 +430,57 @@ export function Sidebar({
     trpc.pages.delete.mutationOptions({
       onSuccess: async (result) => {
         closeDeleteConfirm();
-        await invalidateTree();
+        const deletedSet = new Set(result.deletedIds);
+        const deletingCurrent = Boolean(
+          currentPageId && deletedSet.has(currentPageId)
+        );
+        const restoreToPageId = deletingCurrent ? currentPageId : null;
+
+        for (const id of result.deletedIds) {
+          void queryClient.cancelQueries({
+            queryKey: trpc.pages.get.queryKey({ pageId: id }),
+          });
+          queryClient.removeQueries({
+            queryKey: trpc.pages.get.queryKey({ pageId: id }),
+          });
+        }
+
+        if (deletingCurrent) {
+          const currentIndex = pages.findIndex((p) => p.id === currentPageId);
+          const remaining = pages.filter((p) => !deletedSet.has(p.id));
+          let nextPageId: string | null = null;
+          if (currentIndex !== -1 && remaining.length > 0) {
+            const after = pages
+              .slice(currentIndex + 1)
+              .find((p) => !deletedSet.has(p.id));
+            const before = pages
+              .slice(0, currentIndex)
+              .reverse()
+              .find((p) => !deletedSet.has(p.id));
+            nextPageId = after?.id ?? before?.id ?? remaining[0]?.id ?? null;
+          }
+          onNavigate?.();
+          router.replace(
+            nextPageId
+              ? `/w/${workspaceId}/p/${nextPageId}`
+              : `/w/${workspaceId}`
+          );
+        }
+
+        void invalidateTree();
         toast.success(
-          result.deletedIds.length === 1 ? "Page deleted" : "Pages deleted",
+          result.deletedIds.length === 1
+            ? "Page moved to Trash"
+            : "Pages moved to Trash",
           {
             action: {
               label: "Undo",
               onClick: () => {
-                void restorePages(result.deletedIds);
+                void restorePages(result.deletedIds, restoreToPageId);
               },
             },
           }
         );
-        if (currentPageId && result.deletedIds.includes(currentPageId)) {
-          onNavigate?.();
-          router.push(`/w/${workspaceId}`);
-        }
       },
       onError: () => toast.error("Couldn't delete that page. Try again"),
     })
@@ -453,7 +488,7 @@ export function Sidebar({
 
   const restorePage = useMutation(trpc.pages.restore.mutationOptions({}));
 
-  async function restorePages(ids: string[]) {
+  async function restorePages(ids: string[], navigateToId?: string | null) {
     try {
       // Pages are returned root first; restore sequentially so each parent
       // exists before its children are restored.
@@ -462,6 +497,9 @@ export function Sidebar({
       }
       await invalidateTree();
       toast.success(ids.length === 1 ? "Page restored" : "Pages restored");
+      if (navigateToId) {
+        router.push(`/w/${workspaceId}/p/${navigateToId}`);
+      }
     } catch {
       await invalidateTree().catch(() => undefined);
       toast.error("Couldn't restore that page. Try again");
