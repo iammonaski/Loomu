@@ -19,11 +19,15 @@ import {
 import { toast } from "sonner";
 import {
   applyAiMarkdown,
+  clearSavedAiChat,
   extractPageMarkdown,
   extractSelectedMarkdown,
+  loadSavedAiChat,
+  saveAiChat,
   streamAiResponse,
 } from "@/client/ai";
 import { defaultPromptForAction, type AiAction } from "@/domain/ai";
+import type { SavedAiMessage } from "@/shared/schemas";
 import { AiMarkdown } from "@/components/ai/ai-markdown";
 import { LoomMark } from "@/components/brand/loom-logo";
 import { Button } from "@/components/ui/button";
@@ -33,14 +37,6 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-
-interface PanelMessage {
-  id: string;
-  role: "user" | "assistant";
-  content: string;
-  action?: AiAction;
-  hasSelection?: boolean;
-}
 
 const QUICK_ACTIONS: {
   action: AiAction;
@@ -107,8 +103,11 @@ export function AiPanel({
   onApplyTitle?: (title: string) => void;
   onClose?: () => void;
 }) {
-  const [messages, setMessages] = useState<PanelMessage[]>([]);
-  const [input, setInput] = useState("");
+  const [initialChat] = useState(() => loadSavedAiChat(workspaceId, pageId));
+  const [messages, setMessages] = useState<SavedAiMessage[]>(
+    initialChat.messages
+  );
+  const [input, setInput] = useState(initialChat.draft);
   const [isStreaming, setIsStreaming] = useState(false);
   const [waitingFirstToken, setWaitingFirstToken] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -118,12 +117,28 @@ export function AiPanel({
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const pinnedToBottomRef = useRef(true);
+  const latestChatRef = useRef({ messages, input });
+
+  useEffect(() => {
+    latestChatRef.current = { messages, input };
+  }, [messages, input]);
+
+  useEffect(() => {
+    if (isStreaming) return;
+    saveAiChat(workspaceId, pageId, messages, input);
+  }, [workspaceId, pageId, messages, input, isStreaming]);
 
   useEffect(() => {
     return () => {
       abortRef.current?.abort();
+      saveAiChat(
+        workspaceId,
+        pageId,
+        latestChatRef.current.messages,
+        latestChatRef.current.input
+      );
     };
-  }, []);
+  }, [workspaceId, pageId]);
 
   useEffect(() => {
     if (pinnedToBottomRef.current) {
@@ -141,7 +156,7 @@ export function AiPanel({
   async function runAi(
     action: AiAction,
     promptText?: string,
-    baseHistory?: PanelMessage[]
+    baseHistory?: SavedAiMessage[]
   ) {
     if (isStreaming) return;
     const trimmed = (promptText ?? defaultPromptForAction(action)).trim();
@@ -154,7 +169,7 @@ export function AiPanel({
     ]);
     const hasSelection = selection.trim().length > 0;
 
-    const userMessage: PanelMessage = {
+    const userMessage: SavedAiMessage = {
       id: createMessageId(),
       role: "user",
       content: trimmed,
@@ -162,7 +177,7 @@ export function AiPanel({
       hasSelection,
     };
     const assistantId = createMessageId();
-    const assistantPlaceholder: PanelMessage = {
+    const assistantPlaceholder: SavedAiMessage = {
       id: assistantId,
       role: "assistant",
       content: "",
@@ -242,6 +257,7 @@ export function AiPanel({
     setMessages([]);
     setErrorText(null);
     setInput("");
+    clearSavedAiChat(workspaceId, pageId);
     textareaRef.current?.focus();
   }
 

@@ -259,3 +259,20 @@ export const aiRequestSchema = z.object({
 });
 
 export type AiRequestInput = z.infer<typeof aiRequestSchema>;
+
+export const MAX_SAVED_AI_MESSAGES = 50;
+
+export const savedAiMessageSchema = z.object({
+  id: z.string().min(1).max(100),
+  role: z.enum(["user", "assistant"]),
+  content: z.string().min(1).max(16_000),
+  action: aiActionSchema.optional(),
+  hasSelection: z.boolean().optional(),
+});
+
+export type SavedAiMessage = z.infer<typeof savedAiMessageSchema>;
+
+export const savedAiChatSchema = z.object({
+  messages: z.array(savedAiMessageSchema).max(MAX_SAVED_AI_MESSAGES),
+  draft: z.string().max(8_000).default(""),
+});

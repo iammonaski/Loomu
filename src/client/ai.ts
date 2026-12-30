@@ -5,6 +5,75 @@ import {
   type AiAction,
   type AiChatMessage,
 } from "@/domain/ai";
+import {
+  MAX_SAVED_AI_MESSAGES,
+  savedAiChatSchema,
+  type SavedAiMessage,
+} from "@/shared/schemas";
+
+const AI_CHAT_STORAGE_PREFIX = "syncora:ai-chat:";
+
+export function aiChatStorageKey(workspaceId: string, pageId: string): string {
+  return `${AI_CHAT_STORAGE_PREFIX}${workspaceId}:${pageId}`;
+}
+
+export function loadSavedAiChat(
+  workspaceId: string,
+  pageId: string
+): { messages: SavedAiMessage[]; draft: string } {
+  if (typeof window === "undefined") {
+    return { messages: [], draft: "" };
+  }
+  try {
+    const raw = window.localStorage.getItem(
+      aiChatStorageKey(workspaceId, pageId)
+    );
+    if (!raw) return { messages: [], draft: "" };
+    const parsed = savedAiChatSchema.safeParse(JSON.parse(raw));
+    if (!parsed.success) return { messages: [], draft: "" };
+    return {
+      messages: parsed.data.messages.filter((m) => m.content.trim().length > 0),
+      draft: parsed.data.draft,
+    };
+  } catch {
+    return { messages: [], draft: "" };
+  }
+}
+
+export function saveAiChat(
+  workspaceId: string,
+  pageId: string,
+  messages: SavedAiMessage[],
+  draft: string
+): void {
+  if (typeof window === "undefined") return;
+  const key = aiChatStorageKey(workspaceId, pageId);
+  const nonEmpty = messages
+    .filter((m) => m.content.trim().length > 0)
+    .slice(-MAX_SAVED_AI_MESSAGES);
+
+  try {
+    if (nonEmpty.length === 0 && !draft) {
+      window.localStorage.removeItem(key);
+      return;
+    }
+    window.localStorage.setItem(
+      key,
+      JSON.stringify({ messages: nonEmpty, draft })
+    );
+  } catch {
+    // Ignore quota or private-browsing storage errors.
+  }
+}
+
+export function clearSavedAiChat(workspaceId: string, pageId: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(aiChatStorageKey(workspaceId, pageId));
+  } catch {
+    // Ignore storage errors.
+  }
+}
 
 export interface StreamAiParams {
   workspaceId: string;
