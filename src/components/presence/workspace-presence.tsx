@@ -28,6 +28,7 @@ export interface WorkspacePresenceValue {
   synced: boolean;
   accessLost: boolean;
   setInCall: (inCall: boolean) => void;
+  retry: () => void;
 }
 
 interface WorkspacePresenceSnapshot {
@@ -43,6 +44,7 @@ interface WorkspacePresenceStore {
   getSnapshot: () => WorkspacePresenceSnapshot;
   getServerSnapshot: () => WorkspacePresenceSnapshot;
   setLocalPresence: (presence: PresenceUser) => void;
+  retry: () => void;
 }
 
 const WorkspacePresenceContext = createContext<WorkspacePresenceValue | null>(
@@ -271,11 +273,28 @@ function createWorkspacePresenceStore(
     });
   };
 
+  const retry = () => {
+    const currentProvider = provider;
+    if (terminated || !currentProvider) return;
+    if (currentProvider.synced === false) {
+      status = "connecting";
+      emit({
+        provider: currentProvider,
+        users: readPresence(currentProvider),
+        status,
+        synced,
+        accessLost: terminated,
+      });
+      void currentProvider.connect();
+    }
+  };
+
   return {
     subscribe,
     getSnapshot: () => snapshot,
     getServerSnapshot: () => serverSnapshot,
     setLocalPresence,
+    retry,
   };
 }
 
@@ -360,6 +379,7 @@ export function WorkspacePresenceProvider({
       synced: snapshot.synced,
       accessLost: snapshot.accessLost,
       setInCall,
+      retry: store.retry,
     }),
     [
       userId,
@@ -370,6 +390,7 @@ export function WorkspacePresenceProvider({
       snapshot.synced,
       snapshot.accessLost,
       setInCall,
+      store,
     ]
   );
 

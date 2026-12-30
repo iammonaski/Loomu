@@ -142,7 +142,7 @@ export function WorkspaceSettingsClient({
   const router = useRouter();
   const queryClient = useQueryClient();
   const online = useOnlineStatus();
-  const { status, synced } = useWorkspacePresence();
+  const { status, synced, retry } = useWorkspacePresence();
   const [membersOpen, setMembersOpen] = useState(false);
 
   const workspaceQuery = useQuery(
@@ -184,7 +184,7 @@ export function WorkspaceSettingsClient({
           </span>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
-          <ConnectionPill state={pill} />
+          <ConnectionPill state={pill} onRetry={retry} />
         </div>
       </header>
 

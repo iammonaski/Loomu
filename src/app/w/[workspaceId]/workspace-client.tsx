@@ -90,7 +90,8 @@ export function WorkspaceClient({ workspaceId }: { workspaceId: string }) {
   );
   const pagesQuery = useQuery(trpc.pages.list.queryOptions({ workspaceId }));
   const online = useOnlineStatus();
-  const { users, currentUserId, status, synced } = useWorkspacePresence();
+  const { users, currentUserId, status, synced, retry } =
+    useWorkspacePresence();
   const pill = useMemo(
     () =>
       deriveConnectionPill({
@@ -179,7 +180,7 @@ export function WorkspaceClient({ workspaceId }: { workspaceId: string }) {
               Updated {formatDistanceToNow(lastEditedAt, { addSuffix: true })}
             </span>
           )}
-          <ConnectionPill state={pill} />
+          <ConnectionPill state={pill} onRetry={retry} />
           <span
             aria-hidden="true"
             className="mx-1 hidden h-4 w-px bg-border/80 sm:block"

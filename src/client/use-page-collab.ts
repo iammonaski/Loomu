@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useSyncExternalStore,
+} from "react";
 import type { HocuspocusProvider } from "@hocuspocus/provider";
 import type * as Y from "yjs";
 import { createCollabProvider } from "@/client/collab";
@@ -22,6 +28,7 @@ export interface PageCollabState {
   connection: PageCollabConnection | null;
   pill: ConnectionPillState;
   accessLost: boolean;
+  retry: () => void;
 }
 
 interface PageCollabSnapshot {
@@ -29,6 +36,8 @@ interface PageCollabSnapshot {
   status: ConnectionStatus;
   synced: boolean;
   unsyncedChanges: number;
+  hasConnectedOnce: boolean;
+  localPersistenceError: boolean;
   accessLost: boolean;
 }
 
@@ -36,6 +45,7 @@ interface PageCollabStore {
   subscribe: (listener: () => void) => () => void;
   getSnapshot: () => PageCollabSnapshot;
   getServerSnapshot: () => PageCollabSnapshot;
+  retry: () => void;
 }
 
 const serverSnapshot: PageCollabSnapshot = {
@@ -43,6 +53,8 @@ const serverSnapshot: PageCollabSnapshot = {
   status: "connecting",
   synced: false,
   unsyncedChanges: 0,
+  hasConnectedOnce: false,
+  localPersistenceError: false,
   accessLost: false,
 };
 
@@ -77,14 +89,26 @@ function createPageCollabStore(pageId: string): PageCollabStore {
   let startGeneration = 0;
   let teardownTimer: ReturnType<typeof setTimeout> | null = null;
   let nextId = 0;
+  let hasConnectedOnce = false;
+  let terminated = false;
 
   const emit = (patch: Partial<PageCollabSnapshot>) => {
     snapshot = { ...snapshot, ...patch };
     for (const listener of listeners) listener();
   };
 
+  const retry = () => {
+    if (terminated || !connection) return;
+    if (connection.provider.synced === false) {
+      emit({ status: "connecting" });
+      void connection.provider.connect();
+    }
+  };
+
   const start = () => {
     starting = true;
+    terminated = false;
+    hasConnectedOnce = false;
     const generation = (startGeneration += 1);
     const documentName = pageDocumentName(pageId);
 
@@ -96,15 +120,27 @@ function createPageCollabStore(pageId: string): PageCollabStore {
       if (generation !== startGeneration) return;
 
       const doc = new Y.Doc();
-      const persistence = new IndexeddbPersistence(documentName, doc);
-      void persistence.whenSynced.catch((error: unknown) => {
-        console.error("[collab] failed to load offline document", {
+      let persistence: InstanceType<typeof IndexeddbPersistence> | null = null;
+      try {
+        persistence = new IndexeddbPersistence(documentName, doc);
+        void persistence.whenSynced.catch((error: unknown) => {
+          console.error("[collab] failed to load offline document", {
+            pageId,
+            error,
+          });
+          if (generation === startGeneration) {
+            emit({ localPersistenceError: true });
+          }
+        });
+      } catch (error: unknown) {
+        console.error("[collab] failed to initialize offline storage", {
           pageId,
           error,
         });
-      });
+        emit({ localPersistenceError: true });
+      }
 
-      let terminated = false;
+      const activePersistence = persistence;
       const provider = await createCollabProvider(documentName, doc, {
         onTerminalClose: () => {
           terminated = true;
@@ -113,12 +149,14 @@ function createPageCollabStore(pageId: string): PageCollabStore {
       });
       if (generation !== startGeneration) {
         provider.destroy();
-        void persistence.destroy().catch((error: unknown) => {
-          console.error("[collab] failed to close offline persistence", {
-            pageId,
-            error,
+        if (activePersistence) {
+          void activePersistence.destroy().catch((error: unknown) => {
+            console.error("[collab] failed to close offline persistence", {
+              pageId,
+              error,
+            });
           });
-        });
+        }
         doc.destroy();
         return;
       }
@@ -129,13 +167,20 @@ function createPageCollabStore(pageId: string): PageCollabStore {
         if (typeof payload !== "object" || payload === null) return;
         const status = parseStatus((payload as { status?: unknown }).status);
         if (!status) return;
+        if (status === "connected") {
+          hasConnectedOnce = true;
+        }
         emit({
           status,
+          hasConnectedOnce,
           synced: status === "connected" ? provider.synced : false,
         });
       };
       const onSynced = () => {
-        emit({ synced: provider.synced });
+        if (provider.synced) {
+          hasConnectedOnce = true;
+        }
+        emit({ synced: provider.synced, hasConnectedOnce });
       };
       const onUnsyncedChanges = (payload: unknown) => {
         const pending = parsePendingChanges(payload);
@@ -145,6 +190,7 @@ function createPageCollabStore(pageId: string): PageCollabStore {
         // Reconnect immediately when the network returns instead of waiting for
         // the provider's backoff timer. Never revive a terminally revoked page.
         if (!terminated && provider.synced === false) {
+          emit({ status: "connecting" });
           void provider.connect();
         }
       };
@@ -161,6 +207,7 @@ function createPageCollabStore(pageId: string): PageCollabStore {
         status: "connecting",
         synced: false,
         unsyncedChanges: provider.unsyncedChanges,
+        hasConnectedOnce,
         accessLost: false,
       });
 
@@ -170,12 +217,14 @@ function createPageCollabStore(pageId: string): PageCollabStore {
         provider.off("synced", onSynced);
         provider.off("unsyncedChanges", onUnsyncedChanges);
         provider.destroy();
-        void persistence.destroy().catch((error: unknown) => {
-          console.error("[collab] failed to close offline persistence", {
-            pageId,
-            error,
+        if (activePersistence) {
+          void activePersistence.destroy().catch((error: unknown) => {
+            console.error("[collab] failed to close offline persistence", {
+              pageId,
+              error,
+            });
           });
-        });
+        }
         doc.destroy();
       };
     })();
@@ -184,6 +233,8 @@ function createPageCollabStore(pageId: string): PageCollabStore {
   const stop = () => {
     startGeneration += 1;
     starting = false;
+    hasConnectedOnce = false;
+    terminated = false;
     if (!cleanup) return;
     const runCleanup = cleanup;
     cleanup = null;
@@ -216,6 +267,7 @@ function createPageCollabStore(pageId: string): PageCollabStore {
     subscribe,
     getSnapshot: () => snapshot,
     getServerSnapshot: () => serverSnapshot,
+    retry,
   };
 }
 
@@ -251,16 +303,35 @@ export function usePageCollab(
     };
   }, [provider]);
 
+  // Only warn before leaving if browser storage failed and edits would be lost.
+  useEffect(() => {
+    if (!snapshot.localPersistenceError || snapshot.unsyncedChanges <= 0) {
+      return;
+    }
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [snapshot.localPersistenceError, snapshot.unsyncedChanges]);
+
+  const retry = useCallback(() => {
+    store.retry();
+  }, [store]);
+
   const pill = deriveConnectionPill({
     online,
     status: snapshot.status,
     synced: snapshot.synced,
     unsyncedChanges: snapshot.unsyncedChanges,
+    reconnecting: snapshot.hasConnectedOnce,
+    localPersistenceError: snapshot.localPersistenceError,
   });
 
   return {
     connection: snapshot.connection,
     pill,
     accessLost: snapshot.accessLost,
+    retry,
   };
 }

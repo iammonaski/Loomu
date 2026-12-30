@@ -60,8 +60,8 @@ Nested rule: inner radius = outer radius minus the padding between them. Never f
 ## Collaboration UI rules
 
 - **Cursors:** a thin 2px caret in the user's colour with a small fully-rounded name label (white or dark text for contrast) that appears on activity and fades after a few seconds idle.
-- **Connection pill:** **Connected** (success dot), **Connecting** (warning dot), **Offline, N changes pending** (warning dot). It sits in the top bar and never blocks the UI.
-- **Offline:** the editor stays fully usable offline; show a calm line "You're offline. Changes will sync when you're back."
+- **Connection pill:** **Synced** (success icon), **Saving** / **Connecting** / **Reconnecting** (spinner), **Offline** (warning icon). Never show raw CRDT/pending-change counts in the pill. It sits in the top bar and never blocks the UI; clicking it when offline or reconnecting opens a calm popover explaining local storage status and a "Retry now" action when the server is unreachable.
+- **Offline:** the editor stays fully usable offline with no layout-shifting banner or reconnect toasts when browser storage is healthy. The top-bar pill smoothly reflects **Offline** → **Reconnecting** → **Synced** in place; show a warning banner only if IndexedDB fails so edits would be lost on tab close.
 - **Viewer mode:** read-only editor with a small banner "You have view-only access".
 - **Removed or deleted:** if access is lost or the page is deleted while open, show a dialog ("This page is no longer available") and navigate to the workspace home.
 - **Presence in the sidebar:** small coloured dots next to pages that others are viewing.

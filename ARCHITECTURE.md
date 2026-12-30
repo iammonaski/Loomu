@@ -66,7 +66,7 @@ Attached to the same HTTP server through a `ws` `WebSocketServer` in `noServer` 
 - Create one `Y.Doc` and one `HocuspocusProvider` per open page, plus one provider for the workspace document. Attach `y-indexeddb` to each page document for offline editing and fast reloads. Tear both down when leaving the page.
 - Bind BlockNote with its collaboration option (fragment from the doc, provider, and user `{ name, color }` for cursors). Viewers get a read-only editor.
 - Colours: pick a deterministic colour per user from the presence palette (hash of user ID) in `src/domain`.
-- Connection pill states from provider events: **Connected**, **Connecting**, **Offline** (with a count of unsynced changes when available).
+- Connection pill states from provider events: **Synced**, **Saving**, **Connecting** / **Reconnecting**, and **Offline** (no raw pending-change count in the pill; a popover explains whether edits are saved locally via IndexedDB and offers a manual retry when online but disconnected).
 - Workspace awareness carries `{ userId, name, color, pageId }`. The sidebar shows who is on each page, and the page header shows avatars for people on the current page.
 - Titles and icons are plain tRPC mutations (last write wins). The page title commits on blur or Enter, not debounced while typing. Accepted limitation for v1; collaborative titles are a v1.1 candidate.
 

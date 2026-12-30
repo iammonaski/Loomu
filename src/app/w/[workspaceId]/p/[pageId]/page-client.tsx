@@ -21,7 +21,7 @@ import {
   ShieldCheck,
   SpinnerGap,
   Trash,
-  WifiSlash,
+  Warning,
 } from "@phosphor-icons/react/dist/ssr";
 import { toast } from "sonner";
 import { useTRPC } from "@/client/trpc";
@@ -267,7 +267,7 @@ function PageBody({
     ]);
   }, [queryClient, trpc, pageId, workspaceId]);
 
-  const { connection, pill, accessLost } = usePageCollab(pageId, {
+  const { connection, pill, accessLost, retry } = usePageCollab(pageId, {
     onAuthenticated: refreshAccess,
   });
 
@@ -283,7 +283,12 @@ function PageBody({
           }),
         ]);
       },
-      onError: () => toast.error("Couldn't save that change. Try again"),
+      onError: () =>
+        toast.error(
+          pill.kind === "offline"
+            ? "You're offline. Change the icon when you're back"
+            : "Couldn't save that change. Try again"
+        ),
     })
   );
 
@@ -300,7 +305,12 @@ function PageBody({
         ]);
         setTitleDraft({ base: updated.title, value: updated.title });
       },
-      onError: () => toast.error("Couldn't save that change. Try again"),
+      onError: () =>
+        toast.error(
+          pill.kind === "offline"
+            ? "You're offline. Rename the page when you're back"
+            : "Couldn't save that change. Try again"
+        ),
     })
   );
 
@@ -375,6 +385,10 @@ function PageBody({
       return;
     }
     if (trimmed !== page.title) {
+      if (pill.kind === "offline") {
+        toast.message("You're offline. Rename the page when you're back");
+        return;
+      }
       renamePage.mutate({ pageId, title: trimmed });
     } else if (trimmed !== title) {
       setTitle(trimmed);
@@ -411,6 +425,7 @@ function PageBody({
           pageId={pageId}
           breadcrumbs={page.breadcrumbs}
           pill={pill}
+          onRetryConnection={retry}
           commentsOpen={commentsOpen}
           onToggleComments={() =>
             setRightPanel((current) =>
@@ -439,15 +454,17 @@ function PageBody({
           onResetShareLink={handleResetShareLink}
         />
 
-        {(pill.kind === "offline" || !canEdit) && (
+        {((pill.kind === "offline" && pill.localPersistenceError) ||
+          !canEdit) && (
           <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-b border-border/80 bg-muted/25 px-4 py-1.5 sm:px-5">
-            {pill.kind === "offline" && (
+            {pill.kind === "offline" && pill.localPersistenceError && (
               <p
-                role="status"
-                className="flex items-center gap-2 text-xs text-warning"
+                role="alert"
+                className="flex items-center gap-2 text-xs text-destructive"
               >
-                <WifiSlash className="size-3.5 shrink-0" />
-                You&apos;re offline. Changes will sync when you&apos;re back.
+                <Warning className="size-3.5 shrink-0" />
+                Browser storage isn&apos;t available. Keep this tab open until
+                you&apos;re back online.
               </p>
             )}
             {!canEdit && (

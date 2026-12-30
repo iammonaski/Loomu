@@ -98,7 +98,7 @@ export function TrashClient({ workspaceId }: { workspaceId: string }) {
   const queryClient = useQueryClient();
   const now = useNow();
   const online = useOnlineStatus();
-  const { status, synced } = useWorkspacePresence();
+  const { status, synced, retry } = useWorkspacePresence();
   const [deleteTarget, setDeleteTarget] = useState<TrashTarget | null>(null);
   const [deleteAnchor, setDeleteAnchor] = useState<HTMLElement | null>(null);
   const [restoringIds, setRestoringIds] = useState<Set<string>>(new Set());
@@ -208,7 +208,7 @@ export function TrashClient({ workspaceId }: { workspaceId: string }) {
               {items.length} {items.length === 1 ? "page" : "pages"}
             </span>
           )}
-          <ConnectionPill state={pill} />
+          <ConnectionPill state={pill} onRetry={retry} />
         </div>
       </header>
 

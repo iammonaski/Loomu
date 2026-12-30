@@ -81,6 +81,7 @@ export function PageTopBar({
   pageId,
   breadcrumbs,
   pill,
+  onRetryConnection,
   commentsOpen,
   onToggleComments,
   openCommentCount = 0,
@@ -104,6 +105,7 @@ export function PageTopBar({
   pageId: string;
   breadcrumbs: Breadcrumb[];
   pill: ConnectionPillState;
+  onRetryConnection?: () => void;
   commentsOpen: boolean;
   onToggleComments: () => void;
   openCommentCount?: number;
@@ -268,7 +270,11 @@ export function PageTopBar({
       {/* Right: grouped status, presence, collaboration & document actions */}
       <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
         {/* Sync status */}
-        <ConnectionPill state={pill} />
+        <ConnectionPill
+          state={pill}
+          onRetry={onRetryConnection}
+          surface="page"
+        />
 
         {/* Collaborator presence */}
         {viewers.length > 0 && (
