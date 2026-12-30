@@ -5,8 +5,11 @@ export type Permission =
   | "pages:read"
   | "pages:write"
   | "pages:lock"
+  | "pages:publish"
   | "content:write"
   | "comments:write"
+  | "ai:summarize"
+  | "ai:use"
   | "calls:join"
   | "calls:end"
   | "members:manage"
@@ -15,6 +18,7 @@ export type Permission =
 
 const viewerPermissions: ReadonlySet<Permission> = new Set<Permission>([
   "pages:read",
+  "ai:summarize",
 ]);
 
 const editorPermissions: ReadonlySet<Permission> = new Set<Permission>([
@@ -22,12 +26,14 @@ const editorPermissions: ReadonlySet<Permission> = new Set<Permission>([
   "pages:write",
   "content:write",
   "comments:write",
+  "ai:use",
   "calls:join",
 ]);
 
 const ownerPermissions: ReadonlySet<Permission> = new Set<Permission>([
   ...editorPermissions,
   "pages:lock",
+  "pages:publish",
   "calls:end",
   "members:manage",
   "workspace:rename",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseEnv } from "@/env";
+import { isAiConfigured, parseEnv } from "@/env";
 
 describe("environment", () => {
   it("validates required environment variables", () => {
@@ -20,6 +20,31 @@ describe("environment", () => {
     );
     expect(parsed.NODE_ENV).toBe("test");
     expect(parsed.PORT).toBe(3000);
+    expect(parsed.AI_BASE_URL).toBe("https://api.groq.com/openai/v1");
+    expect(parsed.AI_MODEL).toBe("llama-3.3-70b-versatile");
+    expect(parsed.AI_API_KEY).toBeUndefined();
+    expect(isAiConfigured(parsed)).toBe(false);
+  });
+
+  it("accepts optional AI provider settings", () => {
+    const parsed = parseEnv({
+      DATABASE_URL: "postgresql://user:pass@localhost:5432/syncora",
+      NODE_ENV: "test",
+      BETTER_AUTH_SECRET: "0123456789abcdef0123456789abcdef",
+      BETTER_AUTH_URL: "http://localhost:3000",
+      GOOGLE_CLIENT_ID: "test-client-id",
+      GOOGLE_CLIENT_SECRET: "test-client-secret",
+      LIVEKIT_URL: "wss://test.livekit.cloud",
+      LIVEKIT_API_KEY: "test-livekit-key",
+      LIVEKIT_API_SECRET: "test-livekit-secret",
+      AI_BASE_URL: "https://api.openai.com/v1",
+      AI_API_KEY: "sk-test",
+      AI_MODEL: "gpt-4o-mini",
+    });
+
+    expect(parsed.AI_BASE_URL).toBe("https://api.openai.com/v1");
+    expect(parsed.AI_MODEL).toBe("gpt-4o-mini");
+    expect(isAiConfigured(parsed)).toBe(true);
   });
 
   it("rejects missing DATABASE_URL", () => {

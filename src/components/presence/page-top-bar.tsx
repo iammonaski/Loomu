@@ -10,12 +10,14 @@ import {
   ChatCircle,
   DotsThree,
   FileText,
+  Globe,
   House,
   LinkSimple,
   Lock,
   LockOpen,
   Phone,
   PhoneCall,
+  Sparkle,
   UserPlus,
 } from "@phosphor-icons/react/dist/ssr";
 import { toast } from "sonner";
@@ -31,6 +33,7 @@ import { initialsForName, presenceForPage } from "@/domain/presence";
 import { useWorkspacePresence } from "@/components/presence/workspace-presence";
 import { ConnectionPill } from "@/components/presence/connection-pill";
 import { ExportSubMenu } from "@/components/presence/export-menu";
+import { SharePopover } from "@/components/presence/share-popover";
 import { WorkspaceSidebarTrigger } from "@/components/layout/workspace-frame";
 import {
   Avatar,
@@ -81,12 +84,21 @@ export function PageTopBar({
   commentsOpen,
   onToggleComments,
   openCommentCount = 0,
+  aiOpen = false,
+  onToggleAi,
+  canUseAi = false,
   editor,
   pageTitle,
   isLocked = false,
   canLock = false,
   lockPending = false,
   onToggleLock,
+  isPublished = false,
+  shareToken = null,
+  canPublish = false,
+  publishPending = false,
+  onSetPublished,
+  onResetShareLink,
 }: {
   workspaceId: string;
   pageId: string;
@@ -95,12 +107,21 @@ export function PageTopBar({
   commentsOpen: boolean;
   onToggleComments: () => void;
   openCommentCount?: number;
+  aiOpen?: boolean;
+  onToggleAi?: () => void;
+  canUseAi?: boolean;
   editor: BlockNoteEditor | null;
   pageTitle: string;
   isLocked?: boolean;
   canLock?: boolean;
   lockPending?: boolean;
   onToggleLock?: () => void;
+  isPublished?: boolean;
+  shareToken?: string | null;
+  canPublish?: boolean;
+  publishPending?: boolean;
+  onSetPublished?: (published: boolean) => void;
+  onResetShareLink?: () => Promise<void>;
 }) {
   const trpc = useTRPC();
   const router = useRouter();
@@ -199,6 +220,23 @@ export function PageTopBar({
                         </TooltipTrigger>
                         <TooltipContent side="bottom">
                           Locked by owner
+                        </TooltipContent>
+                      </Tooltip>
+                    )}
+                    {isPublished && !canPublish && (
+                      <Tooltip>
+                        <TooltipTrigger
+                          render={
+                            <span
+                              aria-label="Page is public"
+                              className="inline-flex shrink-0 items-center text-primary"
+                            />
+                          }
+                        >
+                          <Globe className="size-3.5" weight="fill" />
+                        </TooltipTrigger>
+                        <TooltipContent side="bottom">
+                          Published to the web
                         </TooltipContent>
                       </Tooltip>
                     )}
@@ -336,6 +374,17 @@ export function PageTopBar({
           </Popover>
         )}
 
+        {/* Public share popover (owner only) */}
+        {canPublish && onSetPublished && onResetShareLink && (
+          <SharePopover
+            isPublished={isPublished}
+            shareToken={shareToken}
+            pending={publishPending}
+            onSetPublished={onSetPublished}
+            onResetLink={onResetShareLink}
+          />
+        )}
+
         {/* Invite primary CTA (desktop/tablet; moved to overflow menu on phone) */}
         {canShare && (
           <Tooltip>
@@ -402,6 +451,38 @@ export function PageTopBar({
           </TooltipContent>
         </Tooltip>
 
+        {canUseAi && onToggleAi && (
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-label={
+                    aiOpen ? "Hide AI assistant" : "Open AI assistant"
+                  }
+                  aria-expanded={aiOpen}
+                  onClick={onToggleAi}
+                  className={cn(
+                    "h-9 gap-1 rounded-lg px-2 text-[12.5px] transition-colors sm:h-7 sm:px-1.5",
+                    aiOpen
+                      ? "bg-muted text-foreground"
+                      : "text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                  )}
+                />
+              }
+            >
+              <Sparkle
+                className="size-4"
+                weight={aiOpen ? "fill" : "regular"}
+              />
+            </TooltipTrigger>
+            <TooltipContent side="bottom">
+              {aiOpen ? "Hide AI assistant" : "Ask AI"}
+            </TooltipContent>
+          </Tooltip>
+        )}
+
         <NotificationsBell workspaceId={workspaceId} className="sm:size-7" />
 
         <DropdownMenu>
@@ -453,6 +534,12 @@ export function PageTopBar({
               <ChatCircle className="size-4" />
               {commentsOpen ? "Hide comments" : "Show comments"}
             </DropdownMenuItem>
+            {canUseAi && onToggleAi && (
+              <DropdownMenuItem onClick={onToggleAi}>
+                <Sparkle className="size-4" />
+                {aiOpen ? "Hide AI assistant" : "Ask AI"}
+              </DropdownMenuItem>
+            )}
             {canLock && onToggleLock && (
               <DropdownMenuItem disabled={lockPending} onClick={onToggleLock}>
                 {isLocked ? (

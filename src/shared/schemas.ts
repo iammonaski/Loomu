@@ -1,4 +1,10 @@
 import { z } from "zod";
+import {
+  aiActions,
+  MAX_AI_CONTEXT_CHARS,
+  MAX_AI_HISTORY_MESSAGES,
+  MAX_AI_SELECTION_CHARS,
+} from "@/domain/ai";
 import { presencePalette } from "@/domain/colors";
 import { notificationTypes } from "@/domain/notifications";
 
@@ -93,6 +99,19 @@ export const setPageIconSchema = z.object({
 export const setPageLockedSchema = z.object({
   pageId: uuidSchema,
   locked: z.boolean(),
+});
+
+export const setPagePublishedSchema = z.object({
+  pageId: uuidSchema,
+  published: z.boolean(),
+});
+
+export const regenerateShareTokenSchema = z.object({
+  pageId: uuidSchema,
+});
+
+export const getPublicPageSchema = z.object({
+  shareToken: z.string().trim().min(1).max(128),
 });
 
 export const movePageSchema = z.object({
@@ -213,3 +232,30 @@ export const workspacePresenceSchema = z.object({
 });
 
 export type WorkspacePresence = z.infer<typeof workspacePresenceSchema>;
+
+// --- AI ---
+
+export const aiActionSchema = z.enum(aiActions);
+
+export const aiMessageSchema = z.object({
+  role: z.enum(["user", "assistant"]),
+  content: z.string().trim().min(1).max(8_000),
+});
+
+export const aiRequestSchema = z.object({
+  workspaceId: uuidSchema,
+  pageId: uuidSchema,
+  action: aiActionSchema,
+  pageTitle: z.string().max(200).default("Untitled"),
+  pageContext: z
+    .string()
+    .max(MAX_AI_CONTEXT_CHARS + 2_000)
+    .default(""),
+  selection: z
+    .string()
+    .max(MAX_AI_SELECTION_CHARS + 1_000)
+    .optional(),
+  messages: z.array(aiMessageSchema).max(MAX_AI_HISTORY_MESSAGES).default([]),
+});
+
+export type AiRequestInput = z.infer<typeof aiRequestSchema>;
