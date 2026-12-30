@@ -27,6 +27,7 @@ import {
   PencilSimple,
   Plus,
   SidebarSimple,
+  SpinnerGap,
   SquaresFour,
   Trash,
   UsersThree,
@@ -52,13 +53,7 @@ import {
 } from "@/components/sidebar/account-menu";
 import { Button } from "@/components/ui/button";
 import { ConfirmPopover } from "@/components/ui/confirm-popover";
-import {
-  CommandDialog,
-  CommandEmpty,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from "@/components/ui/command";
+import { SearchDialog } from "@/components/sidebar/search-dialog";
 import {
   Dialog,
   DialogContent,
@@ -850,7 +845,11 @@ export function Sidebar({
                   })
                 }
               >
-                <Plus className="size-3.5" />
+                {createPage.isPending ? (
+                  <SpinnerGap className="size-3.5 animate-spin" />
+                ) : (
+                  <Plus className="size-3.5" />
+                )}
               </button>
 
               <DropdownMenu>
@@ -935,7 +934,7 @@ export function Sidebar({
                     onClick={() => openDeleteConfirm(node)}
                   >
                     <Trash className="size-4" />
-                    Delete
+                    Move to Trash
                   </DropdownMenuItem>
                   {pageById.get(node.id)?.updatedAt && (
                     <>
@@ -1192,7 +1191,11 @@ export function Sidebar({
                   />
                 }
               >
-                <Plus className="size-3.5" />
+                {createPage.isPending ? (
+                  <SpinnerGap className="size-3.5 animate-spin" />
+                ) : (
+                  <Plus className="size-3.5" />
+                )}
               </TooltipTrigger>
               <TooltipContent side="right">New page</TooltipContent>
             </Tooltip>
@@ -1243,7 +1246,11 @@ export function Sidebar({
                 disabled={createPage.isPending}
                 className="mt-3 h-7 rounded-full text-xs"
               >
-                <Plus className="size-3.5" />
+                {createPage.isPending ? (
+                  <SpinnerGap className="size-3.5 animate-spin" />
+                ) : (
+                  <Plus className="size-3.5" />
+                )}
                 Create page
               </Button>
             )}
@@ -1271,7 +1278,11 @@ export function Sidebar({
                 disabled={createPage.isPending}
                 className="mt-1 flex h-8 w-full items-center gap-2 rounded-lg px-2 text-[13px] text-muted-foreground transition-colors hover:bg-sidebar-accent/65 hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none disabled:opacity-50"
               >
-                <Plus className="size-3.5 shrink-0" />
+                {createPage.isPending ? (
+                  <SpinnerGap className="size-3.5 shrink-0 animate-spin" />
+                ) : (
+                  <Plus className="size-3.5 shrink-0" />
+                )}
                 <span className="truncate">New page</span>
               </button>
             )}
@@ -1417,7 +1428,7 @@ export function Sidebar({
         align="center"
         sideOffset={isDesktop ? 12 : 8}
         collisionPadding={16}
-        title="Delete page?"
+        title="Move to Trash?"
         description={
           activeDeleteTarget
             ? activeDeleteTarget.descendantCount > 0
@@ -1425,11 +1436,11 @@ export function Sidebar({
                   activeDeleteTarget.descendantCount === 1
                     ? "subpage"
                     : "subpages"
-                } will be deleted.`
-              : `“${activeDeleteTarget.title}” will be deleted.`
+                } will be moved to Trash. You can restore them within 14 days.`
+              : `“${activeDeleteTarget.title}” will be moved to Trash. You can restore it within 14 days.`
             : undefined
         }
-        confirmLabel="Delete"
+        confirmLabel="Move to Trash"
         cancelLabel="Keep page"
         onConfirm={async () => {
           if (!activeDeleteTarget) return;
@@ -1437,38 +1448,26 @@ export function Sidebar({
         }}
       />
 
-      <CommandDialog
+      <SearchDialog
         open={findOpen}
         onOpenChange={setFindOpen}
-        title="Find a page"
-        description="Search pages by title"
-      >
-        <CommandInput placeholder="Search pages..." />
-        <CommandList>
-          <CommandEmpty>No pages found</CommandEmpty>
-          {pages.map((page) => (
-            <CommandItem
-              key={page.id}
-              value={`${page.title} ${page.id}`}
-              onSelect={() => {
-                setFindOpen(false);
-                onNavigate?.();
-                router.push(`/w/${workspaceId}/p/${page.id}`);
-              }}
-            >
-              <span
-                aria-hidden="true"
-                className="flex size-4 shrink-0 items-center justify-center text-[15px] leading-none"
-              >
-                {page.icon ?? (
-                  <FileText className="size-4 text-muted-foreground" />
-                )}
-              </span>
-              <span className="truncate">{page.title}</span>
-            </CommandItem>
-          ))}
-        </CommandList>
-      </CommandDialog>
+        pages={pages}
+        currentPageId={currentPageId}
+        canWrite={canWrite}
+        isCreating={createPage.isPending}
+        onSelectPage={(pageId) => {
+          onNavigate?.();
+          router.push(`/w/${workspaceId}/p/${pageId}`);
+        }}
+        onCreatePage={(title) => {
+          onNavigate?.();
+          createPage.mutate({
+            workspaceId,
+            parentId: null,
+            title,
+          });
+        }}
+      />
 
       <MembersDialog
         workspaceId={workspaceId}

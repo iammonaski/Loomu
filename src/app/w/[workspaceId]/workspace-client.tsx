@@ -8,6 +8,7 @@ import {
   CaretRight,
   FileText,
   Plus,
+  SpinnerGap,
   UserPlus,
   UsersThree,
 } from "@phosphor-icons/react/dist/ssr";
@@ -253,7 +254,11 @@ export function WorkspaceClient({ workspaceId }: { workspaceId: string }) {
                   disabled={createPage.isPending}
                   className="h-9 shrink-0 rounded-full"
                 >
-                  <Plus className="size-4" />
+                  {createPage.isPending ? (
+                    <SpinnerGap className="size-4 animate-spin" />
+                  ) : (
+                    <Plus className="size-4" />
+                  )}
                   New page
                 </Button>
               )}
@@ -376,8 +381,11 @@ export function WorkspaceClient({ workspaceId }: { workspaceId: string }) {
                         <button
                           type="submit"
                           disabled={createPage.isPending}
-                          className="underline decoration-muted-foreground/50 underline-offset-2 transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
+                          className="inline-flex items-center gap-1 underline decoration-muted-foreground/50 underline-offset-2 transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
                         >
+                          {createPage.isPending && (
+                            <SpinnerGap className="size-3.5 animate-spin" />
+                          )}
                           create a page
                         </button>
                       </p>
