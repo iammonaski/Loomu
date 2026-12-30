@@ -6,12 +6,12 @@ import {
   ArrowRight,
   ArrowUp,
   ArrowsCounterClockwise,
-  CaretRight,
   Check,
   CheckSquare,
   Copy,
   FileText,
   NotePencil,
+  SidebarSimple,
   Stop,
   TextAa,
   TextAlignLeft,
@@ -371,7 +371,7 @@ export function AiPanel({
                   />
                 }
               >
-                <CaretRight className="size-4" />
+                <SidebarSimple className="size-4 -scale-x-100" />
               </TooltipTrigger>
               <TooltipContent side="left">Close Koda</TooltipContent>
             </Tooltip>

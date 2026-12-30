@@ -15,7 +15,6 @@ import { CommentsExtension } from "@blocknote/core/comments";
 import { formatDistanceToNow } from "date-fns";
 import {
   ArrowsClockwise,
-  ChatCircle,
   Eye,
   FileText,
   FileX,
@@ -24,7 +23,6 @@ import {
   SpinnerGap,
   Trash,
   WifiSlash,
-  X,
 } from "@phosphor-icons/react/dist/ssr";
 import { toast } from "sonner";
 import { useTRPC } from "@/client/trpc";
@@ -53,7 +51,6 @@ import {
   Sheet,
   SheetContent,
   SheetDescription,
-  SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
 import {
@@ -174,7 +171,29 @@ function PageBody({
   const queryClient = useQueryClient();
   const isWideDesktop = useIsWideDesktop();
   const [editor, setEditor] = useState<BlockNoteEditor | null>(null);
-  const [rightPanel, setRightPanel] = useState<"comments" | "ai" | null>(null);
+  const [rightPanelState, setRightPanelState] = useState<{
+    panel: "comments" | "ai" | null;
+    lastPanel: "comments" | "ai";
+  }>({ panel: null, lastPanel: "ai" });
+  const rightPanel = rightPanelState.panel;
+  const setRightPanel = useCallback(
+    (
+      next:
+        | "comments"
+        | "ai"
+        | null
+        | ((current: "comments" | "ai" | null) => "comments" | "ai" | null)
+    ) => {
+      setRightPanelState((prev) => {
+        const resolved = typeof next === "function" ? next(prev.panel) : next;
+        return {
+          panel: resolved,
+          lastPanel: resolved ?? prev.lastPanel,
+        };
+      });
+    },
+    []
+  );
   const [lockDialogOpen, setLockDialogOpen] = useState(false);
   const [openCommentCount, setOpenCommentCount] = useState(0);
   const commentsOpen = rightPanel === "comments";
@@ -193,6 +212,11 @@ function PageBody({
   const canEdit = canEditPage(page.role, isLocked);
   const canUseAi = can(page.role, "ai:use") && canEdit;
   const activeRightPanel = rightPanel === "ai" && !canUseAi ? null : rightPanel;
+  const visiblePanelKind =
+    rightPanelState.lastPanel === "ai" && !canUseAi
+      ? "comments"
+      : rightPanelState.lastPanel;
+  const isRightPanelOpen = activeRightPanel !== null;
   const handleEditorReady = useCallback(
     (nextEditor: BlockNoteEditor | null) => {
       setEditor(nextEditor);
@@ -544,63 +568,49 @@ function PageBody({
         </div>
       </div>
 
-      {activeRightPanel && isWideDesktop && (
+      {isWideDesktop && (
         <aside
-          aria-label={activeRightPanel === "comments" ? "Comments" : "Koda"}
+          aria-label={visiblePanelKind === "comments" ? "Comments" : "Koda"}
+          aria-hidden={!isRightPanelOpen}
+          inert={!isRightPanelOpen ? true : undefined}
           className={cn(
-            "hidden shrink-0 flex-col border-l border-border/80 lg:flex lg:w-[320px] xl:w-[364px] 2xl:w-[392px]",
-            activeRightPanel === "ai"
-              ? "ai-panel-enter bg-background"
-              : "animate-in bg-muted/15 duration-200 ease-out fade-in-0 slide-in-from-right-2"
+            "hidden shrink-0 overflow-hidden border-border/80 bg-background transition-[width,opacity,border-color] ease-[cubic-bezier(0.32,0.72,0,1)] lg:flex",
+            isRightPanelOpen
+              ? "w-[320px] border-l opacity-100 duration-[260ms] xl:w-[364px] 2xl:w-[392px]"
+              : "pointer-events-none w-0 border-l-0 opacity-0 duration-[200ms]"
           )}
         >
-          {activeRightPanel === "comments" ? (
-            <>
-              <div className="flex h-12 shrink-0 items-center justify-between border-b border-border/80 bg-background/90 px-4 backdrop-blur-xs sm:h-11">
-                <div className="flex items-center gap-2">
-                  <ChatCircle className="size-4 text-muted-foreground" />
-                  <h2 className="text-[13px] font-medium">Comments</h2>
-                  {openCommentCount > 0 && (
-                    <span className="rounded-full bg-muted px-1.5 py-px text-[11px] font-medium tabular-nums text-muted-foreground">
-                      {openCommentCount}
-                    </span>
-                  )}
-                </div>
-                <Tooltip>
-                  <TooltipTrigger
-                    render={
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label="Close comments"
-                        onClick={() => setRightPanel(null)}
-                        className="size-7 rounded-lg text-muted-foreground transition-[background-color,color,transform] duration-150 hover:bg-muted hover:text-foreground active:scale-95"
-                      />
-                    }
-                  >
-                    <X className="size-4" />
-                  </TooltipTrigger>
-                  <TooltipContent side="left">Close comments</TooltipContent>
-                </Tooltip>
-              </div>
+          <div
+            className={cn(
+              "flex h-full min-h-0 w-[320px] shrink-0 flex-col transition-transform ease-[cubic-bezier(0.32,0.72,0,1)] xl:w-[364px] 2xl:w-[392px]",
+              isRightPanelOpen
+                ? "translate-x-0 duration-[260ms]"
+                : "translate-x-6 duration-[200ms]"
+            )}
+          >
+            {visiblePanelKind === "comments" ? (
               <div className="min-h-0 flex-1 overflow-hidden">
-                <CommentsPanel editor={editor} canComment={canEdit} />
+                <CommentsPanel
+                  editor={editor}
+                  canComment={canEdit}
+                  onClose={() => setRightPanel(null)}
+                />
               </div>
-            </>
-          ) : (
-            <div className="min-h-0 flex-1 overflow-hidden">
-              <AiPanel
-                key={pageId}
-                workspaceId={workspaceId}
-                pageId={pageId}
-                pageTitle={title}
-                editor={editor}
-                canEdit={canEdit}
-                onApplyTitle={handleApplyAiTitle}
-                onClose={() => setRightPanel(null)}
-              />
-            </div>
-          )}
+            ) : (
+              <div className="min-h-0 flex-1 overflow-hidden">
+                <AiPanel
+                  key={pageId}
+                  workspaceId={workspaceId}
+                  pageId={pageId}
+                  pageTitle={title}
+                  editor={editor}
+                  canEdit={canEdit}
+                  onApplyTitle={handleApplyAiTitle}
+                  onClose={() => setRightPanel(null)}
+                />
+              </div>
+            )}
+          </div>
         </aside>
       )}
 
@@ -745,39 +755,30 @@ function PageBody({
         </DialogContent>
       </Dialog>
 
-      {activeRightPanel && !isWideDesktop && (
+      {!isWideDesktop && (
         <Sheet
-          open={Boolean(activeRightPanel)}
+          open={isRightPanelOpen}
           onOpenChange={(open) => {
             if (!open) setRightPanel(null);
           }}
         >
           <SheetContent
             side="right"
-            showCloseButton={activeRightPanel === "comments"}
-            className={cn(
-              "inset-x-0! w-full! max-w-none! gap-0 border-l-0! p-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] md:left-auto! md:max-w-[420px]! md:border-l!",
-              activeRightPanel === "ai" ? "bg-background" : "bg-muted/15"
-            )}
+            showCloseButton={false}
+            className="inset-x-0! w-full! max-w-none! gap-0 border-l-0! bg-background p-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] md:left-auto! md:max-w-[420px]! md:border-l!"
           >
-            {activeRightPanel === "comments" ? (
+            {visiblePanelKind === "comments" ? (
               <>
-                <SheetHeader className="border-b border-border/70 bg-background px-4 py-3 pr-12">
-                  <SheetTitle className="flex items-center gap-2 text-[13px] font-medium">
-                    <ChatCircle className="size-4 text-muted-foreground" />
-                    Comments
-                    {openCommentCount > 0 && (
-                      <span className="rounded-full bg-muted px-1.5 py-px text-[11px] font-medium tabular-nums text-muted-foreground">
-                        {openCommentCount}
-                      </span>
-                    )}
-                  </SheetTitle>
-                  <SheetDescription className="sr-only">
-                    Comment threads for this page
-                  </SheetDescription>
-                </SheetHeader>
+                <SheetTitle className="sr-only">Comments</SheetTitle>
+                <SheetDescription className="sr-only">
+                  Comment threads for this page
+                </SheetDescription>
                 <div className="min-h-0 flex-1 overflow-hidden">
-                  <CommentsPanel editor={editor} canComment={canEdit} />
+                  <CommentsPanel
+                    editor={editor}
+                    canComment={canEdit}
+                    onClose={() => setRightPanel(null)}
+                  />
                 </div>
               </>
             ) : (
