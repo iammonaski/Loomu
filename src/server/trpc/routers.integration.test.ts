@@ -1,6 +1,17 @@
 import { createHmac, randomUUID } from "node:crypto";
 import { and, eq, inArray, sql } from "drizzle-orm";
-import { afterAll, afterEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
+import type * as LiveKitModule from "@/server/calls/livekit";
+
+vi.mock("@/server/calls/livekit", async (importOriginal) => {
+  const actual = await importOriginal<typeof LiveKitModule>();
+  return {
+    ...actual,
+    endWorkspaceCall: vi.fn().mockResolvedValue(undefined),
+    revokeCallAccess: vi.fn().mockResolvedValue(undefined),
+    listCallParticipants: vi.fn().mockResolvedValue([]),
+  };
+});
 import { DAY_MS } from "@/domain/trash";
 import { getEnv } from "@/env";
 import { getDb } from "@/server/db";

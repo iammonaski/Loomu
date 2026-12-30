@@ -9,6 +9,17 @@ import { inArray, eq } from "drizzle-orm";
 import { WebSocket } from "ws";
 import * as Y from "yjs";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
+import type * as LiveKitModule from "@/server/calls/livekit";
+
+vi.mock("@/server/calls/livekit", async (importOriginal) => {
+  const actual = await importOriginal<typeof LiveKitModule>();
+  return {
+    ...actual,
+    endWorkspaceCall: vi.fn().mockResolvedValue(undefined),
+    revokeCallAccess: vi.fn().mockResolvedValue(undefined),
+    listCallParticipants: vi.fn().mockResolvedValue([]),
+  };
+});
 import { getEnv } from "@/env";
 import { getDb } from "@/server/db";
 import {
