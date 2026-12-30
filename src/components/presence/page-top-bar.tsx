@@ -451,38 +451,6 @@ export function PageTopBar({
           </TooltipContent>
         </Tooltip>
 
-        {canUseAi && onToggleAi && (
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  aria-label={
-                    aiOpen ? "Hide AI assistant" : "Open AI assistant"
-                  }
-                  aria-expanded={aiOpen}
-                  onClick={onToggleAi}
-                  className={cn(
-                    "h-9 gap-1 rounded-lg px-2 text-[12.5px] transition-colors sm:h-7 sm:px-1.5",
-                    aiOpen
-                      ? "bg-muted text-foreground"
-                      : "text-muted-foreground hover:bg-muted/80 hover:text-foreground"
-                  )}
-                />
-              }
-            >
-              <Sparkle
-                className="size-4"
-                weight={aiOpen ? "fill" : "regular"}
-              />
-            </TooltipTrigger>
-            <TooltipContent side="bottom">
-              {aiOpen ? "Hide AI assistant" : "Ask AI"}
-            </TooltipContent>
-          </Tooltip>
-        )}
-
         <NotificationsBell workspaceId={workspaceId} className="sm:size-7" />
 
         <DropdownMenu>

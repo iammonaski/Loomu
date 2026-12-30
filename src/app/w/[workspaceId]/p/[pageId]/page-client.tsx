@@ -31,6 +31,7 @@ import { useTRPC } from "@/client/trpc";
 import { usePageCollab } from "@/client/use-page-collab";
 import { can, canEditPage } from "@/domain/permissions";
 import { ViewerSummarizeButton } from "@/components/ai/viewer-summarize-button";
+import { LoomMark } from "@/components/brand/loom-logo";
 import { CommentInlineHints } from "@/components/editor/comment-inline-hints";
 import { PageIconPicker } from "@/components/editor/emoji-picker";
 import { FloatingToc } from "@/components/editor/floating-toc";
@@ -175,7 +176,6 @@ function PageBody({
   const [lockDialogOpen, setLockDialogOpen] = useState(false);
   const [openCommentCount, setOpenCommentCount] = useState(0);
   const commentsOpen = rightPanel === "comments";
-  const aiOpen = rightPanel === "ai";
   const [titleDraft, setTitleDraft] = useState({
     base: page.title,
     value: page.title,
@@ -385,7 +385,7 @@ function PageBody({
           )
         }
         openCommentCount={openCommentCount}
-        aiOpen={aiOpen && canUseAi}
+        aiOpen={activeRightPanel === "ai"}
         onToggleAi={() =>
           setRightPanel((current) => (current === "ai" ? null : "ai"))
         }
@@ -610,6 +610,25 @@ function PageBody({
         actionLabel="Go to workspace home"
         actionHref={`/w/${workspaceId}`}
       />
+
+      {canUseAi && activeRightPanel !== "ai" && (
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <button
+                type="button"
+                aria-label="Open AI assistant"
+                aria-expanded={false}
+                onClick={() => setRightPanel("ai")}
+                className="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-30 flex size-11 cursor-pointer items-center justify-center rounded-full border border-border bg-popover text-foreground shadow-lg ring-1 ring-foreground/10 transition-[transform,box-shadow,background-color,border-color] duration-150 hover:scale-105 hover:bg-accent hover:shadow-xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none active:scale-95 dark:border-foreground/25 dark:bg-secondary dark:ring-foreground/15 sm:right-6 sm:bottom-6 sm:size-12"
+              />
+            }
+          >
+            <LoomMark className="h-[22px] sm:h-6" />
+          </TooltipTrigger>
+          <TooltipContent side="left">Ask AI</TooltipContent>
+        </Tooltip>
+      )}
 
       <Dialog
         open={lockDialogOpen}
