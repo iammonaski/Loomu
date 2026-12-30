@@ -71,7 +71,7 @@ function CountdownBadge({ deletedAt, now }: { deletedAt: string; now: Date }) {
   );
 }
 
-function TrashLoading() {
+export function TrashLoading() {
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-5 py-10 sm:px-10 sm:py-14">
       <div className="space-y-2">
