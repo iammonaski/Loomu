@@ -12,7 +12,6 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { pageDocumentName } from "@/shared/documents";
-import * as Y from "yjs";
 
 function EditorLinesSkeleton() {
   return (
@@ -50,40 +49,54 @@ export function SharePageClient({ page }: { page: PublicPageData }) {
   const [unavailable, setUnavailable] = useState(false);
 
   useEffect(() => {
-    const doc = new Y.Doc();
     let active = true;
+    let destroyConnection: (() => void) | null = null;
 
-    const provider = createCollabProvider(pageDocumentName(page.id), doc, {
-      onTerminalClose: () => {
-        if (active) setUnavailable(true);
-      },
-    });
-
-    const handleStatus = ({ status: next }: { status: string }) => {
+    void (async () => {
+      const Y = await import("yjs");
       if (!active) return;
-      if (next === "connected") setStatus("connected");
-      else if (next === "connecting") setStatus("connecting");
-      else setStatus("offline");
-    };
 
-    provider.on("status", handleStatus);
-    const nextConnection: CollabConnection & { key: string } = {
-      key: page.id,
-      doc,
-      provider,
-      destroy: () => {
-        provider.off("status", handleStatus);
+      const doc = new Y.Doc();
+      const provider = await createCollabProvider(
+        pageDocumentName(page.id),
+        doc,
+        {
+          onTerminalClose: () => {
+            if (active) setUnavailable(true);
+          },
+        }
+      );
+      if (!active) {
         provider.destroy();
         doc.destroy();
-      },
-    };
-    queueMicrotask(() => {
-      if (active) setConnection(nextConnection);
-    });
+        return;
+      }
+
+      const handleStatus = ({ status: next }: { status: string }) => {
+        if (!active) return;
+        if (next === "connected") setStatus("connected");
+        else if (next === "connecting") setStatus("connecting");
+        else setStatus("offline");
+      };
+
+      provider.on("status", handleStatus);
+      const nextConnection: CollabConnection & { key: string } = {
+        key: page.id,
+        doc,
+        provider,
+        destroy: () => {
+          provider.off("status", handleStatus);
+          provider.destroy();
+          doc.destroy();
+        },
+      };
+      destroyConnection = nextConnection.destroy;
+      setConnection(nextConnection);
+    })();
 
     return () => {
       active = false;
-      nextConnection.destroy();
+      destroyConnection?.();
     };
   }, [page.id]);
 

@@ -2,8 +2,7 @@
 
 import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import type { HocuspocusProvider } from "@hocuspocus/provider";
-import * as Y from "yjs";
-import { IndexeddbPersistence } from "y-indexeddb";
+import type * as Y from "yjs";
 import { createCollabProvider } from "@/client/collab";
 import { useOnlineStatus } from "@/client/use-online-status";
 import {
@@ -74,6 +73,8 @@ function createPageCollabStore(pageId: string): PageCollabStore {
   const listeners = new Set<() => void>();
   let connection: PageCollabConnection | null = null;
   let cleanup: (() => void) | null = null;
+  let starting = false;
+  let startGeneration = 0;
   let teardownTimer: ReturnType<typeof setTimeout> | null = null;
   let nextId = 0;
 
@@ -83,80 +84,106 @@ function createPageCollabStore(pageId: string): PageCollabStore {
   };
 
   const start = () => {
+    starting = true;
+    const generation = (startGeneration += 1);
     const documentName = pageDocumentName(pageId);
-    const doc = new Y.Doc();
-    const persistence = new IndexeddbPersistence(documentName, doc);
-    void persistence.whenSynced.catch((error: unknown) => {
-      console.error("[collab] failed to load offline document", {
-        pageId,
-        error,
-      });
-    });
 
-    let terminated = false;
-    const provider = createCollabProvider(documentName, doc, {
-      onTerminalClose: () => {
-        terminated = true;
-        emit({ accessLost: true });
-      },
-    });
+    void (async () => {
+      const [Y, { IndexeddbPersistence }] = await Promise.all([
+        import("yjs"),
+        import("y-indexeddb"),
+      ]);
+      if (generation !== startGeneration) return;
 
-    const onStatus = (payload: unknown) => {
-      if (typeof payload !== "object" || payload === null) return;
-      const status = parseStatus((payload as { status?: unknown }).status);
-      if (!status) return;
-      emit({
-        status,
-        synced: status === "connected" ? provider.synced : false,
-      });
-    };
-    const onSynced = () => {
-      emit({ synced: provider.synced });
-    };
-    const onUnsyncedChanges = (payload: unknown) => {
-      const pending = parsePendingChanges(payload);
-      if (pending !== null) emit({ unsyncedChanges: pending });
-    };
-    const onOnline = () => {
-      // Reconnect immediately when the network returns instead of waiting for
-      // the provider's backoff timer. Never revive a terminally revoked page.
-      if (!terminated && provider.synced === false) {
-        void provider.connect();
-      }
-    };
-
-    provider.on("status", onStatus);
-    provider.on("synced", onSynced);
-    provider.on("unsyncedChanges", onUnsyncedChanges);
-    window.addEventListener("online", onOnline);
-
-    nextId += 1;
-    connection = { id: nextId, doc, provider };
-    emit({
-      connection,
-      status: "connecting",
-      synced: false,
-      unsyncedChanges: provider.unsyncedChanges,
-      accessLost: false,
-    });
-
-    cleanup = () => {
-      window.removeEventListener("online", onOnline);
-      provider.off("status", onStatus);
-      provider.off("synced", onSynced);
-      provider.off("unsyncedChanges", onUnsyncedChanges);
-      provider.destroy();
-      void persistence.destroy().catch((error: unknown) => {
-        console.error("[collab] failed to close offline persistence", {
+      const doc = new Y.Doc();
+      const persistence = new IndexeddbPersistence(documentName, doc);
+      void persistence.whenSynced.catch((error: unknown) => {
+        console.error("[collab] failed to load offline document", {
           pageId,
           error,
         });
       });
-      doc.destroy();
-    };
+
+      let terminated = false;
+      const provider = await createCollabProvider(documentName, doc, {
+        onTerminalClose: () => {
+          terminated = true;
+          emit({ accessLost: true });
+        },
+      });
+      if (generation !== startGeneration) {
+        provider.destroy();
+        void persistence.destroy().catch((error: unknown) => {
+          console.error("[collab] failed to close offline persistence", {
+            pageId,
+            error,
+          });
+        });
+        doc.destroy();
+        return;
+      }
+
+      starting = false;
+
+      const onStatus = (payload: unknown) => {
+        if (typeof payload !== "object" || payload === null) return;
+        const status = parseStatus((payload as { status?: unknown }).status);
+        if (!status) return;
+        emit({
+          status,
+          synced: status === "connected" ? provider.synced : false,
+        });
+      };
+      const onSynced = () => {
+        emit({ synced: provider.synced });
+      };
+      const onUnsyncedChanges = (payload: unknown) => {
+        const pending = parsePendingChanges(payload);
+        if (pending !== null) emit({ unsyncedChanges: pending });
+      };
+      const onOnline = () => {
+        // Reconnect immediately when the network returns instead of waiting for
+        // the provider's backoff timer. Never revive a terminally revoked page.
+        if (!terminated && provider.synced === false) {
+          void provider.connect();
+        }
+      };
+
+      provider.on("status", onStatus);
+      provider.on("synced", onSynced);
+      provider.on("unsyncedChanges", onUnsyncedChanges);
+      window.addEventListener("online", onOnline);
+
+      nextId += 1;
+      connection = { id: nextId, doc, provider };
+      emit({
+        connection,
+        status: "connecting",
+        synced: false,
+        unsyncedChanges: provider.unsyncedChanges,
+        accessLost: false,
+      });
+
+      cleanup = () => {
+        window.removeEventListener("online", onOnline);
+        provider.off("status", onStatus);
+        provider.off("synced", onSynced);
+        provider.off("unsyncedChanges", onUnsyncedChanges);
+        provider.destroy();
+        void persistence.destroy().catch((error: unknown) => {
+          console.error("[collab] failed to close offline persistence", {
+            pageId,
+            error,
+          });
+        });
+        doc.destroy();
+      };
+    })();
   };
 
   const stop = () => {
+    startGeneration += 1;
+    starting = false;
     if (!cleanup) return;
     const runCleanup = cleanup;
     cleanup = null;
@@ -171,7 +198,7 @@ function createPageCollabStore(pageId: string): PageCollabStore {
       clearTimeout(teardownTimer);
       teardownTimer = null;
     }
-    if (!connection) start();
+    if (!connection && !starting) start();
     return () => {
       listeners.delete(listener);
       if (listeners.size === 0) {

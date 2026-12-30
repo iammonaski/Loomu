@@ -1,7 +1,7 @@
 "use client";
 
-import { HocuspocusProvider } from "@hocuspocus/provider";
-import * as Y from "yjs";
+import type { HocuspocusProvider } from "@hocuspocus/provider";
+import type * as Y from "yjs";
 import { pageDocumentName, workspaceDocumentName } from "@/shared/documents";
 
 export interface CollabConnection {
@@ -52,13 +52,18 @@ function closeInfo(payload: unknown): { code: number; reason: string } | null {
  * deletes the page/workspace, or otherwise terminally revokes access. Role
  * changes reconnect and re-authenticate with the new permissions; transient
  * network closes still reconnect through the provider's normal retry logic.
+ *
+ * Dynamically imports `@hocuspocus/provider` so SSR never loads a second copy
+ * of `yjs` in the custom server process.
  */
-export function createCollabProvider(
+export async function createCollabProvider(
   documentName: string,
   doc: Y.Doc,
   options: { onTerminalClose?: () => void } = {}
-): HocuspocusProvider {
-  const provider = new HocuspocusProvider({
+): Promise<HocuspocusProvider> {
+  const { HocuspocusProvider: HocuspocusProviderCtor } =
+    await import("@hocuspocus/provider");
+  const provider = new HocuspocusProviderCtor({
     url: collabWebSocketUrl(),
     name: documentName,
     document: doc,
@@ -79,9 +84,12 @@ export function createCollabProvider(
   return provider;
 }
 
-export function createCollabConnection(documentName: string): CollabConnection {
+export async function createCollabConnection(
+  documentName: string
+): Promise<CollabConnection> {
+  const Y = await import("yjs");
   const doc = new Y.Doc();
-  const provider = createCollabProvider(documentName, doc);
+  const provider = await createCollabProvider(documentName, doc);
 
   return {
     doc,
@@ -93,12 +101,14 @@ export function createCollabConnection(documentName: string): CollabConnection {
   };
 }
 
-export function createPageConnection(pageId: string): CollabConnection {
+export function createPageConnection(
+  pageId: string
+): Promise<CollabConnection> {
   return createCollabConnection(pageDocumentName(pageId));
 }
 
 export function createWorkspaceConnection(
   workspaceId: string
-): CollabConnection {
+): Promise<CollabConnection> {
   return createCollabConnection(workspaceDocumentName(workspaceId));
 }

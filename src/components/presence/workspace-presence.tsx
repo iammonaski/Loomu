@@ -11,7 +11,6 @@ import {
 } from "react";
 import { usePathname } from "next/navigation";
 import type { HocuspocusProvider } from "@hocuspocus/provider";
-import * as Y from "yjs";
 import { createCollabProvider } from "@/client/collab";
 import { getPageIdFromPathname } from "@/client/paths";
 import { pickUserColor } from "@/domain/colors";
@@ -92,6 +91,8 @@ function createWorkspacePresenceStore(
   let provider: HocuspocusProvider | null = null;
   let localPresence: PresenceUser | null = null;
   let cleanup: (() => void) | null = null;
+  let starting = false;
+  let startGeneration = 0;
   let teardownTimer: ReturnType<typeof setTimeout> | null = null;
   let status: ConnectionStatus = "connecting";
   let synced = false;
@@ -103,30 +104,88 @@ function createWorkspacePresenceStore(
   };
 
   const start = () => {
-    const doc = new Y.Doc();
+    starting = true;
+    const generation = (startGeneration += 1);
     terminated = false;
     status = "connecting";
     synced = false;
-    const nextProvider = createCollabProvider(
-      workspaceDocumentName(workspaceId),
-      doc,
-      {
-        onTerminalClose: () => {
-          terminated = true;
-          status = "disconnected";
-          synced = false;
-          emit({
-            provider: nextProvider,
-            users: [],
-            status,
-            synced,
-            accessLost: true,
-          });
-        },
+
+    void (async () => {
+      const Y = await import("yjs");
+      if (generation !== startGeneration) return;
+
+      const doc = new Y.Doc();
+      const nextProvider = await createCollabProvider(
+        workspaceDocumentName(workspaceId),
+        doc,
+        {
+          onTerminalClose: () => {
+            terminated = true;
+            status = "disconnected";
+            synced = false;
+            emit({
+              provider: nextProvider,
+              users: [],
+              status,
+              synced,
+              accessLost: true,
+            });
+          },
+        }
+      );
+      if (generation !== startGeneration) {
+        nextProvider.destroy();
+        doc.destroy();
+        return;
       }
-    );
 
-    const onAwarenessChange = () => {
+      starting = false;
+
+      const onAwarenessChange = () => {
+        emit({
+          provider: nextProvider,
+          users: readPresence(nextProvider),
+          status,
+          synced,
+          accessLost: terminated,
+        });
+      };
+      const onStatus = ({
+        status: nextStatus,
+      }: {
+        status: ConnectionStatus;
+      }) => {
+        status = nextStatus;
+        if (nextStatus !== "connected") synced = false;
+        emit({
+          provider: nextProvider,
+          users: readPresence(nextProvider),
+          status,
+          synced,
+          accessLost: terminated,
+        });
+      };
+      const onSynced = ({ state }: { state: boolean }) => {
+        synced = state;
+        emit({
+          provider: nextProvider,
+          users: readPresence(nextProvider),
+          status,
+          synced,
+          accessLost: terminated,
+        });
+      };
+      const onOnline = () => {
+        if (!terminated && nextProvider.synced === false) {
+          void nextProvider.connect();
+        }
+      };
+      nextProvider.on("awarenessChange", onAwarenessChange);
+      nextProvider.on("status", onStatus);
+      nextProvider.on("synced", onSynced);
+      window.addEventListener("online", onOnline);
+
+      provider = nextProvider;
       emit({
         provider: nextProvider,
         users: readPresence(nextProvider),
@@ -134,69 +193,32 @@ function createWorkspacePresenceStore(
         synced,
         accessLost: terminated,
       });
-    };
-    const onStatus = ({ status: nextStatus }: { status: ConnectionStatus }) => {
-      status = nextStatus;
-      if (nextStatus !== "connected") synced = false;
-      emit({
-        provider: nextProvider,
-        users: readPresence(nextProvider),
-        status,
-        synced,
-        accessLost: terminated,
-      });
-    };
-    const onSynced = ({ state }: { state: boolean }) => {
-      synced = state;
-      emit({
-        provider: nextProvider,
-        users: readPresence(nextProvider),
-        status,
-        synced,
-        accessLost: terminated,
-      });
-    };
-    const onOnline = () => {
-      if (!terminated && nextProvider.synced === false) {
-        void nextProvider.connect();
+      if (localPresence) {
+        nextProvider.awareness?.setLocalState(localPresence);
+        emit({
+          provider: nextProvider,
+          users: readPresence(nextProvider),
+          status,
+          synced,
+          accessLost: terminated,
+        });
       }
-    };
-    nextProvider.on("awarenessChange", onAwarenessChange);
-    nextProvider.on("status", onStatus);
-    nextProvider.on("synced", onSynced);
-    window.addEventListener("online", onOnline);
 
-    provider = nextProvider;
-    emit({
-      provider: nextProvider,
-      users: readPresence(nextProvider),
-      status,
-      synced,
-      accessLost: terminated,
-    });
-    if (localPresence) {
-      nextProvider.awareness?.setLocalState(localPresence);
-      emit({
-        provider: nextProvider,
-        users: readPresence(nextProvider),
-        status,
-        synced,
-        accessLost: terminated,
-      });
-    }
-
-    cleanup = () => {
-      window.removeEventListener("online", onOnline);
-      nextProvider.off("awarenessChange", onAwarenessChange);
-      nextProvider.off("status", onStatus);
-      nextProvider.off("synced", onSynced);
-      nextProvider.destroy();
-      doc.destroy();
-      provider = null;
-    };
+      cleanup = () => {
+        window.removeEventListener("online", onOnline);
+        nextProvider.off("awarenessChange", onAwarenessChange);
+        nextProvider.off("status", onStatus);
+        nextProvider.off("synced", onSynced);
+        nextProvider.destroy();
+        doc.destroy();
+        provider = null;
+      };
+    })();
   };
 
   const stop = () => {
+    startGeneration += 1;
+    starting = false;
     if (!cleanup) return;
     const runCleanup = cleanup;
     cleanup = null;
@@ -210,7 +232,7 @@ function createWorkspacePresenceStore(
       clearTimeout(teardownTimer);
       teardownTimer = null;
     }
-    if (!provider) start();
+    if (!provider && !starting) start();
     return () => {
       listeners.delete(listener);
       if (listeners.size === 0) {
