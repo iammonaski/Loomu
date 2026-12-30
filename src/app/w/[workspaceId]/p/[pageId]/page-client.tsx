@@ -546,9 +546,7 @@ function PageBody({
 
       {activeRightPanel && isWideDesktop && (
         <aside
-          aria-label={
-            activeRightPanel === "comments" ? "Comments" : "AI assistant"
-          }
+          aria-label={activeRightPanel === "comments" ? "Comments" : "Koda"}
           className={cn(
             "hidden shrink-0 flex-col border-l border-border/80 lg:flex lg:w-[320px] xl:w-[364px] 2xl:w-[392px]",
             activeRightPanel === "ai"
@@ -620,7 +618,7 @@ function PageBody({
             render={
               <button
                 type="button"
-                aria-label="Open AI assistant"
+                aria-label="Open Koda"
                 aria-expanded={false}
                 onClick={() => setRightPanel("ai")}
                 className="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-30 flex size-11 cursor-pointer items-center justify-center rounded-full border border-border bg-popover text-foreground shadow-lg ring-1 ring-foreground/10 transition-[transform,box-shadow,background-color,border-color] duration-150 hover:scale-105 hover:bg-accent hover:shadow-xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none active:scale-95 dark:border-foreground/25 dark:bg-secondary dark:ring-foreground/15 sm:right-6 sm:bottom-6 sm:size-12"
@@ -629,7 +627,7 @@ function PageBody({
           >
             <LoomMark className="h-[22px] sm:h-6" />
           </TooltipTrigger>
-          <TooltipContent side="left">Ask AI</TooltipContent>
+          <TooltipContent side="left">Ask Koda</TooltipContent>
         </Tooltip>
       )}
 
@@ -784,9 +782,9 @@ function PageBody({
               </>
             ) : (
               <>
-                <SheetTitle className="sr-only">AI assistant</SheetTitle>
+                <SheetTitle className="sr-only">Koda</SheetTitle>
                 <SheetDescription className="sr-only">
-                  AI drafting and summarizing assistant for this page
+                  Koda writing assistant for this page
                 </SheetDescription>
                 <div className="min-h-0 flex-1 overflow-hidden">
                   <AiPanel

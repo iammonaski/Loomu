@@ -302,7 +302,7 @@ export function AiPanel({
         <div className="flex min-w-0 items-center gap-2">
           <LoomMark className="h-[17px] shrink-0 text-primary" />
           <h2 className="shrink-0 text-[13px] font-medium text-foreground">
-            Assistant
+            Koda
           </h2>
           <span
             aria-hidden="true"
@@ -345,7 +345,7 @@ export function AiPanel({
                   <Button
                     variant="ghost"
                     size="icon"
-                    aria-label="Close AI assistant"
+                    aria-label="Close Koda"
                     onClick={onClose}
                     className="size-7 rounded-lg text-muted-foreground transition-[background-color,color,transform] duration-150 hover:bg-muted hover:text-foreground active:scale-95"
                   />
@@ -353,7 +353,7 @@ export function AiPanel({
               >
                 <X className="size-4" />
               </TooltipTrigger>
-              <TooltipContent side="left">Close assistant</TooltipContent>
+              <TooltipContent side="left">Close Koda</TooltipContent>
             </Tooltip>
           )}
         </div>
@@ -589,7 +589,7 @@ export function AiPanel({
                 }
               }
             }}
-            placeholder="Ask to draft, refine, or summarize…"
+            placeholder="Ask Koda to draft, refine, or summarize…"
             className="max-h-40 min-h-[50px] w-full resize-none bg-transparent px-3.5 pt-3 pb-1.5 text-[13.5px] leading-relaxed text-foreground placeholder:text-muted-foreground/70 focus:outline-none"
           />
 

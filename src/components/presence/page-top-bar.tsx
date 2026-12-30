@@ -505,7 +505,7 @@ export function PageTopBar({
             {canUseAi && onToggleAi && (
               <DropdownMenuItem onClick={onToggleAi}>
                 <LoomMark className="size-4" />
-                {aiOpen ? "Hide AI assistant" : "Ask AI"}
+                {aiOpen ? "Hide Koda" : "Ask Koda"}
               </DropdownMenuItem>
             )}
             {canLock && onToggleLock && (
