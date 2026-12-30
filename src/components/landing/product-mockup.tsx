@@ -4,10 +4,15 @@ import { useState } from "react";
 import {
   ChatCircle,
   Check,
+  Copy,
+  Export,
+  Globe,
   MagnifyingGlass,
+  PhoneCall,
   Plus,
   WifiSlash,
 } from "@phosphor-icons/react/dist/ssr";
+import { LoomMark } from "@/components/brand/loom-logo";
 import { cn } from "@/lib/utils";
 import { presencePalette, presenceTextColor } from "@/domain/colors";
 
@@ -36,6 +41,10 @@ interface MockPage {
     quote: string;
     author: (typeof people)[number];
     text: string;
+  };
+  aiSummary: {
+    text: string;
+    bullets: string[];
   };
 }
 
@@ -67,6 +76,13 @@ const mockPages: Record<PageKey, MockPage> = {
       author: people[2],
       text: "Matches the new sidebar density nicely. Ready to ship.",
     },
+    aiSummary: {
+      text: "Launch notes outline a ready-to-ship collaborative editor with real-time presence.",
+      bullets: [
+        "1 of 3 checklist items completed",
+        "Next: review onboarding & share invite link",
+      ],
+    },
   },
   protocol: {
     id: "protocol",
@@ -95,6 +111,13 @@ const mockPages: Record<PageKey, MockPage> = {
       author: people[1],
       text: "Tested across two browser tabs going offline and back.",
     },
+    aiSummary: {
+      text: "Documents write locally first via IndexedDB and sync over WebSockets on reconnect.",
+      bullets: [
+        "Snapshots debounced & flushed on shutdown",
+        "Remaining: verify reconnect after sleep",
+      ],
+    },
   },
   handbook: {
     id: "handbook",
@@ -117,6 +140,13 @@ const mockPages: Record<PageKey, MockPage> = {
       quote: "decisions live in docs",
       author: people[0],
       text: "Worth pinning this near the top of the workspace tree.",
+    },
+    aiSummary: {
+      text: "Short team guidelines for organizing notes, linking docs, and reviewing inline.",
+      bullets: [
+        "Keep meeting notes inside Product",
+        "Invite new hires with the workspace link",
+      ],
     },
   },
 };
@@ -180,6 +210,7 @@ function Cursor({ name, color }: { name: string; color: string }) {
 export function ProductMockup() {
   const [activePage, setActivePage] = useState<PageKey>("launch");
   const [offline, setOffline] = useState(false);
+  const [rightTab, setRightTab] = useState<"ai" | "comments">("ai");
   const [checked, setChecked] = useState<Record<string, boolean>>(() => {
     const initial: Record<string, boolean> = {};
     for (const page of Object.values(mockPages)) {
@@ -203,7 +234,7 @@ export function ProductMockup() {
           <aside className="hidden w-56 shrink-0 flex-col border-r border-border/80 bg-sidebar p-3 md:flex">
             <div className="flex items-center gap-2 rounded-lg px-2 py-1.5">
               <span className="flex size-5 items-center justify-center rounded-md bg-primary text-[10px] font-medium text-primary-foreground">
-                S
+                L
               </span>
               <span className="text-xs font-medium text-foreground">
                 Acme Product
@@ -324,9 +355,25 @@ export function ProductMockup() {
                   />
                   {offline ? "Offline, 2 pending" : "Connected"}
                 </button>
-                <span className="hidden h-6 items-center gap-1 rounded-full border border-border bg-background px-2 text-[11px] text-muted-foreground sm:inline-flex">
-                  <ChatCircle className="size-3" />1
+                <span className="hidden h-6 items-center gap-1 rounded-full border border-border bg-background px-2 text-[11px] font-medium text-foreground xl:inline-flex">
+                  <PhoneCall className="size-3 text-success" />
+                  Join (2)
                 </span>
+                <span className="hidden h-6 items-center gap-1 rounded-full border border-border bg-background px-2 text-[11px] text-muted-foreground md:inline-flex">
+                  <Globe className="size-3" />
+                  Share
+                </span>
+                <span className="hidden h-6 items-center gap-1 rounded-full border border-border bg-background px-2 text-[11px] text-muted-foreground xl:inline-flex">
+                  <Export className="size-3" />
+                  Export
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setRightTab("comments")}
+                  className="hidden h-6 items-center gap-1 rounded-full border border-border bg-background px-2 text-[11px] text-muted-foreground transition-colors hover:text-foreground sm:inline-flex"
+                >
+                  <ChatCircle className="size-3" />1
+                </button>
               </div>
             </div>
 
@@ -425,35 +472,99 @@ export function ProductMockup() {
                 </div>
               </div>
 
-              <div className="hidden border-l border-border/80 bg-muted/20 p-4 lg:flex lg:flex-col lg:gap-3">
-                <p className="text-[11px] font-medium text-muted-foreground">
-                  Comments
-                </p>
-                <div className="rounded-xl border border-border/80 bg-background p-3">
-                  <p className="border-l-2 border-primary/50 pl-2 text-[11px] text-muted-foreground">
-                    &ldquo;{page.comment.quote}&rdquo;
-                  </p>
-                  <div className="mt-2.5 flex items-center gap-2">
-                    <span
-                      className="flex size-5 shrink-0 items-center justify-center rounded-full text-[9px] font-medium"
-                      style={{
-                        backgroundColor: page.comment.author.color,
-                        color: presenceTextColor(page.comment.author.color),
-                      }}
-                    >
-                      {page.comment.author.initials}
-                    </span>
-                    <span className="text-[11px] font-medium text-foreground">
-                      {page.comment.author.name}
-                    </span>
-                    <span className="ml-auto text-[10px] text-muted-foreground">
-                      now
-                    </span>
-                  </div>
-                  <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
-                    {page.comment.text}
-                  </p>
+              <div className="hidden border-l border-border/80 bg-muted/20 p-3.5 lg:flex lg:flex-col lg:gap-3">
+                <div
+                  role="tablist"
+                  aria-label="Page sidebar"
+                  className="flex items-center gap-1 rounded-lg border border-border/80 bg-background/70 p-0.5 text-[11px]"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={rightTab === "ai"}
+                    onClick={() => setRightTab("ai")}
+                    className={cn(
+                      "flex flex-1 items-center justify-center gap-1 rounded-md py-1 font-medium transition-colors",
+                      rightTab === "ai"
+                        ? "bg-card text-foreground shadow-xs"
+                        : "text-muted-foreground hover:text-foreground"
+                    )}
+                  >
+                    <LoomMark className="h-2.5 text-primary" />
+                    Koda
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={rightTab === "comments"}
+                    onClick={() => setRightTab("comments")}
+                    className={cn(
+                      "flex flex-1 items-center justify-center gap-1 rounded-md py-1 font-medium transition-colors",
+                      rightTab === "comments"
+                        ? "bg-card text-foreground shadow-xs"
+                        : "text-muted-foreground hover:text-foreground"
+                    )}
+                  >
+                    <ChatCircle className="size-3" />
+                    Comments
+                  </button>
                 </div>
+
+                {rightTab === "ai" ? (
+                  <div className="flex flex-1 flex-col gap-2.5">
+                    <div className="ml-auto rounded-2xl rounded-br-md border border-border/60 bg-muted/75 px-2.5 py-1.5 text-[11px] text-foreground">
+                      Summarize this page
+                    </div>
+                    <div className="space-y-2 rounded-xl border border-border/80 bg-background p-3 text-[11px] leading-relaxed text-foreground/85">
+                      <p>{page.aiSummary.text}</p>
+                      <ul className="space-y-1 text-muted-foreground">
+                        {page.aiSummary.bullets.map((bullet) => (
+                          <li key={bullet} className="flex items-start gap-1.5">
+                            <span className="mt-1.5 size-1 shrink-0 rounded-full bg-primary" />
+                            <span>{bullet}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      <div className="flex items-center gap-1 pt-1">
+                        <span className="rounded-full border border-border bg-card px-2 py-0.5 text-[10px] font-medium text-foreground">
+                          Insert
+                        </span>
+                        <span className="rounded-full px-1.5 py-0.5 text-[10px] text-muted-foreground">
+                          Append
+                        </span>
+                        <span className="ml-auto inline-flex items-center gap-0.5 text-[10px] text-muted-foreground">
+                          <Copy className="size-2.5" />
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="rounded-xl border border-border/80 bg-background p-3">
+                    <p className="border-l-2 border-primary/50 pl-2 text-[11px] text-muted-foreground">
+                      &ldquo;{page.comment.quote}&rdquo;
+                    </p>
+                    <div className="mt-2.5 flex items-center gap-2">
+                      <span
+                        className="flex size-5 shrink-0 items-center justify-center rounded-full text-[9px] font-medium"
+                        style={{
+                          backgroundColor: page.comment.author.color,
+                          color: presenceTextColor(page.comment.author.color),
+                        }}
+                      >
+                        {page.comment.author.initials}
+                      </span>
+                      <span className="text-[11px] font-medium text-foreground">
+                        {page.comment.author.name}
+                      </span>
+                      <span className="ml-auto text-[10px] text-muted-foreground">
+                        now
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
+                      {page.comment.text}
+                    </p>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -461,7 +572,10 @@ export function ProductMockup() {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 px-3 pb-1 pt-2.5 text-[11px] text-muted-foreground">
-        <span>Try switching pages, toggling checkboxes, or going offline.</span>
+        <span>
+          Try switching pages, toggling Koda / Comments, checking tasks, or
+          going offline.
+        </span>
         <span className="hidden font-mono text-[10px] sm:inline">
           interactive preview
         </span>

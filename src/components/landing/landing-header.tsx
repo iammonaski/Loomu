@@ -97,6 +97,9 @@ export function LandingHeader({ signedIn }: LandingHeaderProps) {
           aria-label="Primary"
           className="hidden items-center gap-0.5 md:flex"
         >
+          <a href="#koda-ai" className={navLinkClass}>
+            Koda AI
+          </a>
           <a href="#features" className={navLinkClass}>
             Features
           </a>

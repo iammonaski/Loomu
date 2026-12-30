@@ -28,19 +28,19 @@ export const metadata: Metadata = {
     template: "%s — Loomu",
   },
   description:
-    "A calm collaborative workspace for your team's docs. Live cursors, inline comments, offline support, and voice calls.",
+    "A calm collaborative workspace for your team's docs. Live cursors, Koda AI assistant, voice calls, public sharing, export, and offline support.",
   openGraph: {
     type: "website",
     siteName: "Loomu",
     title: "Loomu — Write together, always in sync",
     description:
-      "A calm collaborative workspace for your team's docs. Live cursors, inline comments, offline support, and voice calls.",
+      "A calm collaborative workspace for your team's docs. Live cursors, Koda AI assistant, voice calls, public sharing, export, and offline support.",
   },
   twitter: {
     card: "summary_large_image",
     title: "Loomu — Write together, always in sync",
     description:
-      "A calm collaborative workspace for your team's docs. Live cursors, inline comments, offline support, and voice calls.",
+      "A calm collaborative workspace for your team's docs. Live cursors, Koda AI assistant, voice calls, public sharing, export, and offline support.",
   },
 };
 

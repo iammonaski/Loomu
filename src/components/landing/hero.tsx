@@ -41,7 +41,7 @@ export function Hero({ signedIn }: HeroProps) {
       <div className="mx-auto flex w-full max-w-6xl flex-col items-center px-4 pb-20 pt-16 text-center sm:px-6 sm:pb-28 sm:pt-24 lg:pt-28">
         <span className="landing-enter inline-flex items-center gap-2 rounded-full border border-border/80 bg-background/80 px-3 py-1 text-xs text-muted-foreground backdrop-blur-sm">
           <span className="size-1.5 rounded-full bg-success" />
-          Real-time collaborative docs
+          Now with Koda AI &amp; workspace voice calls
         </span>
 
         <h1 className="landing-enter landing-enter-delay-1 mt-7 max-w-4xl text-balance text-4xl font-medium leading-[1.06] tracking-[-0.038em] text-foreground sm:text-5xl md:text-[4rem] lg:text-[4.25rem]">
@@ -52,8 +52,9 @@ export function Hero({ signedIn }: HeroProps) {
         </h1>
 
         <p className="landing-enter landing-enter-delay-2 mt-10 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground sm:mt-11 sm:text-[17px]">
-          A calm workspace for your team&apos;s docs. Edit pages live with named
-          cursors, leave comments inline, and keep writing when offline.
+          A calm workspace for your team&apos;s docs. Edit live with named
+          cursors, talk in voice calls, publish or export anywhere, and write
+          faster with Koda AI.
         </p>
 
         <div className="landing-enter landing-enter-delay-3 mt-9 flex w-full flex-col items-center justify-center gap-2.5 sm:w-auto sm:flex-row">

@@ -36,10 +36,11 @@ export function ClosingCta({ signedIn }: ClosingCtaProps) {
             </div>
 
             <h2 className="mx-auto mt-7 max-w-xl text-balance text-2xl font-medium tracking-[-0.025em] sm:text-4xl">
-              Your team&apos;s notes, in one calm place
+              Your team&apos;s docs, calls and AI in one calm place
             </h2>
             <p className="mx-auto mt-3.5 max-w-md text-pretty text-sm leading-relaxed text-background/70 sm:text-base">
-              Sign in with Google, create a workspace and share the invite link.
+              Sign in with Google, create a workspace, and share the invite
+              link. Everything syncs live — even offline.
             </p>
 
             {signedIn ? (

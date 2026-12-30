@@ -21,9 +21,9 @@ const steps: Step[] = [
   },
   {
     number: "03",
-    title: "Write together",
+    title: "Write, talk & ship together",
     description:
-      "Open a page and type. Changes and cursors appear live, saved as you go.",
+      "Draft with Koda AI, jump into a workspace voice call, publish a read-only link, or export to PDF and DOCX.",
   },
 ];
 

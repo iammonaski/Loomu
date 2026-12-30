@@ -30,8 +30,8 @@ export function SiteFooter({ signedIn }: SiteFooterProps) {
             </Link>
 
             <p className="mt-4 text-pretty text-sm leading-relaxed text-muted-foreground">
-              A calm workspace for your team&apos;s docs. Real-time editing,
-              offline support and inline comments — open source on GitHub.
+              A calm workspace for your team&apos;s docs. Live editing, Koda AI,
+              voice calls, web publishing and export — open source on GitHub.
             </p>
 
             <a
@@ -52,6 +52,9 @@ export function SiteFooter({ signedIn }: SiteFooterProps) {
           <div>
             <h3 className="text-xs font-medium text-foreground">Product</h3>
             <nav aria-label="Product" className="mt-4 flex flex-col gap-1.5">
+              <a href="#koda-ai" className={footerLinkClass}>
+                Koda AI
+              </a>
               <a href="#features" className={footerLinkClass}>
                 Features
               </a>
@@ -101,7 +104,7 @@ export function SiteFooter({ signedIn }: SiteFooterProps) {
         <div className="mt-14 flex flex-col gap-3 border-t border-border/60 pt-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-muted-foreground">© 2026 Loomu</p>
           <p className="font-mono text-xs text-muted-foreground">
-            Built with Yjs, Hocuspocus &amp; BlockNote
+            Built with Yjs, Hocuspocus, BlockNote &amp; LiveKit
           </p>
         </div>
       </div>

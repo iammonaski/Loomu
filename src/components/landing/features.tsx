@@ -1,17 +1,25 @@
 import {
   ArrowRight,
   ArrowUpRight,
+  Bell,
   CheckSquare,
   Code,
   Copy,
   FileText,
   Folder,
+  Globe,
+  Lock,
+  Microphone,
+  PhoneCall,
   Quotes,
+  SpeakerHigh,
   TextHOne,
   TextT,
+  Trash,
   WifiHigh,
   WifiSlash,
 } from "@phosphor-icons/react/dist/ssr";
+import { LoomMark } from "@/components/brand/loom-logo";
 import { presencePalette, presenceTextColor } from "@/domain/colors";
 import { Reveal } from "./reveal";
 
@@ -152,13 +160,69 @@ function LiveCardsVisual() {
   );
 }
 
-function EditorDockVisual() {
-  const icons = [TextT, TextHOne, CheckSquare, Quotes, Code];
+function VoiceCallVisual() {
+  const c1 = presencePalette[0];
+  const c2 = presencePalette[2];
 
   return (
     <div
       aria-hidden="true"
-      className="relative flex h-60 w-full items-center justify-center overflow-hidden px-4"
+      className="relative flex h-60 w-full flex-col items-center justify-center gap-3 overflow-hidden px-5"
+    >
+      <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground shadow-xs">
+        <span className="size-2 rounded-full bg-success" />
+        <PhoneCall className="size-3.5 text-success" />
+        <span>Live call · 2 in room</span>
+      </div>
+
+      <div className="w-full max-w-[16rem] rounded-2xl border border-border bg-card p-3 shadow-xs">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex -space-x-2">
+            {[
+              { initials: "AO", color: c1 },
+              { initials: "CE", color: c2 },
+            ].map((person) => (
+              <span
+                key={person.initials}
+                className="flex size-8 items-center justify-center rounded-full text-[10px] font-medium ring-2 ring-card"
+                style={{
+                  backgroundColor: person.color,
+                  color: presenceTextColor(person.color),
+                }}
+              >
+                {person.initials}
+              </span>
+            ))}
+          </div>
+          <div className="flex items-center gap-1">
+            <span className="flex size-7 items-center justify-center rounded-full border border-border bg-muted/60 text-foreground">
+              <Microphone className="size-3.5" />
+            </span>
+            <span className="flex size-7 items-center justify-center rounded-full border border-border bg-muted/60 text-muted-foreground">
+              <SpeakerHigh className="size-3.5" />
+            </span>
+            <span className="flex h-7 items-center rounded-full bg-destructive px-2.5 text-[10px] font-medium text-destructive-foreground">
+              End
+            </span>
+          </div>
+        </div>
+        <div className="mt-2.5 flex items-center justify-between text-[10px] text-muted-foreground">
+          <span>Amara speaking</span>
+          <span className="font-mono">LiveKit</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function EditorDockVisual() {
+  const icons = [TextT, TextHOne, CheckSquare, Quotes, Code];
+  const formats = ["MD", "HTML", "TXT", "DOCX", "PDF"];
+
+  return (
+    <div
+      aria-hidden="true"
+      className="relative flex h-56 w-full flex-col items-center justify-center gap-4 overflow-hidden px-4"
     >
       <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,transparent_12%,color-mix(in_oklch,var(--foreground)_7%,transparent)_28%,transparent_44%,color-mix(in_oklch,var(--foreground)_8%,transparent)_62%,transparent_78%)]" />
       <div className="relative flex items-center gap-1.5 rounded-2xl border border-border bg-card/90 p-2 backdrop-blur-md">
@@ -172,6 +236,16 @@ function EditorDockVisual() {
             }
           >
             <Icon className="size-4" />
+          </span>
+        ))}
+      </div>
+      <div className="relative flex flex-wrap items-center justify-center gap-1.5">
+        {formats.map((format) => (
+          <span
+            key={format}
+            className="rounded-full border border-border bg-card/90 px-2 py-0.5 font-mono text-[10px] text-muted-foreground"
+          >
+            .{format.toLowerCase()}
           </span>
         ))}
       </div>
@@ -284,8 +358,8 @@ function SyncNetworkVisual() {
       className="relative flex h-56 w-full items-center justify-center px-6"
     >
       <div className="flex items-center">
-        <div className="flex size-16 shrink-0 items-center justify-center rounded-2xl border border-border bg-card text-lg font-medium text-foreground">
-          S
+        <div className="flex size-16 shrink-0 items-center justify-center rounded-2xl border border-border bg-card text-primary">
+          <LoomMark className="h-7" />
         </div>
 
         <svg
@@ -343,13 +417,27 @@ function AccessVisual() {
   return (
     <div
       aria-hidden="true"
-      className="relative flex h-56 w-full flex-col items-center justify-center overflow-hidden px-6"
+      className="relative flex h-56 w-full flex-col items-center justify-center gap-3 overflow-hidden px-6"
     >
-      <span className="text-xs text-muted-foreground">Role-based access</span>
-      <p className="mt-2 text-5xl font-medium tracking-[-0.04em] text-foreground">
-        3 roles
-      </p>
-      <div className="mt-3 flex items-center gap-1.5">
+      <div className="flex w-full max-w-[16rem] items-center justify-between rounded-xl border border-border bg-card px-3 py-2 text-xs">
+        <span className="flex items-center gap-2 text-foreground">
+          <Globe className="size-3.5 text-success" />
+          <span>Public page</span>
+        </span>
+        <span className="font-mono text-[10px] text-muted-foreground">
+          /share/…
+        </span>
+      </div>
+
+      <div className="flex w-full max-w-[16rem] items-center justify-between rounded-xl border border-border bg-card px-3 py-2 text-xs">
+        <span className="flex items-center gap-2 text-foreground">
+          <Lock className="size-3.5 text-warning" />
+          <span>Page lock</span>
+        </span>
+        <span className="text-[10px] text-muted-foreground">Owner only</span>
+      </div>
+
+      <div className="mt-1 flex items-center gap-1.5">
         {["Owner", "Editor", "Viewer"].map((role) => (
           <span
             key={role}
@@ -364,38 +452,75 @@ function AccessVisual() {
   );
 }
 
+function NotificationsTrashVisual() {
+  return (
+    <div
+      aria-hidden="true"
+      className="flex h-56 w-full flex-col items-center justify-center gap-2.5 px-6"
+    >
+      <div className="flex w-full max-w-[20rem] items-center gap-3 rounded-xl border border-border bg-card px-3.5 py-2.5 text-xs">
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <Bell className="size-3.5" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-medium text-foreground">
+            Chidi joined the workspace
+          </p>
+          <p className="text-[10px] text-muted-foreground">
+            Live notification · just now
+          </p>
+        </div>
+      </div>
+
+      <div className="flex w-full max-w-[20rem] items-center gap-3 rounded-xl border border-border bg-card px-3.5 py-2.5 text-xs">
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+          <Trash className="size-3.5" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-medium text-foreground">
+            Q2 draft moved to Trash
+          </p>
+          <p className="text-[10px] text-muted-foreground">
+            Restorable · Deletes in 14 days
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function Features() {
   return (
     <section id="features" className="scroll-mt-20 border-t border-border/60">
       <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 sm:py-28 lg:py-32">
         <Reveal className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <h2 className="text-balance text-2xl font-medium tracking-[-0.025em] text-foreground sm:text-4xl">
-            What&apos;s inside
+            Everything your team needs in one place
           </h2>
           <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
-            Structure, content and real-time presence in one calm workspace.
-            Nothing to install and no setup for your team.
+            Docs, voice calls, AI assistance, sharing, and exports in one calm
+            workspace. Nothing to install and no setup for your team.
           </p>
         </Reveal>
 
-        {/* Row 1: Wide / Narrow / Wide */}
-        <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-[1.6fr_0.95fr_1.45fr]">
+        {/* Row 1: Wide / Medium / Wide */}
+        <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-[1.55fr_1.05fr_1.4fr]">
           <Reveal className="md:col-span-2 lg:col-span-1">
             <article className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border/80 bg-muted/45 transition-colors hover:border-foreground/15">
               <LiveCardsVisual />
               <FeatureFooter
-                title="Live collaboration"
-                description="Edit together in real time with named cursors, inline selections and active presence dots."
+                title="Live collaboration & comments"
+                description="Edit together with named cursors, inline comment threads, replies and active presence dots."
               />
             </article>
           </Reveal>
 
           <Reveal delay={50}>
             <article className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border/80 bg-muted/45 transition-colors hover:border-foreground/15">
-              <EditorDockVisual />
+              <VoiceCallVisual />
               <FeatureFooter
-                title="Rich block editor"
-                description="Headings, checklists, quotes, code blocks and slash commands."
+                title="Workspace voice calls"
+                description="One open LiveKit room per workspace. Mute, deafen, pick your mic, and keep talking as you browse."
               />
             </article>
           </Reveal>
@@ -404,31 +529,31 @@ export function Features() {
             <article className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border/80 bg-muted/45 transition-colors hover:border-foreground/15">
               <PageTreeVisual />
               <FeatureFooter
-                title="Nested page tree"
-                description="Organise docs into a hierarchy and jump anywhere with quick find."
+                title="Nested page tree & quick find"
+                description="Organise docs into a hierarchy with emoji icons, outline TOC, and instant Cmd/Ctrl+K search."
               />
             </article>
           </Reveal>
         </div>
 
-        {/* Row 2: Medium / Wide / Narrow (staggered against row 1) */}
-        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-[1.1fr_1.45fr_1.05fr]">
+        {/* Row 2: Editor+Export / Offline / Publish+Lock+Roles */}
+        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-[1.2fr_1.15fr_1.25fr]">
           <Reveal>
             <article className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border/80 bg-muted/45 transition-colors hover:border-foreground/15">
-              <OfflineToggleVisual />
+              <EditorDockVisual />
               <FeatureFooter
-                title="Works offline"
-                description="Edits are stored locally in your browser and merge cleanly when you reconnect."
+                title="Rich block editor & export"
+                description="Headings, tables, checklists, code blocks, and one-click export to MD, HTML, TXT, DOCX, or PDF."
               />
             </article>
           </Reveal>
 
           <Reveal delay={50}>
             <article className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border/80 bg-muted/45 transition-colors hover:border-foreground/15">
-              <SyncNetworkVisual />
+              <OfflineToggleVisual />
               <FeatureFooter
-                title="Instant sync engine"
-                description="Conflict-free merging keeps every open tab and teammate in lockstep."
+                title="Works offline"
+                description="Edits are stored locally in IndexedDB and merge cleanly via Yjs when you reconnect."
               />
             </article>
           </Reveal>
@@ -437,9 +562,32 @@ export function Features() {
             <article className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border/80 bg-muted/45 transition-colors hover:border-foreground/15">
               <AccessVisual />
               <FeatureFooter
-                title="Invite links & roles"
-                description="Share a link to invite teammates and control editing access per workspace."
+                title="Share, lock & roles"
+                description="Publish read-only /share links, lock pages as an owner, and manage Owner, Editor, and Viewer access."
                 external
+              />
+            </article>
+          </Reveal>
+        </div>
+
+        {/* Row 3: Two balanced wide cards */}
+        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+          <Reveal>
+            <article className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border/80 bg-muted/45 transition-colors hover:border-foreground/15">
+              <SyncNetworkVisual />
+              <FeatureFooter
+                title="Instant sync engine"
+                description="Conflict-free Yjs CRDT merging keeps every open tab and teammate in lockstep, with automatic revocation when access changes."
+              />
+            </article>
+          </Reveal>
+
+          <Reveal delay={60}>
+            <article className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border/80 bg-muted/45 transition-colors hover:border-foreground/15">
+              <NotificationsTrashVisual />
+              <FeatureFooter
+                title="Notifications & 14-day trash"
+                description="Real-time inbox pings for joins, roles, and deletions. Soft-deleted branches stay restorable for 14 days before auto-purging."
               />
             </article>
           </Reveal>
