@@ -50,6 +50,9 @@ jobs:
           BETTER_AUTH_URL: "http://localhost:3000"
           GOOGLE_CLIENT_ID: "ci-google-client-id"
           GOOGLE_CLIENT_SECRET: "ci-google-client-secret"
+          LIVEKIT_URL: "wss://ci.livekit.local"
+          LIVEKIT_API_KEY: "ci-livekit-api-key"
+          LIVEKIT_API_SECRET: "ci-livekit-api-secret"
         run: bun run db:migrate
 
       - name: Run checks
@@ -60,6 +63,9 @@ jobs:
           BETTER_AUTH_URL: "http://localhost:3000"
           GOOGLE_CLIENT_ID: "ci-google-client-id"
           GOOGLE_CLIENT_SECRET: "ci-google-client-secret"
+          LIVEKIT_URL: "wss://ci.livekit.local"
+          LIVEKIT_API_KEY: "ci-livekit-api-key"
+          LIVEKIT_API_SECRET: "ci-livekit-api-secret"
         run: bun run check
 
       - name: Run integration tests
@@ -70,4 +76,7 @@ jobs:
           BETTER_AUTH_URL: "http://localhost:3000"
           GOOGLE_CLIENT_ID: "ci-google-client-id"
           GOOGLE_CLIENT_SECRET: "ci-google-client-secret"
+          LIVEKIT_URL: "wss://ci.livekit.local"
+          LIVEKIT_API_KEY: "ci-livekit-api-key"
+          LIVEKIT_API_SECRET: "ci-livekit-api-secret"
         run: bun run test:integration
