@@ -1,6 +1,8 @@
 # Loomu
 
-A Notion-style collaborative workspace for teams. Sign in with Google, create a workspace, invite teammates with a link, organize nested pages, edit blocks together in real time with named cursors and comments, talk in workspace voice calls, publish pages to the web, export documents, and write faster with **Koda**, the built-in AI assistant.
+**Loomu is a collaborative workspace for teams that write, plan, and make decisions together.**
+
+Create nested pages for a project, document, or team knowledge base, then edit them with teammates in real time. Loomu combines a Notion-inspired block editor with live cursors and presence, inline comments, role-based permissions, offline editing, workspace voice calls, public page sharing, document exports, and **Koda**, a page-aware AI writing assistant.
 
 > Built with **Next.js 16 (App Router)**, **Yjs + Hocuspocus**, **BlockNote**, **tRPC**, **Better Auth**, **PostgreSQL (Drizzle ORM)**, **LiveKit Cloud**, and a provider-agnostic **OpenAI-compatible AI streaming API**.
 
