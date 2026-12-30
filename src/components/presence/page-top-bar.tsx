@@ -17,10 +17,10 @@ import {
   LockOpen,
   Phone,
   PhoneCall,
-  Sparkle,
   UserPlus,
 } from "@phosphor-icons/react/dist/ssr";
 import { toast } from "sonner";
+import { LoomMark } from "@/components/brand/loom-logo";
 import { useTRPC } from "@/client/trpc";
 import { NotificationsBell } from "@/components/activity/notifications-bell";
 import { CallButton } from "@/components/call/call-button";
@@ -170,7 +170,7 @@ export function PageTopBar({
   }
 
   return (
-    <header className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-border/80 bg-background/92 px-2 pt-[env(safe-area-inset-top)] backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:h-11 sm:px-3">
+    <header className="@container/topbar flex h-12 shrink-0 items-center justify-between gap-2 border-b border-border/80 bg-background/92 px-2 pt-[env(safe-area-inset-top)] backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:h-11 sm:px-3">
       {/* Left: sidebar trigger + breadcrumb navigation */}
       <div className="flex min-w-0 flex-1 items-center gap-1">
         <WorkspaceSidebarTrigger className="shrink-0" />
@@ -186,11 +186,11 @@ export function PageTopBar({
                 key={crumb.id}
                 className={cn(
                   "min-w-0 items-center gap-0.5",
-                  isCurrent ? "flex" : "hidden md:flex"
+                  isCurrent ? "flex" : "hidden @xl/topbar:flex"
                 )}
               >
                 {index > 0 && (
-                  <CaretRight className="hidden size-3 shrink-0 text-muted-foreground/45 md:block" />
+                  <CaretRight className="hidden size-3 shrink-0 text-muted-foreground/45 @xl/topbar:block" />
                 )}
                 {isCurrent ? (
                   <span
@@ -278,7 +278,7 @@ export function PageTopBar({
                 <button
                   type="button"
                   aria-label={`${viewers.length} ${viewers.length === 1 ? "person" : "people"} on this page`}
-                  className="hidden items-center rounded-full p-0.5 transition-colors hover:bg-muted/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:flex"
+                  className="hidden items-center rounded-full p-0.5 transition-colors hover:bg-muted/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none @lg/topbar:flex"
                 />
               }
             >
@@ -400,7 +400,7 @@ export function PageTopBar({
               }
             >
               <UserPlus className="size-4" />
-              <span className="hidden lg:inline">Invite</span>
+              <span className="hidden @2xl/topbar:inline">Invite</span>
             </TooltipTrigger>
             <TooltipContent side="bottom">
               Invite teammates and manage members
@@ -504,7 +504,7 @@ export function PageTopBar({
             </DropdownMenuItem>
             {canUseAi && onToggleAi && (
               <DropdownMenuItem onClick={onToggleAi}>
-                <Sparkle className="size-4" />
+                <LoomMark className="size-4" />
                 {aiOpen ? "Hide AI assistant" : "Ask AI"}
               </DropdownMenuItem>
             )}

@@ -21,7 +21,6 @@ import {
   FileX,
   Lock,
   ShieldCheck,
-  Sparkle,
   SpinnerGap,
   WifiSlash,
   X,
@@ -60,6 +59,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
 
 const WIDE_DESKTOP_QUERY = "(min-width: 1024px)";
 
@@ -335,6 +335,13 @@ function PageBody({
     setLockDialogOpen(true);
   }
 
+  function handleApplyAiTitle(nextTitle: string) {
+    const trimmed = nextTitle.trim();
+    if (!trimmed || !canEdit) return;
+    setTitle(trimmed);
+    renamePage.mutate({ pageId, title: trimmed });
+  }
+
   function commitTitle() {
     if (!canEdit) return;
     const trimmed = title.trim();
@@ -372,74 +379,74 @@ function PageBody({
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <PageTopBar
-        workspaceId={workspaceId}
-        pageId={pageId}
-        breadcrumbs={page.breadcrumbs}
-        pill={pill}
-        commentsOpen={commentsOpen}
-        onToggleComments={() =>
-          setRightPanel((current) =>
-            current === "comments" ? null : "comments"
-          )
-        }
-        openCommentCount={openCommentCount}
-        aiOpen={activeRightPanel === "ai"}
-        onToggleAi={() =>
-          setRightPanel((current) => (current === "ai" ? null : "ai"))
-        }
-        canUseAi={canUseAi}
-        editor={editor}
-        pageTitle={title}
-        isLocked={isLocked}
-        canLock={canLock}
-        lockPending={setPageLocked.isPending}
-        onToggleLock={handleToggleLock}
-        isPublished={isPublished}
-        shareToken={page.shareToken}
-        canPublish={canPublish}
-        publishPending={setPagePublished.isPending}
-        onSetPublished={(published) =>
-          setPagePublished.mutate({ pageId, published })
-        }
-        onResetShareLink={handleResetShareLink}
-      />
+    <div className="flex min-h-0 flex-1 overflow-hidden">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+        <PageTopBar
+          workspaceId={workspaceId}
+          pageId={pageId}
+          breadcrumbs={page.breadcrumbs}
+          pill={pill}
+          commentsOpen={commentsOpen}
+          onToggleComments={() =>
+            setRightPanel((current) =>
+              current === "comments" ? null : "comments"
+            )
+          }
+          openCommentCount={openCommentCount}
+          aiOpen={activeRightPanel === "ai"}
+          onToggleAi={() =>
+            setRightPanel((current) => (current === "ai" ? null : "ai"))
+          }
+          canUseAi={canUseAi}
+          editor={editor}
+          pageTitle={title}
+          isLocked={isLocked}
+          canLock={canLock}
+          lockPending={setPageLocked.isPending}
+          onToggleLock={handleToggleLock}
+          isPublished={isPublished}
+          shareToken={page.shareToken}
+          canPublish={canPublish}
+          publishPending={setPagePublished.isPending}
+          onSetPublished={(published) =>
+            setPagePublished.mutate({ pageId, published })
+          }
+          onResetShareLink={handleResetShareLink}
+        />
 
-      {(pill.kind === "offline" || !canEdit) && (
-        <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-b border-border/80 bg-muted/25 px-4 py-1.5 sm:px-5">
-          {pill.kind === "offline" && (
-            <p
-              role="status"
-              className="flex items-center gap-2 text-xs text-warning"
-            >
-              <WifiSlash className="size-3.5 shrink-0" />
-              You&apos;re offline. Changes will sync when you&apos;re back.
-            </p>
-          )}
-          {!canEdit && (
-            <p
-              role="status"
-              className="flex items-center gap-2 text-xs text-muted-foreground"
-            >
-              {isLocked ? (
-                <>
-                  <Lock className="size-3.5 shrink-0" />
-                  This page is locked by the owner
-                </>
-              ) : (
-                <>
-                  <Eye className="size-3.5 shrink-0" />
-                  You have view-only access
-                </>
-              )}
-            </p>
-          )}
-        </div>
-      )}
+        {(pill.kind === "offline" || !canEdit) && (
+          <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-b border-border/80 bg-muted/25 px-4 py-1.5 sm:px-5">
+            {pill.kind === "offline" && (
+              <p
+                role="status"
+                className="flex items-center gap-2 text-xs text-warning"
+              >
+                <WifiSlash className="size-3.5 shrink-0" />
+                You&apos;re offline. Changes will sync when you&apos;re back.
+              </p>
+            )}
+            {!canEdit && (
+              <p
+                role="status"
+                className="flex items-center gap-2 text-xs text-muted-foreground"
+              >
+                {isLocked ? (
+                  <>
+                    <Lock className="size-3.5 shrink-0" />
+                    This page is locked by the owner
+                  </>
+                ) : (
+                  <>
+                    <Eye className="size-3.5 shrink-0" />
+                    You have view-only access
+                  </>
+                )}
+              </p>
+            )}
+          </div>
+        )}
 
-      <div className="flex min-h-0 flex-1 overflow-hidden">
-        <div className="relative min-w-0 flex-1 overflow-hidden">
+        <div className="relative min-h-0 min-w-0 flex-1 overflow-hidden">
           <div
             ref={scrollContainerRef}
             className="h-full overflow-x-hidden overflow-y-auto"
@@ -533,75 +540,69 @@ function PageBody({
             scrollContainerRef={scrollContainerRef}
           />
         </div>
-
-        {activeRightPanel && isWideDesktop && (
-          <aside
-            aria-label={
-              activeRightPanel === "comments" ? "Comments" : "AI assistant"
-            }
-            className="hidden w-[356px] shrink-0 animate-in flex-col border-l border-border/80 bg-muted/15 duration-200 ease-out fade-in-0 slide-in-from-right-2 lg:flex xl:w-[380px]"
-          >
-            <div className="flex h-12 shrink-0 items-center justify-between border-b border-border/80 bg-background/85 px-3.5 backdrop-blur-xs">
-              <div className="flex items-center gap-2">
-                {activeRightPanel === "comments" ? (
-                  <>
-                    <ChatCircle className="size-4 text-muted-foreground" />
-                    <h2 className="text-[13px] font-medium">Comments</h2>
-                    {openCommentCount > 0 && (
-                      <span className="rounded-full bg-muted px-1.5 py-px text-[11px] font-medium tabular-nums text-muted-foreground">
-                        {openCommentCount}
-                      </span>
-                    )}
-                  </>
-                ) : (
-                  <>
-                    <Sparkle className="size-4 text-primary" weight="fill" />
-                    <h2 className="text-[13px] font-medium">AI assistant</h2>
-                  </>
-                )}
-              </div>
-              <Tooltip>
-                <TooltipTrigger
-                  render={
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label={
-                        activeRightPanel === "comments"
-                          ? "Close comments"
-                          : "Close AI assistant"
-                      }
-                      onClick={() => setRightPanel(null)}
-                      className="size-7 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
-                    />
-                  }
-                >
-                  <X className="size-4" />
-                </TooltipTrigger>
-                <TooltipContent side="left">
-                  {activeRightPanel === "comments"
-                    ? "Close comments"
-                    : "Close AI assistant"}
-                </TooltipContent>
-              </Tooltip>
-            </div>
-            <div className="min-h-0 flex-1 overflow-hidden">
-              {activeRightPanel === "comments" ? (
-                <CommentsPanel editor={editor} canComment={canEdit} />
-              ) : (
-                <AiPanel
-                  key={pageId}
-                  workspaceId={workspaceId}
-                  pageId={pageId}
-                  pageTitle={title}
-                  editor={editor}
-                  canEdit={canEdit}
-                />
-              )}
-            </div>
-          </aside>
-        )}
       </div>
+
+      {activeRightPanel && isWideDesktop && (
+        <aside
+          aria-label={
+            activeRightPanel === "comments" ? "Comments" : "AI assistant"
+          }
+          className={cn(
+            "hidden shrink-0 flex-col border-l border-border/80 lg:flex lg:w-[320px] xl:w-[364px] 2xl:w-[392px]",
+            activeRightPanel === "ai"
+              ? "ai-panel-enter bg-background"
+              : "animate-in bg-muted/15 duration-200 ease-out fade-in-0 slide-in-from-right-2"
+          )}
+        >
+          {activeRightPanel === "comments" ? (
+            <>
+              <div className="flex h-12 shrink-0 items-center justify-between border-b border-border/80 bg-background/90 px-4 backdrop-blur-xs sm:h-11">
+                <div className="flex items-center gap-2">
+                  <ChatCircle className="size-4 text-muted-foreground" />
+                  <h2 className="text-[13px] font-medium">Comments</h2>
+                  {openCommentCount > 0 && (
+                    <span className="rounded-full bg-muted px-1.5 py-px text-[11px] font-medium tabular-nums text-muted-foreground">
+                      {openCommentCount}
+                    </span>
+                  )}
+                </div>
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Close comments"
+                        onClick={() => setRightPanel(null)}
+                        className="size-7 rounded-lg text-muted-foreground transition-[background-color,color,transform] duration-150 hover:bg-muted hover:text-foreground active:scale-95"
+                      />
+                    }
+                  >
+                    <X className="size-4" />
+                  </TooltipTrigger>
+                  <TooltipContent side="left">Close comments</TooltipContent>
+                </Tooltip>
+              </div>
+              <div className="min-h-0 flex-1 overflow-hidden">
+                <CommentsPanel editor={editor} canComment={canEdit} />
+              </div>
+            </>
+          ) : (
+            <div className="min-h-0 flex-1 overflow-hidden">
+              <AiPanel
+                key={pageId}
+                workspaceId={workspaceId}
+                pageId={pageId}
+                pageTitle={title}
+                editor={editor}
+                canEdit={canEdit}
+                onApplyTitle={handleApplyAiTitle}
+                onClose={() => setRightPanel(null)}
+              />
+            </div>
+          )}
+        </aside>
+      )}
 
       <AccessLostDialog
         open={accessLost}
@@ -753,12 +754,16 @@ function PageBody({
         >
           <SheetContent
             side="right"
-            className="w-full gap-0 bg-muted/15 p-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:max-w-sm"
+            showCloseButton={activeRightPanel === "comments"}
+            className={cn(
+              "w-full gap-0 p-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:max-w-[384px]",
+              activeRightPanel === "ai" ? "bg-background" : "bg-muted/15"
+            )}
           >
-            <SheetHeader className="border-b border-border/80 bg-background px-4 py-3 pr-12">
-              <SheetTitle className="flex items-center gap-2 text-[13px] font-medium">
-                {activeRightPanel === "comments" ? (
-                  <>
+            {activeRightPanel === "comments" ? (
+              <>
+                <SheetHeader className="border-b border-border/70 bg-background px-4 py-3 pr-12">
+                  <SheetTitle className="flex items-center gap-2 text-[13px] font-medium">
                     <ChatCircle className="size-4 text-muted-foreground" />
                     Comments
                     {openCommentCount > 0 && (
@@ -766,34 +771,35 @@ function PageBody({
                         {openCommentCount}
                       </span>
                     )}
-                  </>
-                ) : (
-                  <>
-                    <Sparkle className="size-4 text-primary" weight="fill" />
-                    AI assistant
-                  </>
-                )}
-              </SheetTitle>
-              <SheetDescription className="sr-only">
-                {activeRightPanel === "comments"
-                  ? "Comment threads for this page"
-                  : "AI drafting and summarizing assistant for this page"}
-              </SheetDescription>
-            </SheetHeader>
-            <div className="min-h-0 flex-1 overflow-hidden">
-              {activeRightPanel === "comments" ? (
-                <CommentsPanel editor={editor} canComment={canEdit} />
-              ) : (
-                <AiPanel
-                  key={pageId}
-                  workspaceId={workspaceId}
-                  pageId={pageId}
-                  pageTitle={title}
-                  editor={editor}
-                  canEdit={canEdit}
-                />
-              )}
-            </div>
+                  </SheetTitle>
+                  <SheetDescription className="sr-only">
+                    Comment threads for this page
+                  </SheetDescription>
+                </SheetHeader>
+                <div className="min-h-0 flex-1 overflow-hidden">
+                  <CommentsPanel editor={editor} canComment={canEdit} />
+                </div>
+              </>
+            ) : (
+              <>
+                <SheetTitle className="sr-only">AI assistant</SheetTitle>
+                <SheetDescription className="sr-only">
+                  AI drafting and summarizing assistant for this page
+                </SheetDescription>
+                <div className="min-h-0 flex-1 overflow-hidden">
+                  <AiPanel
+                    key={pageId}
+                    workspaceId={workspaceId}
+                    pageId={pageId}
+                    pageTitle={title}
+                    editor={editor}
+                    canEdit={canEdit}
+                    onApplyTitle={handleApplyAiTitle}
+                    onClose={() => setRightPanel(null)}
+                  />
+                </div>
+              </>
+            )}
           </SheetContent>
         </Sheet>
       )}

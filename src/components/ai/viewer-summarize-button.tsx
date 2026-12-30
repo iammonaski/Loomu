@@ -6,12 +6,12 @@ import {
   ArrowsCounterClockwise,
   Check,
   Copy,
-  Sparkle,
   Stop,
   X,
 } from "@phosphor-icons/react/dist/ssr";
 import { toast } from "sonner";
 import { extractPageMarkdown, streamAiResponse } from "@/client/ai";
+import { LoomMark } from "@/components/brand/loom-logo";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -111,7 +111,7 @@ export function ViewerSummarizeButton({
           onClick={() => void handleSummarize()}
           className="h-9 gap-2 rounded-full border-border/90 bg-background px-4 text-[13px] font-medium shadow-xs transition-colors hover:bg-accent"
         >
-          <Sparkle className="size-4 text-primary" weight="fill" />
+          <LoomMark className="h-3.5 text-primary" />
           Summarize this page
         </Button>
       ) : (
@@ -122,7 +122,7 @@ export function ViewerSummarizeButton({
           <div className="flex items-center justify-between gap-2 pb-2.5">
             <div className="flex items-center gap-2">
               <span className="flex size-6 items-center justify-center rounded-full bg-primary/10 text-primary">
-                <Sparkle className="size-3.5" weight="fill" />
+                <LoomMark className="h-3.5" />
               </span>
               <h2 className="text-[13px] font-medium text-foreground">
                 Summary

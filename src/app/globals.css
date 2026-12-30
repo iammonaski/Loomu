@@ -1080,3 +1080,67 @@ html[data-theme-transition="true"]::view-transition-new(root) {
     transform: scaleY(0.75);
   }
 }
+
+/* AI assistant panel motion (compositor-only, honors reduced motion). */
+@keyframes ai-panel-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes ai-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ai-panel-enter {
+  animation: ai-panel-slide-in 240ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.ai-rise-in {
+  animation: ai-rise-in 220ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.ai-stagger-1 {
+  animation-delay: 25ms;
+}
+
+.ai-stagger-2 {
+  animation-delay: 55ms;
+}
+
+.ai-stagger-3 {
+  animation-delay: 80ms;
+}
+
+.ai-stagger-4 {
+  animation-delay: 105ms;
+}
+
+.ai-stagger-5 {
+  animation-delay: 125ms;
+}
+
+.ai-stagger-6 {
+  animation-delay: 145ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-panel-enter,
+  .ai-rise-in {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
