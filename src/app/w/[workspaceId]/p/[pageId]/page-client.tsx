@@ -756,7 +756,7 @@ function PageBody({
             side="right"
             showCloseButton={activeRightPanel === "comments"}
             className={cn(
-              "w-full gap-0 p-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:max-w-[384px]",
+              "inset-x-0! w-full! max-w-none! gap-0 border-l-0! p-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] md:left-auto! md:max-w-[420px]! md:border-l!",
               activeRightPanel === "ai" ? "bg-background" : "bg-muted/15"
             )}
           >

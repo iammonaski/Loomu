@@ -6,6 +6,7 @@ import {
   ArrowRight,
   ArrowUp,
   ArrowsCounterClockwise,
+  CaretRight,
   Check,
   CheckSquare,
   Copy,
@@ -14,7 +15,6 @@ import {
   Stop,
   TextAa,
   TextAlignLeft,
-  X,
 } from "@phosphor-icons/react/dist/ssr";
 import { toast } from "sonner";
 import {
@@ -371,7 +371,7 @@ export function AiPanel({
                   />
                 }
               >
-                <X className="size-4" />
+                <CaretRight className="size-4" />
               </TooltipTrigger>
               <TooltipContent side="left">Close Koda</TooltipContent>
             </Tooltip>
