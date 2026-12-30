@@ -97,10 +97,11 @@ export function SharePopover({
       <PopoverContent
         align="end"
         sideOffset={8}
-        className="w-[340px] gap-0 overflow-hidden rounded-2xl p-0 shadow-xl"
+        collisionPadding={12}
+        className="w-[min(340px,calc(100vw-24px))] gap-0 overflow-hidden rounded-2xl p-0 shadow-xl"
       >
         {/* Header row: status icon + copy + publish toggle */}
-        <div className="flex items-center gap-3 px-4 py-3.5">
+        <div className="flex items-center gap-3 px-3 py-3.5 sm:px-4">
           <span
             className={cn(
               "flex size-9 shrink-0 items-center justify-center rounded-xl transition-colors",
@@ -117,7 +118,7 @@ export function SharePopover({
           </span>
 
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
               <h3 className="text-[13.5px] font-semibold tracking-[-0.01em] text-foreground">
                 {isPublished ? "Live on web" : "Publish to web"}
               </h3>
@@ -168,9 +169,9 @@ export function SharePopover({
         {/* Published link & actions */}
         {isPublished && shareToken && (
           <>
-            <div className="border-t border-border/60 bg-muted/25 px-4 py-3">
+            <div className="border-t border-border/60 bg-muted/25 px-3 py-3 sm:px-4">
               {/* Unified link field */}
-              <div className="flex items-center gap-1 rounded-xl border border-border/80 bg-background py-1 pr-1 pl-3 transition-colors focus-within:border-ring/60">
+              <div className="flex items-center gap-1 rounded-xl border border-border/80 bg-background py-1 pr-1 pl-2.5 transition-colors focus-within:border-ring/60 sm:pl-3">
                 <button
                   type="button"
                   onClick={handleCopy}
@@ -185,7 +186,7 @@ export function SharePopover({
                   variant={copied ? "ghost" : "secondary"}
                   onClick={handleCopy}
                   className={cn(
-                    "h-7 shrink-0 gap-1 rounded-lg px-2.5 text-[11.5px] font-medium transition-colors",
+                    "h-8 shrink-0 gap-1 rounded-lg px-2.5 text-[11.5px] font-medium transition-colors sm:h-7",
                     copied && "bg-primary/12 text-primary hover:bg-primary/15"
                   )}
                 >
@@ -204,7 +205,7 @@ export function SharePopover({
               </div>
 
               {/* Action row */}
-              <div className="mt-2.5 flex items-center justify-between gap-2">
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                 <Button
                   nativeButton={false}
                   render={
@@ -212,7 +213,7 @@ export function SharePopover({
                   }
                   variant="ghost"
                   size="sm"
-                  className="h-7 gap-1.5 rounded-lg px-2 text-[11.5px] font-medium text-foreground/80 hover:bg-muted hover:text-foreground"
+                  className="h-9 gap-1.5 rounded-lg px-2 text-[11.5px] font-medium text-foreground/80 hover:bg-muted hover:text-foreground sm:h-7"
                 >
                   <ArrowSquareOut className="size-3.5" />
                   Open page
@@ -229,7 +230,7 @@ export function SharePopover({
                       type="button"
                       variant="ghost"
                       size="sm"
-                      className="h-7 gap-1.5 rounded-lg px-2 text-[11.5px] font-medium text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                      className="h-9 gap-1.5 rounded-lg px-2 text-[11.5px] font-medium text-muted-foreground hover:bg-destructive/10 hover:text-destructive sm:h-7"
                     >
                       <ArrowsClockwise className="size-3.5" />
                       Reset link
@@ -240,7 +241,7 @@ export function SharePopover({
             </div>
 
             {/* Subtle footer metadata */}
-            <div className="flex items-center justify-between border-t border-border/60 px-4 py-2 text-[11px] text-muted-foreground">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 border-t border-border/60 px-3 py-2 text-[11px] text-muted-foreground sm:px-4">
               <span>This page only · view only</span>
               <span>Edits stay private</span>
             </div>
