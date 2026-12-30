@@ -48,6 +48,31 @@ export function stripOuterCodeFence(text: string): string {
   return match ? match[1].trim() : trimmed;
 }
 
+/**
+ * Extract a leading H1 (`# Title`) from AI markdown so an untitled page can
+ * adopt it as its real page title instead of duplicating it in the body.
+ */
+export function extractLeadingTitle(markdown: string): {
+  title: string | null;
+  body: string;
+} {
+  const normalized = markdown.replace(/\r\n/g, "\n").trimStart();
+  const match = /^#\s+([^\n]+)(?:\n+([\s\S]*))?$/.exec(normalized);
+  if (!match) {
+    return { title: null, body: markdown };
+  }
+  const rawTitle = (match[1] ?? "")
+    .replace(/\*\*/g, "")
+    .replace(/`/g, "")
+    .trim();
+  if (!rawTitle) {
+    return { title: null, body: markdown };
+  }
+  const title = rawTitle.slice(0, 200).trim();
+  const body = (match[2] ?? "").trimStart();
+  return { title, body };
+}
+
 /** Return the default user prompt for a one-click AI action. */
 export function defaultPromptForAction(action: AiAction): string {
   switch (action) {

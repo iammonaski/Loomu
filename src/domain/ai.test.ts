@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildAiMessages,
   defaultPromptForAction,
+  extractLeadingTitle,
   isSummarizeOnlyAction,
   MAX_AI_HISTORY_MESSAGES,
   stripOuterCodeFence,
@@ -29,6 +30,31 @@ describe("stripOuterCodeFence", () => {
 
   it("leaves normal markdown untouched", () => {
     expect(stripOuterCodeFence("# Title\n\nBody")).toBe("# Title\n\nBody");
+  });
+});
+
+describe("extractLeadingTitle", () => {
+  it("extracts a leading H1 and leaves the remaining body", () => {
+    expect(extractLeadingTitle("# Daily Planner\n\n## Overview\nBody")).toEqual(
+      {
+        title: "Daily Planner",
+        body: "## Overview\nBody",
+      }
+    );
+  });
+
+  it("strips bold and code markers from extracted titles", () => {
+    expect(extractLeadingTitle("# **Sprint Plan**\n- task")).toEqual({
+      title: "Sprint Plan",
+      body: "- task",
+    });
+  });
+
+  it("leaves markdown without a leading H1 untouched", () => {
+    expect(extractLeadingTitle("## Overview\nBody")).toEqual({
+      title: null,
+      body: "## Overview\nBody",
+    });
   });
 });
 

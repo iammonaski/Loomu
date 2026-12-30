@@ -1,5 +1,6 @@
 import type { BlockNoteEditor } from "@blocknote/core";
 import {
+  extractLeadingTitle,
   stripOuterCodeFence,
   type AiAction,
   type AiChatMessage,
@@ -97,6 +98,25 @@ export async function extractSelectedMarkdown(
   }
 }
 
+function isSingleEmptyParagraph(editor: BlockNoteEditor): boolean {
+  const docs = editor.document;
+  if (docs.length !== 1) return false;
+  const first = docs[0];
+  if (!first || first.type !== "paragraph") return false;
+  const content = Array.isArray(first.content) ? first.content : [];
+  if (content.length === 0) return true;
+  return content.every(
+    (item) =>
+      typeof item === "object" &&
+      item !== null &&
+      "type" in item &&
+      item.type === "text" &&
+      "text" in item &&
+      typeof item.text === "string" &&
+      item.text.trim() === ""
+  );
+}
+
 /**
  * Insert or append AI-generated Markdown into BlockNote so edits flow through
  * Yjs like normal typing (preserving collaboration, offline sync, and undo).
@@ -104,18 +124,50 @@ export async function extractSelectedMarkdown(
 export async function applyAiMarkdown(
   editor: BlockNoteEditor,
   markdown: string,
-  mode: "append" | "cursor" | "replace"
+  mode: "append" | "cursor" | "replace",
+  options?: {
+    currentTitle?: string;
+    onApplyTitle?: (title: string) => void;
+  }
 ): Promise<boolean> {
   const cleaned = stripOuterCodeFence(markdown);
   if (!cleaned) return false;
 
-  const blocks = await editor.tryParseMarkdownToBlocks(cleaned);
-  if (blocks.length === 0) return false;
+  const isUntitled =
+    !options?.currentTitle?.trim() ||
+    options.currentTitle.trim().toLowerCase() === "untitled";
+
+  let markdownToInsert = cleaned;
+  let appliedTitle = false;
+
+  if (mode !== "replace" && isUntitled && options?.onApplyTitle) {
+    const extracted = extractLeadingTitle(cleaned);
+    if (extracted.title) {
+      options.onApplyTitle(extracted.title);
+      markdownToInsert = extracted.body;
+      appliedTitle = true;
+    }
+  }
+
+  if (!markdownToInsert.trim()) {
+    return appliedTitle;
+  }
+
+  const blocks = await editor.tryParseMarkdownToBlocks(markdownToInsert);
+  if (blocks.length === 0) return appliedTitle;
 
   if (mode === "replace") {
     const selection = editor.getSelection();
     if (selection && selection.blocks.length > 0) {
       editor.replaceBlocks(selection.blocks, blocks);
+      return true;
+    }
+  }
+
+  if (isSingleEmptyParagraph(editor)) {
+    const firstBlock = editor.document[0];
+    if (firstBlock) {
+      editor.replaceBlocks([firstBlock], blocks);
       return true;
     }
   }
