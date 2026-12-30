@@ -10,9 +10,6 @@ import { getPage } from "@/server/db/pages-repository";
 import { getMembership } from "@/server/db/workspaces-repository";
 import { aiRequestSchema } from "@/shared/schemas";
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
-
 export async function POST(request: Request) {
   const env = getEnv();
   if (!isAiConfigured(env) || !env.AI_API_KEY) {

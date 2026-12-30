@@ -21,7 +21,7 @@ describe("environment", () => {
     expect(parsed.NODE_ENV).toBe("test");
     expect(parsed.PORT).toBe(3000);
     expect(parsed.AI_BASE_URL).toBe("https://api.groq.com/openai/v1");
-    expect(parsed.AI_MODEL).toBe("llama-3.3-70b-versatile");
+    expect(parsed.AI_MODEL).toBe("openai/gpt-oss-120b");
     expect(parsed.AI_API_KEY).toBeUndefined();
     expect(isAiConfigured(parsed)).toBe(false);
   });

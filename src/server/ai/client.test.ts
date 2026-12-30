@@ -45,7 +45,7 @@ describe("streamChatCompletion", () => {
       config: {
         baseUrl: "https://api.groq.com/openai/v1/",
         apiKey: "gsk-test",
-        model: "llama-3.3-70b-versatile",
+        model: "openai/gpt-oss-120b",
       },
       messages: [{ role: "user", content: "Hi" }],
       fetchImpl: fetchMock,
@@ -84,7 +84,7 @@ describe("streamChatCompletion", () => {
         config: {
           baseUrl: "https://api.groq.com/openai/v1",
           apiKey: "gsk-test",
-          model: "llama-3.3-70b-versatile",
+          model: "openai/gpt-oss-120b",
         },
         messages: [{ role: "user", content: "Hi" }],
         fetchImpl: fetchMock,

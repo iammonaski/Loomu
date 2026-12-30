@@ -21,7 +21,7 @@ export const envSchema = z.object({
     .url("AI_BASE_URL must be a valid URL")
     .default("https://api.groq.com/openai/v1"),
   AI_API_KEY: z.string().min(1).optional(),
-  AI_MODEL: z.string().min(1).default("llama-3.3-70b-versatile"),
+  AI_MODEL: z.string().min(1).default("openai/gpt-oss-120b"),
 });
 
 export type Env = z.infer<typeof envSchema>;
