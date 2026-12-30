@@ -95,6 +95,7 @@ const ROOT_DESTINATION = "__root__";
 const MAX_VISIBLE_WORKSPACES = 4;
 const EXPANDED_STORAGE_PREFIX = "loomu.sidebar.expanded.";
 const EMPTY_EXPANDED_SNAPSHOT = "[]";
+const EMPTY_PAGES: never[] = [];
 const expandedListeners = new Set<() => void>();
 
 function expandedStorageKey(workspaceId: string): string {
@@ -260,6 +261,7 @@ export function Sidebar({
   );
   const workspacesQuery = useQuery(trpc.workspaces.list.queryOptions());
   const pagesQuery = useQuery(trpc.pages.list.queryOptions({ workspaceId }));
+  const pages = pagesQuery.data ?? EMPTY_PAGES;
   const { provider, users, currentUserId } = useWorkspacePresence();
 
   const currentPageId = getPageIdFromPathname(pathname, workspaceId);
@@ -522,7 +524,6 @@ export function Sidebar({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  const pages = useMemo(() => pagesQuery.data ?? [], [pagesQuery.data]);
   const tree = useMemo(() => buildTree(pages), [pages]);
   const pageById = useMemo(
     () => new Map(pages.map((page) => [page.id, page])),

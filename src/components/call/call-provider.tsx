@@ -517,11 +517,14 @@ export function CallProvider({
     }
   }, [localDeafened]);
 
-  const requestJoin = useCallback((otherCount = 0) => {
-    if (roomRef.current || joiningRef.current) return;
-    setConfirmOtherCount(otherCount);
-    setConfirmOpen(true);
-  }, []);
+  const requestJoin = useCallback(
+    (otherCount = 0) => {
+      if (accessLost || roomRef.current || joiningRef.current) return;
+      setConfirmOtherCount(otherCount);
+      setConfirmOpen(true);
+    },
+    [accessLost]
+  );
 
   const handleConfirmJoin = useCallback(() => {
     setConfirmOpen(false);
@@ -530,7 +533,6 @@ export function CallProvider({
 
   useEffect(() => {
     if (accessLost) {
-      setConfirmOpen(false);
       void leave();
     }
   }, [accessLost, leave]);
@@ -599,7 +601,7 @@ export function CallProvider({
     <CallContext.Provider value={value}>
       {children}
       <ConfirmCallDialog
-        open={confirmOpen}
+        open={confirmOpen && !accessLost}
         onOpenChange={setConfirmOpen}
         otherCount={confirmOtherCount}
         onConfirm={handleConfirmJoin}
