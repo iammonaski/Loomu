@@ -10,11 +10,11 @@ interface HeroProps {
 
 export function Hero({ signedIn }: HeroProps) {
   const ctaClassName =
-    "group inline-flex h-10 w-full items-center justify-between gap-2.5 rounded-full bg-foreground py-1 pl-5 pr-1 text-sm font-medium text-background transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:w-auto sm:justify-center";
+    "group relative inline-flex h-10 w-full items-center justify-center gap-2.5 rounded-full bg-foreground px-10 py-1 text-sm font-medium text-background transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:w-auto sm:pl-5 sm:pr-1";
   const ctaContent = (
     <>
       <span>{signedIn ? "Open workspace" : "Start writing"}</span>
-      <span className="flex size-8 items-center justify-center rounded-full bg-background text-foreground transition-transform duration-200 group-hover:translate-x-px group-hover:-translate-y-px motion-reduce:transition-none">
+      <span className="absolute right-1 flex size-8 items-center justify-center rounded-full bg-background text-foreground transition-transform duration-200 group-hover:translate-x-px group-hover:-translate-y-px sm:static motion-reduce:transition-none">
         <ArrowUpRight className="size-4" />
       </span>
     </>
