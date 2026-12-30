@@ -156,7 +156,7 @@ function EditorContent({
       formattingToolbar={false}
       sideMenu={false}
       slashMenu={false}
-      className="syncora-editor min-h-[45vh]"
+      className="loomu-editor min-h-[45vh]"
       theme={theme}
     >
       {editable && <SideMenuController sideMenu={EditorSideMenu} />}

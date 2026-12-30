@@ -27,7 +27,7 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
-const SIDEBAR_STORAGE_KEY = "syncora.sidebar.collapsed";
+const SIDEBAR_STORAGE_KEY = "loomu.sidebar.collapsed";
 const collapsedListeners = new Set<() => void>();
 
 function subscribeCollapsed(listener: () => void) {

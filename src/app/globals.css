@@ -155,11 +155,11 @@
   [aria-disabled="true"] {
     cursor: not-allowed;
   }
-  .syncora-editor .bn-editor {
+  .loomu-editor .bn-editor {
     font-size: 1rem;
     line-height: 1.7;
   }
-  .syncora-editor
+  .loomu-editor
     .bn-collaboration-cursor__base[data-active]
     .bn-collaboration-cursor__label {
     @apply rounded-full px-1.5 py-px;
@@ -169,12 +169,12 @@
     pointer-events: none;
     user-select: none;
   }
-  .syncora-editor .bn-thread-mark[data-bn-thread-id] {
+  .loomu-editor .bn-thread-mark[data-bn-thread-id] {
     border-radius: 3px;
     transition: background-color 150ms ease;
   }
-  .syncora-editor .bn-thread-mark[data-selected="true"],
-  .syncora-editor .bn-thread-mark-selected {
+  .loomu-editor .bn-thread-mark[data-selected="true"],
+  .loomu-editor .bn-thread-mark-selected {
     background-color: color-mix(in oklch, var(--primary) 22%, transparent);
     border-bottom: 2px solid
       color-mix(in oklch, var(--primary) 75%, transparent);
@@ -219,10 +219,10 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
-    .syncora-editor
+    .loomu-editor
       .bn-collaboration-cursor__base[data-active]
       .bn-collaboration-cursor__label,
-    .syncora-editor
+    .loomu-editor
       .bn-collaboration-cursor__base
       .bn-collaboration-cursor__label {
       transition: none;
@@ -232,7 +232,7 @@
 
 /* BlockNote's shadcn theme paints the editor surface with the card colour.
    The page itself is the surface, so let the editor blend into it. */
-.syncora-editor .bn-editor {
+.loomu-editor .bn-editor {
   padding-inline: 0;
   border-radius: 0;
   background-color: transparent;
@@ -253,7 +253,7 @@
 }
 
 /* The note surface uses our type scale and tokens instead of BlockNote defaults. */
-.syncora-editor.bn-root {
+.loomu-editor.bn-root {
   --bn-font-family-default:
     var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
   --bn-editor-font-family:
@@ -263,7 +263,7 @@
   --bn-radius-large: 12px;
 }
 
-.syncora-editor .bn-editor {
+.loomu-editor .bn-editor {
   font-family:
     var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
   color: var(--foreground);
@@ -272,32 +272,28 @@
   line-height: 1.72;
 }
 
-.syncora-editor .bn-editor .bn-block-content {
+.loomu-editor .bn-editor .bn-block-content {
   padding-block: 5px;
   border-radius: 6px;
   transition: background-color 120ms ease;
 }
 
 /* Delicate hover & focus polish on editable blocks without boxing the page. */
-.syncora-editor
-  .bn-editor
-  .bn-block-outer:hover
-  > .bn-block
-  > .bn-block-content {
+.loomu-editor .bn-editor .bn-block-outer:hover > .bn-block > .bn-block-content {
   background-color: color-mix(in oklch, var(--foreground) 2%, transparent);
 }
 
-.syncora-editor
+.loomu-editor
   .bn-editor
   .bn-block-outer
   > .bn-block
   > .bn-block-content[data-content-type="table"]:hover,
-.syncora-editor
+.loomu-editor
   .bn-editor
   .bn-block-outer
   > .bn-block
   > .bn-block-content[data-content-type="codeBlock"]:hover,
-.syncora-editor
+.loomu-editor
   .bn-editor
   .bn-block-outer
   > .bn-block
@@ -306,64 +302,64 @@
 }
 
 /* Headings: calm scale, refined tracking, generous space above. */
-.syncora-editor .bn-editor [data-content-type="heading"] {
+.loomu-editor .bn-editor [data-content-type="heading"] {
   --level: 1.875rem;
   padding-top: 32px;
   padding-bottom: 6px;
 }
 
-.syncora-editor .bn-editor [data-content-type="heading"][data-level="2"] {
+.loomu-editor .bn-editor [data-content-type="heading"][data-level="2"] {
   --level: 1.5rem;
   padding-top: 26px;
   padding-bottom: 4px;
 }
 
-.syncora-editor .bn-editor [data-content-type="heading"][data-level="3"] {
+.loomu-editor .bn-editor [data-content-type="heading"][data-level="3"] {
   --level: 1.25rem;
   padding-top: 22px;
   padding-bottom: 2px;
 }
 
-.syncora-editor .bn-editor [data-content-type="heading"][data-level="4"] {
+.loomu-editor .bn-editor [data-content-type="heading"][data-level="4"] {
   --level: 1.125rem;
   padding-top: 14px;
   padding-bottom: 2px;
 }
 
-.syncora-editor .bn-editor [data-content-type="heading"][data-level="5"],
-.syncora-editor .bn-editor [data-content-type="heading"][data-level="6"] {
+.loomu-editor .bn-editor [data-content-type="heading"][data-level="5"],
+.loomu-editor .bn-editor [data-content-type="heading"][data-level="6"] {
   --level: 1rem;
   padding-top: 10px;
   padding-bottom: 2px;
 }
 
-.syncora-editor .bn-editor [data-prev-level="1"] {
+.loomu-editor .bn-editor [data-prev-level="1"] {
   --prev-level: 1.875rem;
 }
 
-.syncora-editor .bn-editor [data-prev-level="2"] {
+.loomu-editor .bn-editor [data-prev-level="2"] {
   --prev-level: 1.5rem;
 }
 
-.syncora-editor .bn-editor [data-prev-level="3"] {
+.loomu-editor .bn-editor [data-prev-level="3"] {
   --prev-level: 1.25rem;
 }
 
-.syncora-editor .bn-editor [data-prev-level="4"] {
+.loomu-editor .bn-editor [data-prev-level="4"] {
   --prev-level: 1.125rem;
 }
 
-.syncora-editor .bn-editor [data-prev-level="5"],
-.syncora-editor .bn-editor [data-prev-level="6"] {
+.loomu-editor .bn-editor [data-prev-level="5"],
+.loomu-editor .bn-editor [data-prev-level="6"] {
   --prev-level: 1rem;
 }
 
-.syncora-editor
+.loomu-editor
   .bn-editor
   .bn-block-outer:not([data-prev-type])
   > .bn-block
   > .bn-block-content[data-content-type="heading"],
-.syncora-editor
+.loomu-editor
   .bn-editor
   .bn-block-outer:not([data-prev-type])
   > .bn-block
@@ -377,12 +373,12 @@
 }
 
 /* Preserve BlockNote's transient heading-size transition while typing. */
-.syncora-editor
+.loomu-editor
   .bn-editor
   .bn-block-outer[data-prev-type="heading"]
   > .bn-block
   > .bn-block-content,
-.syncora-editor
+.loomu-editor
   .bn-editor
   .bn-block-outer[data-prev-type="heading"]
   > .bn-block
@@ -395,12 +391,12 @@
   line-height: 1.3;
 }
 
-.syncora-editor
+.loomu-editor
   .bn-editor
   .bn-block-outer:first-child
   > .bn-block
   > .bn-block-content[data-content-type="heading"],
-.syncora-editor
+.loomu-editor
   .bn-editor
   .bn-block-outer:first-child
   > .bn-block
@@ -411,16 +407,16 @@
 }
 
 /* Lists, checkboxes and quotes. */
-.syncora-editor .bn-editor [data-content-type="bulletListItem"],
-.syncora-editor .bn-editor [data-content-type="numberedListItem"],
-.syncora-editor .bn-editor [data-content-type="checkListItem"] {
+.loomu-editor .bn-editor [data-content-type="bulletListItem"],
+.loomu-editor .bn-editor [data-content-type="numberedListItem"],
+.loomu-editor .bn-editor [data-content-type="checkListItem"] {
   padding-block: 2px;
 }
 
-.syncora-editor
+.loomu-editor
   .bn-editor
   .bn-block-content[data-content-type="bulletListItem"]:before,
-.syncora-editor
+.loomu-editor
   .bn-editor
   .bn-block-content[data-content-type="numberedListItem"]:before {
   min-width: 22px;
@@ -429,14 +425,14 @@
   font-variant-numeric: tabular-nums;
 }
 
-.syncora-editor
+.loomu-editor
   .bn-editor
   .bn-block-content[data-content-type="checkListItem"]
   > div:has(> input) {
   height: 28px;
 }
 
-.syncora-editor
+.loomu-editor
   .bn-editor
   .bn-block-content[data-content-type="checkListItem"]
   > div
@@ -449,7 +445,7 @@
   cursor: pointer;
 }
 
-.syncora-editor
+.loomu-editor
   .bn-editor
   .bn-block-content[data-content-type="checkListItem"][data-checked="true"]
   .bn-inline-content {
@@ -462,7 +458,7 @@
   );
 }
 
-.syncora-editor .bn-editor [data-content-type="quote"] blockquote {
+.loomu-editor .bn-editor [data-content-type="quote"] blockquote {
   border-inline-start: 2.5px solid
     color-mix(in oklch, var(--primary) 50%, var(--border));
   color: color-mix(in oklch, var(--foreground) 90%, transparent);
@@ -472,7 +468,7 @@
 }
 
 /* Code blocks use the same surface tokens as the rest of the app. */
-.syncora-editor .bn-editor .bn-block-content[data-content-type="codeBlock"] {
+.loomu-editor .bn-editor .bn-block-content[data-content-type="codeBlock"] {
   background-color: color-mix(in oklch, var(--muted) 80%, var(--background));
   color: var(--foreground);
   border: 1px solid var(--border);
@@ -483,7 +479,7 @@
   -webkit-overflow-scrolling: touch;
 }
 
-.syncora-editor
+.loomu-editor
   .bn-editor
   .bn-block-content[data-content-type="codeBlock"]
   > pre {
@@ -493,13 +489,13 @@
   line-height: 1.65;
 }
 
-.syncora-editor .bn-editor [data-content-type="divider"] hr {
+.loomu-editor .bn-editor [data-content-type="divider"] hr {
   border-top-color: color-mix(in oklch, var(--border) 90%, transparent);
   margin-block: 20px;
 }
 
 /* Tables: calm borders, generous padding, subtle header surface. */
-.syncora-editor .bn-editor [data-content-type="table"] {
+.loomu-editor .bn-editor [data-content-type="table"] {
   display: block;
   max-width: 100%;
   margin-block: 10px;
@@ -507,7 +503,7 @@
   -webkit-overflow-scrolling: touch;
 }
 
-.syncora-editor .bn-editor [data-content-type="table"] table {
+.loomu-editor .bn-editor [data-content-type="table"] table {
   border-collapse: separate;
   border-spacing: 0;
   border: 1px solid var(--border);
@@ -515,8 +511,8 @@
   overflow: hidden;
 }
 
-.syncora-editor .bn-editor [data-content-type="table"] th,
-.syncora-editor .bn-editor [data-content-type="table"] td {
+.loomu-editor .bn-editor [data-content-type="table"] th,
+.loomu-editor .bn-editor [data-content-type="table"] td {
   border-color: var(--border);
   padding: 10px 14px;
   font-size: 0.9375rem;
@@ -524,22 +520,22 @@
   vertical-align: top;
 }
 
-.syncora-editor .bn-editor [data-content-type="table"] th {
+.loomu-editor .bn-editor [data-content-type="table"] th {
   background-color: color-mix(in oklch, var(--muted) 75%, transparent);
   font-weight: 500;
   color: var(--foreground);
 }
 
-.syncora-editor .bn-editor [data-content-type="table"] tbody tr:hover td {
+.loomu-editor .bn-editor [data-content-type="table"] tbody tr:hover td {
   background-color: color-mix(in oklch, var(--foreground) 2%, transparent);
 }
 
-.syncora-editor .bn-editor .selectedCell::after {
+.loomu-editor .bn-editor .selectedCell::after {
   background-color: color-mix(in oklch, var(--primary) 14%, transparent);
   pointer-events: none;
 }
 
-.syncora-editor .bn-table-handle {
+.loomu-editor .bn-table-handle {
   border-radius: 6px;
   border: 1px solid var(--border);
   background-color: var(--popover);
@@ -551,13 +547,13 @@
     border-color 120ms ease;
 }
 
-.syncora-editor .bn-table-handle:hover {
+.loomu-editor .bn-table-handle:hover {
   background-color: var(--accent);
   color: var(--foreground);
   border-color: color-mix(in oklch, var(--foreground) 20%, transparent);
 }
 
-.syncora-editor .bn-extend-button {
+.loomu-editor .bn-extend-button {
   border-radius: 8px;
   background-color: color-mix(in oklch, var(--muted) 65%, transparent);
   color: var(--muted-foreground);
@@ -566,40 +562,40 @@
     color 120ms ease;
 }
 
-.syncora-editor .bn-extend-button:hover {
+.loomu-editor .bn-extend-button:hover {
   background-color: var(--accent);
   color: var(--foreground);
 }
 
 /* Crisp drag-and-drop insertion line. */
-.syncora-editor .prosemirror-dropcursor-block,
-.syncora-editor .bn-drop-cursor {
+.loomu-editor .prosemirror-dropcursor-block,
+.loomu-editor .bn-drop-cursor {
   background-color: var(--primary) !important;
   border-radius: 9999px;
 }
 
 /* Images: refined frame & caption spacing for existing/pasted media blocks. */
-.syncora-editor .bn-editor [data-content-type="image"] img {
+.loomu-editor .bn-editor [data-content-type="image"] img {
   max-width: 100%;
   height: auto;
   border-radius: 12px;
   border: 1px solid var(--border);
 }
 
-.syncora-editor .bn-editor [data-content-type="image"] .bn-file-caption {
+.loomu-editor .bn-editor [data-content-type="image"] .bn-file-caption {
   color: var(--muted-foreground);
   font-size: 0.8125rem;
   margin-top: 6px;
 }
 
 /* Inline styles and links. */
-.syncora-editor .bn-editor .bn-inline-content a {
+.loomu-editor .bn-editor .bn-inline-content a {
   color: var(--primary);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
-.syncora-editor .bn-editor .bn-inline-content code {
+.loomu-editor .bn-editor .bn-inline-content code {
   font-family: var(--font-geist-mono), ui-monospace, monospace;
   font-size: 0.875em;
   background-color: var(--muted);
@@ -608,13 +604,13 @@
   padding: 0.1em 0.35em;
 }
 
-.syncora-editor .bn-editor .bn-inline-content::selection,
-.syncora-editor .bn-editor .bn-inline-content *::selection {
+.loomu-editor .bn-editor .bn-inline-content::selection,
+.loomu-editor .bn-editor .bn-inline-content *::selection {
   background-color: color-mix(in oklch, var(--primary) 22%, transparent);
 }
 
 /* Quiet, non-italic placeholder copy. */
-.syncora-editor
+.loomu-editor
   .bn-editor
   .bn-block-content:has(.ProseMirror-trailingBreak:only-child):after {
   color: var(--muted-foreground);
@@ -622,8 +618,8 @@
 }
 
 /* Editor chrome: match the rounded popover language. */
-.syncora-editor .bn-toolbar,
-.syncora-editor .bn-menu-dropdown {
+.loomu-editor .bn-toolbar,
+.loomu-editor .bn-menu-dropdown {
   border-radius: 16px;
   border-color: var(--border);
   background-color: var(--popover);
@@ -631,7 +627,7 @@
   box-shadow: 0 1px 2px color-mix(in oklch, var(--foreground) 4%, transparent);
 }
 
-.syncora-editor .bn-toolbar {
+.loomu-editor .bn-toolbar {
   padding: 3px;
   gap: 2px;
   max-width: calc(100vw - 16px);
@@ -640,31 +636,31 @@
   -webkit-overflow-scrolling: touch;
 }
 
-.syncora-editor .bn-toolbar::-webkit-scrollbar {
+.loomu-editor .bn-toolbar::-webkit-scrollbar {
   display: none;
 }
 
 @media (max-width: 639px) {
-  .syncora-editor .bn-toolbar-button:not(.h-6) {
+  .loomu-editor .bn-toolbar-button:not(.h-6) {
     height: 36px;
     min-width: 36px;
   }
 }
 
 @media (pointer: coarse) {
-  .syncora-editor .bn-side-menu {
+  .loomu-editor .bn-side-menu {
     opacity: 0.75;
   }
 }
 
-.syncora-editor .bn-toolbar-button:not(.h-6) {
+.loomu-editor .bn-toolbar-button:not(.h-6) {
   height: 30px;
   min-width: 30px;
   border-radius: 12px;
   font-size: 13px;
 }
 
-.syncora-editor .bn-toolbar-button[data-slot="select-trigger"] {
+.loomu-editor .bn-toolbar-button[data-slot="select-trigger"] {
   padding-inline: 8px 4px;
   box-shadow: none;
 }
@@ -682,18 +678,18 @@
   font-size: 13px;
 }
 
-.syncora-editor .bn-side-menu {
+.loomu-editor .bn-side-menu {
   gap: 2px;
   opacity: 0.65;
   transition: opacity 150ms ease;
 }
 
-.syncora-editor .bn-side-menu:hover,
-.syncora-editor .bn-side-menu:focus-within {
+.loomu-editor .bn-side-menu:hover,
+.loomu-editor .bn-side-menu:focus-within {
   opacity: 1;
 }
 
-.syncora-editor .bn-side-menu-button {
+.loomu-editor .bn-side-menu-button {
   color: var(--muted-foreground);
   border-radius: 6px;
   transition:
@@ -701,15 +697,15 @@
     background-color 120ms ease;
 }
 
-.syncora-editor .bn-side-menu-button:hover {
+.loomu-editor .bn-side-menu-button:hover {
   color: var(--foreground);
   background-color: var(--muted);
 }
 
 /* Comments & floating composer: prevent inheriting the main editor's 40vh min-height
    and 28vh bottom padding, and style them like flat, crisp popovers. */
-.syncora-editor .bn-thread,
-.syncora-editor .bn-floating-composer {
+.loomu-editor .bn-thread,
+.loomu-editor .bn-floating-composer {
   width: 296px;
   min-width: 240px;
   max-width: min(320px, calc(100vw - 24px));
@@ -722,12 +718,12 @@
   gap: 8px;
 }
 
-.syncora-editor .bn-comment-editor {
+.loomu-editor .bn-comment-editor {
   width: 100%;
   padding: 0;
 }
 
-.syncora-editor .bn-comment-editor .bn-editor {
+.loomu-editor .bn-comment-editor .bn-editor {
   min-height: 2rem;
   padding: 0;
   padding-bottom: 0;
@@ -737,11 +733,11 @@
   background-color: transparent;
 }
 
-.syncora-editor .bn-comment-editor .bn-block-content {
+.loomu-editor .bn-comment-editor .bn-block-content {
   padding-block: 0;
 }
 
-.syncora-editor .bn-comment-actions-wrapper {
+.loomu-editor .bn-comment-actions-wrapper {
   display: flex;
   justify-content: flex-end;
   align-items: center;
@@ -750,7 +746,7 @@
   border-top: 1px solid color-mix(in oklch, var(--border) 60%, transparent);
 }
 
-.syncora-editor .bn-comment-actions-wrapper button {
+.loomu-editor .bn-comment-actions-wrapper button {
   height: 26px;
   padding-inline: 10px;
   border-radius: 7px;
@@ -759,16 +755,16 @@
 }
 
 /* Remove the block-type select ("Heading 2 ⌄") from the formatting toolbar. */
-.syncora-editor .bn-toolbar .bn-toolbar-button[data-slot="select-trigger"] {
+.loomu-editor .bn-toolbar .bn-toolbar-button[data-slot="select-trigger"] {
   display: none;
 }
 
 /* Thread connector line between parent comment and replies. */
-.syncora-editor .bn-thread-comment {
+.loomu-editor .bn-thread-comment {
   position: relative;
 }
 
-.syncora-editor .bn-thread-comment:not(:last-child)::before {
+.loomu-editor .bn-thread-comment:not(:last-child)::before {
   content: "";
   position: absolute;
   left: 11px;
@@ -780,7 +776,7 @@
 }
 
 /* Compact context menus for drag handles & "Turn into". */
-.syncora-editor .bn-menu-dropdown {
+.loomu-editor .bn-menu-dropdown {
   min-width: 168px;
   padding: 4px;
   border-radius: 12px;
@@ -789,12 +785,12 @@
     0 1px 3px color-mix(in oklch, var(--foreground) 6%, transparent);
 }
 
-.syncora-editor .bn-turn-into-menu {
+.loomu-editor .bn-turn-into-menu {
   min-width: 184px;
 }
 
-.syncora-editor .bn-menu-dropdown [role="menuitem"],
-.syncora-editor .bn-menu-dropdown .bn-menu-item {
+.loomu-editor .bn-menu-dropdown [role="menuitem"],
+.loomu-editor .bn-menu-dropdown .bn-menu-item {
   height: 30px;
   padding: 0 8px;
   border-radius: 7px;
@@ -804,25 +800,23 @@
   gap: 8px;
 }
 
-.syncora-editor .bn-menu-dropdown [role="menuitem"][aria-disabled="true"],
-.syncora-editor .bn-menu-dropdown .bn-menu-item[data-disabled] {
+.loomu-editor .bn-menu-dropdown [role="menuitem"][aria-disabled="true"],
+.loomu-editor .bn-menu-dropdown .bn-menu-item[data-disabled] {
   opacity: 0.45;
   pointer-events: none;
 }
 
 /* Subtle red hover state on Delete action (drag handle & comment menus). */
-.syncora-editor .bn-menu-dropdown [role="menuitem"]:last-child:hover,
-.syncora-editor .bn-menu-dropdown [role="menuitem"]:last-child:focus,
-.syncora-editor
-  .bn-menu-dropdown
-  [role="menuitem"]:last-child[data-highlighted] {
+.loomu-editor .bn-menu-dropdown [role="menuitem"]:last-child:hover,
+.loomu-editor .bn-menu-dropdown [role="menuitem"]:last-child:focus,
+.loomu-editor .bn-menu-dropdown [role="menuitem"]:last-child[data-highlighted] {
   background-color: color-mix(in oklch, var(--destructive) 12%, transparent);
   color: var(--destructive);
 }
 
-.syncora-editor .bn-turn-into-menu [role="menuitem"]:last-child:hover,
-.syncora-editor .bn-turn-into-menu [role="menuitem"]:last-child:focus,
-.syncora-editor
+.loomu-editor .bn-turn-into-menu [role="menuitem"]:last-child:hover,
+.loomu-editor .bn-turn-into-menu [role="menuitem"]:last-child:focus,
+.loomu-editor
   .bn-turn-into-menu
   [role="menuitem"]:last-child[data-highlighted] {
   background-color: var(--accent);

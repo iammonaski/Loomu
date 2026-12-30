@@ -98,7 +98,7 @@ import { buildTree, getDescendantIds, type TreePageNode } from "@/domain/tree";
 
 const ROOT_DESTINATION = "__root__";
 const MAX_VISIBLE_WORKSPACES = 4;
-const EXPANDED_STORAGE_PREFIX = "syncora.sidebar.expanded.";
+const EXPANDED_STORAGE_PREFIX = "loomu.sidebar.expanded.";
 const EMPTY_EXPANDED_SNAPSHOT = "[]";
 const expandedListeners = new Set<() => void>();
 

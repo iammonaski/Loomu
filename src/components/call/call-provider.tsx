@@ -102,7 +102,7 @@ function describeDisconnect(reason: DisconnectReason | undefined): {
 
 // LiveKit's engine logs noisy data-channel teardown errors as console.error
 // when a room closes. Route this room's SDK logs to a silent logger.
-const LIVEKIT_LOGGER_NAME = "syncora-call";
+const LIVEKIT_LOGGER_NAME = "loomu-call";
 getLogger(LIVEKIT_LOGGER_NAME).setLevel(LogLevel.silent);
 
 function compareParticipants(a: CallParticipant, b: CallParticipant): number {

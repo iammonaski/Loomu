@@ -79,7 +79,7 @@ describe("workspace-hub helpers", () => {
     expect(getInitials("Ada Lovelace")).toBe("AL");
     expect(getInitials("  single ")).toBe("S");
     expect(getInitials("")).toBe("U");
-    expect(getWorkspaceInitial("  syncora")).toBe("S");
+    expect(getWorkspaceInitial("  loomu")).toBe("L");
     expect(getWorkspaceInitial("")).toBe("W");
     expect(formatMemberCount(1)).toBe("1 member");
     expect(formatMemberCount(4)).toBe("4 members");

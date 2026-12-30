@@ -63,7 +63,7 @@ async function main(): Promise<void> {
   const shutdown = (signal: string) => {
     if (shuttingDown) return;
     shuttingDown = true;
-    console.log(`Syncora received ${signal}, shutting down`);
+    console.log(`Loomu received ${signal}, shutting down`);
 
     const hardStop = setTimeout(() => {
       console.error(
@@ -106,7 +106,7 @@ async function main(): Promise<void> {
   process.once("SIGINT", () => shutdown("SIGINT"));
 
   httpServer.listen(port, hostname, () => {
-    console.log(`Syncora listening on http://${hostname}:${port}`);
+    console.log(`Loomu listening on http://${hostname}:${port}`);
   });
 }
 
