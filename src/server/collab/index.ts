@@ -8,6 +8,7 @@ export { authenticateCollab, type CollabContext } from "./auth";
 export {
   closePageAccessChangeConnections,
   closePageConnections,
+  closePublicPageConnections,
   closeUserConnections,
   closeWorkspaceConnections,
 } from "./connections";

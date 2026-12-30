@@ -140,7 +140,7 @@ export function createHocuspocus(
 }
 
 const globalForCollab = globalThis as unknown as {
-  syncoraHocuspocus?: Hocuspocus<CollabContext>;
+  loomuHocuspocus?: Hocuspocus<CollabContext>;
 };
 
 /**
@@ -148,8 +148,8 @@ const globalForCollab = globalThis as unknown as {
  * (tRPC) and the custom server use the same instance in dev and production.
  */
 export function getHocuspocus(): Hocuspocus<CollabContext> {
-  if (!globalForCollab.syncoraHocuspocus) {
-    globalForCollab.syncoraHocuspocus = createHocuspocus();
+  if (!globalForCollab.loomuHocuspocus) {
+    globalForCollab.loomuHocuspocus = createHocuspocus();
   }
-  return globalForCollab.syncoraHocuspocus;
+  return globalForCollab.loomuHocuspocus;
 }

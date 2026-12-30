@@ -61,7 +61,7 @@ interface RevocationRegistry {
 }
 
 const globalForConnections = globalThis as unknown as {
-  syncoraRevocationRegistries?: WeakMap<
+  loomuRevocationRegistries?: WeakMap<
     Hocuspocus<CollabContext>,
     RevocationRegistry
   >;
@@ -76,10 +76,10 @@ function getRegistries(): WeakMap<
   Hocuspocus<CollabContext>,
   RevocationRegistry
 > {
-  if (!globalForConnections.syncoraRevocationRegistries) {
-    globalForConnections.syncoraRevocationRegistries = new WeakMap();
+  if (!globalForConnections.loomuRevocationRegistries) {
+    globalForConnections.loomuRevocationRegistries = new WeakMap();
   }
-  return globalForConnections.syncoraRevocationRegistries;
+  return globalForConnections.loomuRevocationRegistries;
 }
 
 function getRegistry(instance: Hocuspocus<CollabContext>): RevocationRegistry {
@@ -540,5 +540,20 @@ export function closePageAccessChangeConnections(
     instance,
     (ctx) => ctx.pageId === pageId && ctx.role !== "owner",
     ACCESS_CHANGED
+  );
+}
+
+/**
+ * Close public (anonymous or non-member) connections to a page after it is
+ * unpublished or its share link is rotated. Workspace members stay connected.
+ */
+export function closePublicPageConnections(
+  pageId: string,
+  instance: Hocuspocus<CollabContext>
+): void {
+  revokeMatching(
+    instance,
+    (ctx) => ctx.pageId === pageId && ctx.isPublic === true,
+    PAGE_DELETED
   );
 }

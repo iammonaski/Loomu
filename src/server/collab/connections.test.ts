@@ -35,4 +35,70 @@ describe("revocation registry sharing", () => {
       )
     ).toEqual({ code: 4403, reason: "access-changed" });
   });
+
+  it("closes only public connections when revoking a public page", async () => {
+    const { closePublicPageConnections } = await import("./connections");
+    const publicClose = vi.fn();
+    const memberClose = vi.fn();
+    const publicSocketClose = vi.fn();
+    const memberSocketClose = vi.fn();
+
+    const makeConn = (
+      context: CollabContext,
+      close: () => void,
+      socketClose: () => void
+    ) => ({
+      socketId: context.userId,
+      context,
+      readOnly: false,
+      close,
+      webSocket: { readyState: 1, close: socketClose },
+    });
+
+    const instance = {
+      documents: new Map([
+        [
+          "page:p1",
+          {
+            getConnections: () => [
+              makeConn(
+                {
+                  userId: "public:s1",
+                  name: "Guest",
+                  role: "viewer",
+                  workspaceId: "w1",
+                  pageId: "p1",
+                  isPublic: true,
+                },
+                publicClose,
+                publicSocketClose
+              ),
+              makeConn(
+                {
+                  userId: "member-1",
+                  name: "Owner",
+                  role: "owner",
+                  workspaceId: "w1",
+                  pageId: "p1",
+                },
+                memberClose,
+                memberSocketClose
+              ),
+            ],
+          },
+        ],
+      ]),
+      debouncer: { cancel: () => undefined },
+    } as unknown as Hocuspocus<CollabContext>;
+
+    closePublicPageConnections("p1", instance);
+
+    expect(publicClose).toHaveBeenCalledWith({
+      code: 4404,
+      reason: "page-deleted",
+    });
+    expect(publicSocketClose).toHaveBeenCalledWith(4404, "page-deleted");
+    expect(memberClose).not.toHaveBeenCalled();
+    expect(memberSocketClose).not.toHaveBeenCalled();
+  });
 });

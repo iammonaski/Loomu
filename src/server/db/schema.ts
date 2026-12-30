@@ -91,6 +91,11 @@ export const pages = pgTable(
     lockedBy: text("locked_by").references(() => user.id, {
       onDelete: "set null",
     }),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+    publishedBy: text("published_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    shareToken: text("share_token").unique(),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
   },
   (table) => [

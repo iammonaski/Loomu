@@ -3,17 +3,21 @@ import type { DbExecutor } from "@/server/db";
 import { withWorkspaceLock } from "@/server/db/transaction";
 import {
   deletePagesByIds,
+  generateShareToken,
   getPage,
+  getPageByShareToken,
   insertPage,
   listAllPagesForWorkspace,
   listDeletedPagesForWorkspace,
   listPagesForWorkspace,
   listSiblingPositions,
   restorePage,
+  rotatePageShareToken,
   softDeletePages,
   updatePageIcon,
   updatePageLock,
   updatePageParent,
+  updatePagePublished,
   updatePageTitle,
   type PageRow,
 } from "@/server/db/pages-repository";
@@ -30,10 +34,11 @@ import {
   type TreePage,
 } from "@/domain/tree";
 import type { WorkspaceRoleValue } from "@/shared/schemas";
-import { createTRPCRouter, protectedProcedure } from "../trpc";
+import { createTRPCRouter, protectedProcedure, publicProcedure } from "../trpc";
 import {
   closePageAccessChangeConnections,
   closePageConnections,
+  closePublicPageConnections,
   getHocuspocus,
   notifyNotificationsChanged,
   notifyTreeChanged,
@@ -42,13 +47,16 @@ import {
   createPageSchema,
   deletePageSchema,
   deletePermanentlySchema,
+  getPublicPageSchema,
   listPagesSchema,
   listTrashSchema,
   movePageSchema,
+  regenerateShareTokenSchema,
   renamePageSchema,
   restorePageSchema,
   setPageIconSchema,
   setPageLockedSchema,
+  setPagePublishedSchema,
 } from "@/shared/schemas";
 
 async function requirePermission(
@@ -168,6 +176,8 @@ export const pagesRouter = createTRPCRouter({
         createdAt: page.createdAt.toISOString(),
         updatedAt: page.updatedAt.toISOString(),
         lockedAt: page.lockedAt ? page.lockedAt.toISOString() : null,
+        publishedAt: page.publishedAt ? page.publishedAt.toISOString() : null,
+        shareToken: can(role, "pages:publish") ? page.shareToken : null,
         role,
         breadcrumbs: breadcrumbs.map((crumb) => ({
           id: crumb.id,
@@ -387,6 +397,138 @@ export const pagesRouter = createTRPCRouter({
       return {
         id: updated.id,
         lockedAt: updated.lockedAt ? updated.lockedAt.toISOString() : null,
+      };
+    }),
+
+  setPublished: protectedProcedure
+    .input(setPagePublishedSchema)
+    .mutation(async ({ ctx, input }) => {
+      const initial = await getPage(ctx.db, input.pageId);
+      if (!initial) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "Page not found" });
+      }
+      const workspaceId = initial.workspaceId;
+
+      const updated = await withWorkspaceLock(
+        ctx.db,
+        workspaceId,
+        async (tx) => {
+          const page = await getPage(tx, input.pageId);
+          if (
+            !page ||
+            page.deletedAt !== null ||
+            page.workspaceId !== workspaceId
+          ) {
+            throw new TRPCError({
+              code: "NOT_FOUND",
+              message: "Page not found",
+            });
+          }
+          await requirePermission(
+            tx,
+            workspaceId,
+            ctx.user.id,
+            "pages:publish"
+          );
+
+          const nextToken = input.published
+            ? (page.shareToken ?? generateShareToken())
+            : null;
+          const updated = await updatePagePublished(
+            tx,
+            input.pageId,
+            input.published ? ctx.user.id : null,
+            nextToken
+          );
+          if (!updated) {
+            throw new TRPCError({
+              code: "NOT_FOUND",
+              message: "Page not found",
+            });
+          }
+          return updated;
+        }
+      );
+
+      const hocuspocus = getHocuspocus();
+      if (!input.published) {
+        closePublicPageConnections(input.pageId, hocuspocus);
+      }
+      notifyTreeChanged(workspaceId, hocuspocus);
+      return {
+        id: updated.id,
+        publishedAt: updated.publishedAt
+          ? updated.publishedAt.toISOString()
+          : null,
+        shareToken: updated.shareToken,
+      };
+    }),
+
+  regenerateShareToken: protectedProcedure
+    .input(regenerateShareTokenSchema)
+    .mutation(async ({ ctx, input }) => {
+      const initial = await getPage(ctx.db, input.pageId);
+      if (!initial) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "Page not found" });
+      }
+      const workspaceId = initial.workspaceId;
+
+      const updated = await withWorkspaceLock(
+        ctx.db,
+        workspaceId,
+        async (tx) => {
+          const page = await getPage(tx, input.pageId);
+          if (
+            !page ||
+            page.deletedAt !== null ||
+            page.workspaceId !== workspaceId
+          ) {
+            throw new TRPCError({
+              code: "NOT_FOUND",
+              message: "Page not found",
+            });
+          }
+          await requirePermission(
+            tx,
+            workspaceId,
+            ctx.user.id,
+            "pages:publish"
+          );
+
+          const updated = await rotatePageShareToken(
+            tx,
+            input.pageId,
+            generateShareToken()
+          );
+          if (!updated) {
+            throw new TRPCError({
+              code: "NOT_FOUND",
+              message: "Page not found",
+            });
+          }
+          return updated;
+        }
+      );
+
+      closePublicPageConnections(input.pageId, getHocuspocus());
+      return {
+        id: updated.id,
+        shareToken: updated.shareToken,
+      };
+    }),
+
+  getPublic: publicProcedure
+    .input(getPublicPageSchema)
+    .query(async ({ ctx, input }) => {
+      const page = await getPageByShareToken(ctx.db, input.shareToken);
+      if (!page) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "Page not found" });
+      }
+      return {
+        id: page.id,
+        title: page.title,
+        icon: page.icon,
+        updatedAt: page.updatedAt.toISOString(),
       };
     }),
 

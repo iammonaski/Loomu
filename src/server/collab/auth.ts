@@ -19,6 +19,8 @@ export interface CollabContext {
   role: WorkspaceRoleValue;
   workspaceId: string;
   pageId?: string;
+  /** True for anonymous or non-member visitors viewing a published page. */
+  isPublic?: boolean;
   /**
    * Internal revocation generation captured before authentication awaited the
    * database. Hocuspocus copies the context object, so this survives into the
@@ -61,49 +63,78 @@ export async function authenticateCollab(
   const startSequence = getRevocationSequence(instance);
 
   try {
-    const session = await auth.api.getSession({ headers: requestHeaders });
-    if (!session?.user) {
-      reject(documentName, "unauthorized");
-    }
-
     const parsed = parseDocumentName(documentName);
     if (!parsed) {
       reject(documentName, "invalid-document");
     }
 
+    const session = await auth.api.getSession({ headers: requestHeaders });
     const db = getDb();
     let context: CollabContext;
 
     if (parsed.kind === "page") {
       const page = await getPage(db, parsed.pageId);
-      if (!page || page.deletedAt !== null) {
-        reject(documentName, "page-unavailable");
-      }
+      const isLivePublicPage =
+        page !== null && page.deletedAt === null && page.publishedAt !== null;
 
-      const membership = await getMembership(
-        db,
-        page.workspaceId,
-        session.user.id
-      );
-      if (!membership) {
-        reject(documentName, "not-a-member");
-      }
-
-      if (
-        membership.role === "viewer" ||
-        (page.lockedAt !== null && membership.role !== "owner")
-      ) {
+      if (!session?.user) {
+        if (!isLivePublicPage) {
+          reject(documentName, "unauthorized");
+        }
         connectionConfig.readOnly = true;
+        context = {
+          userId: `public:${socketId}`,
+          name: "Guest",
+          role: "viewer",
+          workspaceId: page.workspaceId,
+          pageId: page.id,
+          isPublic: true,
+        };
+      } else {
+        if (!page || page.deletedAt !== null) {
+          reject(documentName, "page-unavailable");
+        }
+
+        const membership = await getMembership(
+          db,
+          page.workspaceId,
+          session.user.id
+        );
+        if (!membership) {
+          if (!isLivePublicPage) {
+            reject(documentName, "not-a-member");
+          }
+          connectionConfig.readOnly = true;
+          context = {
+            userId: session.user.id,
+            name: session.user.name,
+            role: "viewer",
+            workspaceId: page.workspaceId,
+            pageId: page.id,
+            isPublic: true,
+          };
+        } else {
+          if (
+            membership.role === "viewer" ||
+            (page.lockedAt !== null && membership.role !== "owner")
+          ) {
+            connectionConfig.readOnly = true;
+          }
+
+          context = {
+            userId: session.user.id,
+            name: session.user.name,
+            role: membership.role,
+            workspaceId: page.workspaceId,
+            pageId: page.id,
+          };
+        }
+      }
+    } else {
+      if (!session?.user) {
+        reject(documentName, "unauthorized");
       }
 
-      context = {
-        userId: session.user.id,
-        name: session.user.name,
-        role: membership.role,
-        workspaceId: page.workspaceId,
-        pageId: page.id,
-      };
-    } else {
       const membership = await getMembership(
         db,
         parsed.workspaceId,

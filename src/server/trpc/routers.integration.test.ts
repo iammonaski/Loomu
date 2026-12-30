@@ -148,9 +148,9 @@ afterEach(async () => {
 
 afterAll(() => {
   const globalWithCollab = globalThis as unknown as {
-    syncoraHocuspocus?: unknown;
+    loomuHocuspocus?: unknown;
   };
-  delete globalWithCollab.syncoraHocuspocus;
+  delete globalWithCollab.loomuHocuspocus;
 });
 
 describe("tRPC authorization and transactions (Postgres integration)", () => {

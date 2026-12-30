@@ -3,15 +3,18 @@ import {
   changeMemberRoleSchema,
   createPageSchema,
   createWorkspaceSchema,
+  getPublicPageSchema,
   getWorkspaceSchema,
   joinWorkspaceSchema,
   pageTitleSchema,
   regenerateInviteSchema,
+  regenerateShareTokenSchema,
   removeMemberSchema,
   renamePageSchema,
   renameWorkspaceSchema,
   resolveMembersSchema,
   revokeSessionSchema,
+  setPagePublishedSchema,
   updateProfileSchema,
   workspacePresenceSchema,
   workspaceRoleSchema,
@@ -288,5 +291,42 @@ describe("account validation", () => {
     expect(revokeSessionSchema.safeParse({ sessionId: "   " }).success).toBe(
       false
     );
+  });
+});
+
+describe("public sharing validation", () => {
+  it("validates setPagePublished inputs", () => {
+    expect(
+      setPagePublishedSchema.safeParse({ pageId, published: true }).success
+    ).toBe(true);
+    expect(
+      setPagePublishedSchema.safeParse({ pageId, published: false }).success
+    ).toBe(true);
+    expect(
+      setPagePublishedSchema.safeParse({ pageId: "bad-id", published: true })
+        .success
+    ).toBe(false);
+  });
+
+  it("validates regenerateShareToken inputs", () => {
+    expect(regenerateShareTokenSchema.safeParse({ pageId }).success).toBe(true);
+    expect(
+      regenerateShareTokenSchema.safeParse({ pageId: "bad-id" }).success
+    ).toBe(false);
+  });
+
+  it("validates getPublicPage inputs", () => {
+    expect(getPublicPageSchema.parse({ shareToken: "  abc_123  " })).toEqual({
+      shareToken: "abc_123",
+    });
+    expect(getPublicPageSchema.safeParse({ shareToken: "" }).success).toBe(
+      false
+    );
+    expect(getPublicPageSchema.safeParse({ shareToken: "   " }).success).toBe(
+      false
+    );
+    expect(
+      getPublicPageSchema.safeParse({ shareToken: "x".repeat(129) }).success
+    ).toBe(false);
   });
 });

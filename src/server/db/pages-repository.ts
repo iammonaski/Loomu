@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import {
   and,
   asc,
@@ -23,7 +24,15 @@ export interface PageRow {
   updatedAt: Date;
   lockedAt: Date | null;
   lockedBy: string | null;
+  publishedAt: Date | null;
+  publishedBy: string | null;
+  shareToken: string | null;
   deletedAt: Date | null;
+}
+
+/** Generate an unguessable URL-safe share token (96 bits of entropy). */
+export function generateShareToken(): string {
+  return randomBytes(12).toString("base64url");
 }
 
 export async function listPagesForWorkspace(
@@ -51,6 +60,24 @@ export async function listAllPagesForWorkspace(
 
 export async function getPage(db: DbExecutor, pageId: string) {
   const [page] = await db.select().from(pages).where(eq(pages.id, pageId));
+  return page ?? null;
+}
+
+/** Return a live, published page matching `shareToken`, or null. */
+export async function getPageByShareToken(
+  db: DbExecutor,
+  shareToken: string
+): Promise<PageRow | null> {
+  const [page] = await db
+    .select()
+    .from(pages)
+    .where(
+      and(
+        eq(pages.shareToken, shareToken),
+        isNotNull(pages.publishedAt),
+        isNull(pages.deletedAt)
+      )
+    );
   return page ?? null;
 }
 
@@ -130,6 +157,47 @@ export async function updatePageLock(
       lockedBy,
       updatedAt: now,
     })
+    .where(and(eq(pages.id, pageId), isNull(pages.deletedAt)))
+    .returning();
+  return updated ?? null;
+}
+
+export async function updatePagePublished(
+  db: DbExecutor,
+  pageId: string,
+  publishedBy: string | null,
+  shareToken: string | null
+) {
+  const now = new Date();
+  const [updated] = await db
+    .update(pages)
+    .set(
+      publishedBy
+        ? {
+            publishedAt: now,
+            publishedBy,
+            ...(shareToken ? { shareToken } : {}),
+            updatedAt: now,
+          }
+        : {
+            publishedAt: null,
+            publishedBy: null,
+            updatedAt: now,
+          }
+    )
+    .where(and(eq(pages.id, pageId), isNull(pages.deletedAt)))
+    .returning();
+  return updated ?? null;
+}
+
+export async function rotatePageShareToken(
+  db: DbExecutor,
+  pageId: string,
+  shareToken: string
+) {
+  const [updated] = await db
+    .update(pages)
+    .set({ shareToken, updatedAt: new Date() })
     .where(and(eq(pages.id, pageId), isNull(pages.deletedAt)))
     .returning();
   return updated ?? null;

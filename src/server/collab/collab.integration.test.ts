@@ -163,9 +163,9 @@ async function createFixture(): Promise<Fixture> {
 
 function installHocuspocus(instance: Hocuspocus<CollabContext>): void {
   const globalWithCollab = globalThis as unknown as {
-    syncoraHocuspocus?: Hocuspocus<CollabContext>;
+    loomuHocuspocus?: Hocuspocus<CollabContext>;
   };
-  globalWithCollab.syncoraHocuspocus = instance;
+  globalWithCollab.loomuHocuspocus = instance;
 }
 
 async function startServer(
@@ -460,9 +460,9 @@ afterEach(async () => {
 
 afterAll(async () => {
   const globalWithCollab = globalThis as unknown as {
-    syncoraHocuspocus?: Hocuspocus<CollabContext>;
+    loomuHocuspocus?: Hocuspocus<CollabContext>;
   };
-  delete globalWithCollab.syncoraHocuspocus;
+  delete globalWithCollab.loomuHocuspocus;
 });
 
 describe("Hocuspocus collaboration server (Postgres integration)", () => {
