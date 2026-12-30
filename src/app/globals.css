@@ -1289,11 +1289,9 @@ html[data-theme-transition="true"]::view-transition-new(root) {
   max-width: min(440px, calc(100vw - 32px));
   padding: 11px 16px;
   border-radius: 9999px;
-  border: 1px solid color-mix(in oklch, var(--border) 80%, transparent);
-  background: color-mix(in oklch, var(--popover) 78%, transparent);
+  border: 1px solid var(--border);
+  background: var(--popover);
   color: var(--popover-foreground);
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
   box-shadow:
     0 12px 32px -12px color-mix(in oklch, var(--foreground) 20%, transparent),
     0 2px 8px -2px color-mix(in oklch, var(--foreground) 9%, transparent);
