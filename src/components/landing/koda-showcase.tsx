@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
+  ArrowUp,
   Check,
   CheckSquare,
   Copy,
@@ -118,9 +119,37 @@ const showcaseActions: ShowcaseAction[] = [
 
 export function KodaShowcase() {
   const [activeKey, setActiveKey] = useState<ActionKey>("summarize");
+  const [feedback, setFeedback] = useState<"applied" | "copied" | null>(null);
   const active =
     showcaseActions.find((item) => item.key === activeKey) ??
     showcaseActions[0]!;
+
+  useEffect(() => {
+    if (!feedback) return;
+    const timer = window.setTimeout(() => setFeedback(null), 1600);
+    return () => window.clearTimeout(timer);
+  }, [feedback]);
+
+  const handleSelectAction = (key: ActionKey) => {
+    setActiveKey(key);
+    setFeedback(null);
+  };
+
+  const handleCopy = () => {
+    const text = active.lines
+      .map((line) =>
+        line.type === "bullet"
+          ? `• ${line.content}`
+          : line.type === "check"
+            ? `- [ ] ${line.content}`
+            : line.content
+      )
+      .join("\n");
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      navigator.clipboard.writeText(text).catch(() => {});
+    }
+    setFeedback("copied");
+  };
 
   return (
     <section id="koda-ai" className="scroll-mt-20 border-t border-border/60">
@@ -158,11 +187,11 @@ export function KodaShowcase() {
                     type="button"
                     role="tab"
                     aria-selected={isActive}
-                    onClick={() => setActiveKey(item.key)}
+                    onClick={() => handleSelectAction(item.key)}
                     className={cn(
                       "flex w-full items-center gap-3 rounded-2xl border px-3.5 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                       isActive
-                        ? "border-border bg-card shadow-xs"
+                        ? "border-border bg-card"
                         : "border-transparent bg-transparent hover:bg-muted/50"
                     )}
                   >
@@ -190,46 +219,51 @@ export function KodaShowcase() {
             </div>
           </Reveal>
 
-          {/* Right column: realistic Koda sidebar preview */}
-          <Reveal delay={80} className="lg:pt-4">
-            <div className="rounded-[1.5rem] border border-border/80 bg-muted/40 p-1.5 sm:p-2">
-              <div className="overflow-hidden rounded-[calc(1.5rem-0.5rem)] border border-border bg-card">
-                {/* Panel header */}
-                <div className="flex h-12 items-center justify-between border-b border-border/80 px-4">
-                  <div className="flex items-center gap-2">
-                    <span className="flex size-6 items-center justify-center rounded-full bg-primary/10 text-primary">
-                      <LoomMark className="h-3.5" />
-                    </span>
-                    <span className="text-[13px] font-medium text-foreground">
-                      Koda
-                    </span>
-                    <span className="rounded-full border border-border bg-muted/60 px-2 py-0.5 text-[10px] text-muted-foreground">
-                      Launch notes
-                    </span>
-                  </div>
-                  <span className="font-mono text-[10px] text-muted-foreground">
-                    streaming · live
+          {/* Right column: single elevated Koda panel preview */}
+          <Reveal delay={80} className="lg:pt-2">
+            <div className="overflow-hidden rounded-[1.75rem] border border-border bg-card shadow-[0_24px_60px_-32px_color-mix(in_oklch,var(--foreground)_28%,transparent)]">
+              {/* Panel header */}
+              <div className="flex h-12 items-center justify-between border-b border-border/70 bg-foreground/[0.02] px-4 sm:px-5">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <span className="flex size-6.5 shrink-0 items-center justify-center rounded-full bg-primary/12 text-primary">
+                    <LoomMark className="h-3.5" />
+                  </span>
+                  <span className="text-[13px] font-medium text-foreground">
+                    Koda
+                  </span>
+                  <span aria-hidden="true" className="text-border">
+                    /
+                  </span>
+                  <span className="inline-flex min-w-0 items-center gap-1.5 truncate text-xs text-muted-foreground">
+                    <FileText className="size-3.5 shrink-0 opacity-75" />
+                    <span className="truncate">Launch notes</span>
                   </span>
                 </div>
 
-                {/* Conversation preview */}
-                <div className="space-y-4 p-5 sm:p-6">
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border/70 bg-background/50 px-2.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+                  <span className="size-1.5 rounded-full bg-success" />
+                  <span>live</span>
+                </span>
+              </div>
+
+              {/* Conversation preview — fixed min-height avoids jumping across tabs */}
+              <div className="flex min-h-[17rem] flex-col justify-between gap-5 p-4 sm:min-h-[18.5rem] sm:p-6">
+                <div key={active.key} className="landing-enter space-y-5">
+                  {/* User prompt */}
                   <div className="flex justify-end">
-                    <div className="max-w-[85%] rounded-2xl rounded-br-md border border-border/60 bg-muted/75 px-3.5 py-2.5 text-[13px] leading-relaxed text-foreground">
+                    <div className="max-w-[82%] rounded-2xl rounded-br-md border border-border/60 bg-foreground/[0.06] px-3.5 py-2.5 text-[13px] leading-relaxed text-foreground">
                       {active.prompt}
                     </div>
                   </div>
 
-                  <div
-                    key={active.key}
-                    className="space-y-2.5 text-[13px] leading-relaxed text-foreground/90"
-                  >
+                  {/* Assistant output (unboxed for clean reading measure) */}
+                  <div className="max-w-[96%] space-y-3 text-[13.5px] leading-[1.6] text-foreground/90">
                     {active.lines.map((line, idx) => {
                       if (line.type === "heading") {
                         return (
                           <p
                             key={idx}
-                            className="text-sm font-medium text-foreground"
+                            className="text-[13.5px] font-medium tracking-[-0.01em] text-foreground"
                           >
                             {line.content}
                           </p>
@@ -238,63 +272,116 @@ export function KodaShowcase() {
                       if (line.type === "bullet") {
                         return (
                           <div key={idx} className="flex items-start gap-2.5">
-                            <span className="mt-2 size-1 shrink-0 rounded-full bg-primary" />
-                            <span>{line.content}</span>
+                            <span className="mt-[0.55rem] size-1.5 shrink-0 rounded-full bg-primary/80" />
+                            <span className="text-foreground/85">
+                              {line.content}
+                            </span>
                           </div>
                         );
                       }
                       if (line.type === "check") {
                         return (
                           <div key={idx} className="flex items-start gap-2.5">
-                            <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-md border border-border bg-background text-muted-foreground">
+                            <span className="mt-[0.22rem] flex size-4 shrink-0 items-center justify-center rounded-[5px] border border-border bg-foreground/[0.03] text-muted-foreground">
                               <Check className="size-2.5 opacity-0" />
                             </span>
-                            <span>{line.content}</span>
+                            <span className="text-foreground/85">
+                              {line.content}
+                            </span>
                           </div>
                         );
                       }
-                      return <p key={idx}>{line.content}</p>;
+                      return (
+                        <p key={idx} className="text-foreground/90">
+                          {line.content}
+                        </p>
+                      );
                     })}
-
-                    <div className="flex flex-wrap items-center gap-1.5 pt-2">
-                      <span className="inline-flex h-7 items-center rounded-full border border-border bg-background px-3 text-[11px] font-medium text-foreground">
-                        {active.applyLabel}
-                      </span>
-                      <span className="inline-flex h-7 items-center rounded-full px-2.5 text-[11px] font-medium text-muted-foreground">
-                        Append
-                      </span>
-                      <span className="inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-[11px] text-muted-foreground">
-                        <Copy className="size-3" />
-                        Copy
-                      </span>
-                    </div>
                   </div>
                 </div>
 
-                {/* Role & privacy footer inside card */}
-                <div className="grid grid-cols-1 gap-3 border-t border-border/80 bg-muted/30 px-5 py-3.5 text-[11px] text-muted-foreground sm:grid-cols-2">
-                  <div className="flex items-center gap-2">
-                    <Lock className="size-3.5 shrink-0 text-foreground/70" />
-                    <span>
-                      Viewers &amp; locked pages get read-only summaries
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <ShieldCheck className="size-3.5 shrink-0 text-success" />
-                    <span>No chat history stored in Postgres</span>
-                  </div>
+                {/* Interactive action row */}
+                <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setFeedback("applied")}
+                    className={cn(
+                      "inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-xs font-medium transition-[background-color,color,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                      feedback === "applied"
+                        ? "bg-success/15 text-success"
+                        : "bg-foreground text-background hover:bg-foreground/90"
+                    )}
+                  >
+                    {feedback === "applied" ? (
+                      <>
+                        <Check className="size-3.5" />
+                        <span>Inserted via Yjs</span>
+                      </>
+                    ) : (
+                      active.applyLabel
+                    )}
+                  </button>
+
+                  {active.applyLabel !== "Append" && (
+                    <button
+                      type="button"
+                      onClick={() => setFeedback("applied")}
+                      className="inline-flex h-8 items-center rounded-full px-3 text-xs font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 hover:bg-foreground/[0.06] hover:text-foreground active:scale-[0.97] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                    >
+                      Append
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={handleCopy}
+                    className="inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-muted-foreground transition-[background-color,color,transform] duration-150 hover:bg-foreground/[0.06] hover:text-foreground active:scale-[0.97] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                  >
+                    {feedback === "copied" ? (
+                      <>
+                        <Check className="size-3.5 text-success" />
+                        <span className="text-foreground">Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="size-3.5" />
+                        <span>Copy</span>
+                      </>
+                    )}
+                  </button>
                 </div>
               </div>
-            </div>
 
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-2 text-[11px] text-muted-foreground">
-              <span>
-                Bring any OpenAI-compatible provider (Groq, OpenAI, OpenRouter,
-                Ollama).
-              </span>
-              <span className="font-mono text-[10px]">
-                untitled pages auto-titled
-              </span>
+              {/* Quiet composer bar */}
+              <div className="px-4 pb-4 sm:px-5 sm:pb-5">
+                <div className="flex items-center justify-between gap-3 rounded-2xl border border-border/80 bg-foreground/[0.03] px-4 py-2.5">
+                  <span className="truncate text-xs text-muted-foreground/80">
+                    Ask Koda to revise, shorten, or translate…
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="flex size-6.5 shrink-0 items-center justify-center rounded-full bg-foreground/10 text-muted-foreground"
+                  >
+                    <ArrowUp className="size-3.5" />
+                  </span>
+                </div>
+              </div>
+
+              {/* Single-line balanced trust footer */}
+              <div className="flex flex-col gap-2 border-t border-border/70 bg-foreground/[0.02] px-4 py-3 text-[11px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                <div className="flex items-center gap-1.5">
+                  <Lock className="size-3.5 shrink-0 text-foreground/65" />
+                  <span className="whitespace-nowrap">
+                    Read-only for viewers &amp; locked pages
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <ShieldCheck className="size-3.5 shrink-0 text-success" />
+                  <span className="whitespace-nowrap">
+                    Zero chat history stored
+                  </span>
+                </div>
+              </div>
             </div>
           </Reveal>
         </div>

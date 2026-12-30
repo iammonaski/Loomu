@@ -3,7 +3,7 @@ import { ArrowUpRight, GithubLogo } from "@phosphor-icons/react/dist/ssr";
 import { AuthTrigger } from "@/components/auth/auth-dialog";
 import { LoomBadge } from "@/components/brand/loom-logo";
 
-const GITHUB_URL = "https://github.com/iammonaski/syncora";
+const GITHUB_URL = "https://github.com/iammonaski/loomu";
 
 const footerLinkClass =
   "inline-flex w-fit items-center gap-1 rounded-lg py-1 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
