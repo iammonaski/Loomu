@@ -1138,3 +1138,205 @@ html[data-theme-transition="true"]::view-transition-new(root) {
     transform: none;
   }
 }
+
+/* Koda thinking & streaming indicators (honors reduced motion). */
+@keyframes koda-mark-breathe {
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes koda-shimmer-text {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: -100% 50%;
+  }
+}
+
+@keyframes koda-wave-bar {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes koda-dot-pulse {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.8);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.koda-mark-thinking {
+  animation: koda-mark-breathe 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.koda-shimmer-label {
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklch, var(--muted-foreground) 72%, transparent) 0%,
+    var(--foreground) 45%,
+    color-mix(in oklch, var(--primary) 85%, var(--foreground)) 52%,
+    color-mix(in oklch, var(--muted-foreground) 72%, transparent) 100%
+  );
+  background-size: 220% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation: koda-shimmer-text 1.8s linear infinite;
+}
+
+.koda-skeleton-line {
+  position: relative;
+  overflow: hidden;
+  background: color-mix(in oklch, var(--muted) 92%, var(--background));
+}
+
+.koda-skeleton-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in oklch, var(--primary) 12%, var(--foreground) 8%) 48%,
+    transparent 100%
+  );
+  animation: koda-wave-bar 1.55s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.koda-skeleton-delay-1::after {
+  animation-delay: 0ms;
+}
+
+.koda-skeleton-delay-2::after {
+  animation-delay: 140ms;
+}
+
+.koda-skeleton-delay-3::after {
+  animation-delay: 280ms;
+}
+
+.koda-dot {
+  animation: koda-dot-pulse 1.3s ease-in-out infinite;
+}
+
+.koda-dot-2 {
+  animation-delay: 180ms;
+}
+
+.koda-dot-3 {
+  animation-delay: 360ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .koda-mark-thinking,
+  .koda-shimmer-label,
+  .koda-skeleton-line::after,
+  .koda-dot {
+    animation: none;
+  }
+  .koda-shimmer-label {
+    background: none;
+    color: var(--muted-foreground);
+  }
+  .koda-skeleton-line::after {
+    display: none;
+  }
+}
+
+/* Loomu toast styling (Sonner) matching calm rounded token surfaces. */
+[data-sonner-toaster] [data-sonner-toast].loomu-toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  min-width: 280px;
+  max-width: min(440px, calc(100vw - 32px));
+  padding: 11px 16px;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in oklch, var(--border) 95%, transparent);
+  background: color-mix(in oklch, var(--popover) 94%, transparent);
+  color: var(--popover-foreground);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow:
+    0 12px 32px -12px color-mix(in oklch, var(--foreground) 20%, transparent),
+    0 2px 8px -2px color-mix(in oklch, var(--foreground) 9%, transparent);
+  font-family:
+    var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+[data-sonner-toaster] [data-sonner-toast].loomu-toast:has([data-description]) {
+  border-radius: 20px;
+  padding: 13px 16px;
+}
+
+.loomu-toast-icon {
+  margin: 0 !important;
+  width: 24px !important;
+  height: 24px !important;
+  flex-shrink: 0;
+}
+
+.loomu-toast-title {
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.35 !important;
+  color: var(--popover-foreground) !important;
+}
+
+.loomu-toast-description {
+  font-size: 12.5px !important;
+  line-height: 1.4 !important;
+  color: var(--muted-foreground) !important;
+}
+
+.loomu-toast-action {
+  height: 30px !important;
+  margin-left: auto !important;
+  padding: 0 14px !important;
+  border-radius: 9999px !important;
+  background: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  transition:
+    opacity 150ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 150ms cubic-bezier(0.23, 1, 0.32, 1) !important;
+}
+
+.loomu-toast-action:hover {
+  opacity: 0.92 !important;
+}
+
+.loomu-toast-action:active {
+  transform: scale(0.95) !important;
+}
+
+.loomu-toast-cancel {
+  height: 30px !important;
+  padding: 0 12px !important;
+  border-radius: 9999px !important;
+  background: var(--muted) !important;
+  color: var(--muted-foreground) !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+}

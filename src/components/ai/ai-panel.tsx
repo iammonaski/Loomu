@@ -27,7 +27,6 @@ import { defaultPromptForAction, type AiAction } from "@/domain/ai";
 import { AiMarkdown } from "@/components/ai/ai-markdown";
 import { LoomMark } from "@/components/brand/loom-logo";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   Tooltip,
   TooltipContent,
@@ -300,7 +299,12 @@ export function AiPanel({
       {/* Unified header matching PageTopBar height */}
       <header className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-border/80 bg-background/90 px-4 backdrop-blur-xs sm:h-11">
         <div className="flex min-w-0 items-center gap-2">
-          <LoomMark className="h-[17px] shrink-0 text-primary" />
+          <LoomMark
+            className={cn(
+              "h-[17px] shrink-0 text-primary transition-transform duration-200",
+              isStreaming && "koda-mark-thinking"
+            )}
+          />
           <h2 className="shrink-0 text-[13px] font-medium text-foreground">
             Koda
           </h2>
@@ -309,7 +313,7 @@ export function AiPanel({
             className="h-3.5 w-px shrink-0 bg-border/90"
           />
           {isStreaming ? (
-            <span className="truncate text-[12px] text-primary">
+            <span className="koda-shimmer-label truncate text-[12px] font-medium">
               {waitingFirstToken ? "Thinking…" : "Writing…"}
             </span>
           ) : (
@@ -448,13 +452,44 @@ export function AiPanel({
                   className="ai-rise-in flex flex-col gap-2.5 px-0.5"
                 >
                   {isPlaceholder ? (
-                    <div className="space-y-2.5 pt-1" aria-hidden="true">
-                      <Skeleton className="h-3.5 w-11/12 rounded-full" />
-                      <Skeleton className="h-3.5 w-4/5 rounded-full" />
-                      <Skeleton className="h-3.5 w-2/3 rounded-full" />
+                    <div
+                      role="status"
+                      aria-live="polite"
+                      className="ai-rise-in space-y-3 pt-1"
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="koda-shimmer-label text-[12.5px] font-medium">
+                          Thinking
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className="inline-flex items-center gap-1"
+                        >
+                          <span className="koda-dot size-1 rounded-full bg-primary/80" />
+                          <span className="koda-dot koda-dot-2 size-1 rounded-full bg-primary/80" />
+                          <span className="koda-dot koda-dot-3 size-1 rounded-full bg-primary/80" />
+                        </span>
+                      </div>
+                      <div aria-hidden="true" className="space-y-2.5">
+                        <div className="koda-skeleton-line koda-skeleton-delay-1 h-2.5 w-[92%] rounded-full" />
+                        <div className="koda-skeleton-line koda-skeleton-delay-2 h-2.5 w-[74%] rounded-full" />
+                        <div className="koda-skeleton-line koda-skeleton-delay-3 h-2.5 w-[50%] rounded-full" />
+                      </div>
                     </div>
                   ) : (
-                    <AiMarkdown content={message.content} />
+                    <div className="space-y-2">
+                      <AiMarkdown content={message.content} />
+                      {isStreaming && isLast && (
+                        <span
+                          aria-hidden="true"
+                          className="inline-flex items-center gap-1 pt-0.5"
+                        >
+                          <span className="koda-dot size-1.5 rounded-full bg-primary" />
+                          <span className="koda-dot koda-dot-2 size-1.5 rounded-full bg-primary/75" />
+                          <span className="koda-dot koda-dot-3 size-1.5 rounded-full bg-primary/50" />
+                        </span>
+                      )}
+                    </div>
                   )}
 
                   {!isPlaceholder &&
@@ -564,8 +599,12 @@ export function AiPanel({
       </div>
 
       {/* Pinned composer */}
-      <div className="shrink-0 px-4 pt-1.5 pb-4">
+      <div className="shrink-0 bg-gradient-to-t from-background via-background to-background/0 px-4 pt-3 pb-4">
         <form
+          onClick={(event) => {
+            if ((event.target as HTMLElement).closest("button")) return;
+            textareaRef.current?.focus();
+          }}
           onSubmit={(event) => {
             event.preventDefault();
             if (isStreaming) {
@@ -574,7 +613,7 @@ export function AiPanel({
             }
             void runAi("chat", input);
           }}
-          className="flex flex-col rounded-2xl border border-border/70 bg-card transition-[border-color,box-shadow] duration-150 focus-within:border-ring/50 focus-within:ring-2 focus-within:ring-ring/12"
+          className="flex cursor-text flex-col rounded-2xl border border-border/80 bg-muted/30 shadow-xs transition-[background-color,border-color,box-shadow] duration-150 ease-out focus-within:border-foreground/20 focus-within:bg-card focus-within:shadow-sm"
         >
           <textarea
             ref={textareaRef}
@@ -590,14 +629,27 @@ export function AiPanel({
               }
             }}
             placeholder="Ask Koda to draft, refine, or summarize…"
-            className="max-h-40 min-h-[50px] w-full resize-none bg-transparent px-3.5 pt-3 pb-1.5 text-[13.5px] leading-relaxed text-foreground placeholder:text-muted-foreground/70 focus:outline-none"
+            className="max-h-44 min-h-[48px] w-full resize-none bg-transparent px-4 pt-3.5 pb-1.5 text-[13.5px] leading-[1.55] text-foreground placeholder:text-muted-foreground/65 focus:outline-none"
           />
 
           <div className="flex items-center justify-between gap-2 px-3 pt-1 pb-2.5">
-            <span className="text-[11px] text-muted-foreground/75">
-              {isStreaming
-                ? "Esc to stop"
-                : "Enter to send · Shift+Enter newline"}
+            <span className="pl-1 text-[11px] text-muted-foreground/65 transition-opacity duration-150">
+              {isStreaming ? (
+                <span className="text-muted-foreground">Esc to stop</span>
+              ) : input.trim().length > 0 ? (
+                <span>
+                  <kbd className="font-sans font-medium text-muted-foreground/90">
+                    Enter
+                  </kbd>{" "}
+                  to send ·{" "}
+                  <kbd className="font-sans font-medium text-muted-foreground/90">
+                    Shift+Enter
+                  </kbd>{" "}
+                  for newline
+                </span>
+              ) : (
+                <span>Ask about this page</span>
+              )}
             </span>
 
             <Button
@@ -605,7 +657,12 @@ export function AiPanel({
               size="icon"
               disabled={!isStreaming && !input.trim()}
               aria-label={isStreaming ? "Stop generating" : "Send prompt"}
-              className="size-8 shrink-0 rounded-full transition-[background-color,opacity,transform] duration-150 ease-out active:scale-92"
+              className={cn(
+                "size-8 shrink-0 rounded-full transition-[background-color,color,opacity,transform] duration-150 ease-out active:scale-92",
+                !isStreaming &&
+                  !input.trim() &&
+                  "bg-muted text-muted-foreground opacity-100 hover:bg-muted disabled:opacity-100"
+              )}
             >
               {isStreaming ? (
                 <Stop className="size-3.5" weight="fill" />
